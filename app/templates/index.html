@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}SRI Printers — One Place for All Your Everyday Needs{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="phi-grid-minor-major">
+      <div class="reveal-up">
+        <div class="hero-badge" id="home-hero-badge"></div>
+
+        <h1 class="hero-title">
+          <span id="home-hero-title-top"></span>
+          <span class="hero-title-highlight" id="home-hero-title-highlight"></span>
+        </h1>
+
+        <p class="hero-subtitle" id="home-hero-subtitle"></p>
+
+        <div class="hero-cta-row">
+          <a href="services.html" class="btn-primary" id="home-hero-primary-btn" data-ripple-white>
+            <span id="home-hero-primary-label"></span>
+            <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+          </a>
+
+          <a href="contact.html" class="btn-secondary" id="home-hero-secondary-btn">
+            <span id="home-hero-secondary-label"></span>
+          </a>
+        </div>
+
+        <div class="hero-trust-bar" id="home-hero-trust"></div>
+      </div>
+
+      <div class="reveal-up" style="transition-delay: 0.12s;">
+        <div class="golden-showcase" id="home-golden-showcase"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services-section">
+  <div class="container">
+    <div class="section-header-center reveal-up">
+      <div class="eyebrow-label" id="home-services-eyebrow"></div>
+      <h2 class="section-title" id="home-services-title"></h2>
+    </div>
+
+    <div class="services-rows" id="home-services-rows"></div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="cta-banner reveal-up" id="home-cta-banner"></div>
+</section>
+{% endblock %}

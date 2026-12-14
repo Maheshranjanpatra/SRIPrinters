@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Stationery Shop — SRI Printers{% endblock %}
+{% block page_id %}shop{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="shop-header-row reveal-up">
+    <div>
+      <div class="eyebrow-label" id="shop-eyebrow"></div>
+      <h1 class="page-title" id="shop-title" style="margin-bottom: 0;"></h1>
+    </div>
+
+    <button type="button" class="shop-theme-pill" data-theme-toggle>
+      <span class="theme-icon-wrap" data-theme-icon aria-hidden="true"></span>
+      <span id="shop-theme-label">Dark Mode</span>
+    </button>
+  </div>
+
+  <!-- Golden Ratio 61.8% Search + 38.2% Sort Row -->
+  <div class="shop-controls-grid reveal-up" style="transition-delay: 0.06s;">
+    <div class="search-input-wrap">
+      <span data-icon="search" aria-hidden="true"></span>
+      <input
+        type="search"
+        class="shop-search-input"
+        id="shop-search-input"
+        aria-label="Search stationery products"
+      />
+    </div>
+
+    <div class="sort-select-wrap">
+      <select class="shop-sort-select" id="shop-sort-select" aria-label="Sort products"></select>
+      <span data-icon="chevronDown" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <!-- Category Filter Pills -->
+  <div class="category-tabs-row reveal-up" id="shop-category-tabs" role="tablist" style="transition-delay: 0.1s;"></div>
+
+  <!-- Responsive Skeleton & Product Grid -->
+  <div class="products-grid" id="shop-products-grid" aria-live="polite"></div>
+</div>
+
+<!-- Floating Cart Summary Bar -->
+<div class="shop-cart-bar" id="shop-cart-bar" role="region" aria-label="Shopping cart summary">
+  <div class="cart-bar-info" id="shop-cart-summary"></div>
+  <button type="button" class="btn-primary" id="shop-order-whatsapp-btn" data-ripple-white>
+    <span>Order on WhatsApp</span>
+    <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+  </button>
+</div>
+{% endblock %}

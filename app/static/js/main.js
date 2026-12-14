@@ -1,0 +1,1486 @@
+/* ==========================================================================
+   SRI Printers - Unified Frontend Engine
+   Handles: Pure SVG Icons, Circular Theme Wave, Phi Guides, Navbar Ripples,
+            Balanced Footer, Wireframe Skeleton, Global Error Toast,
+            Home, Print Studio, Stationery Shop, Services & Contact Pages.
+   Rule: Zero emojis anywhere in code or comments.
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const CFG = window.SITE_CONFIG;
+  const THEME_STORAGE_KEY = "sri_printers_theme_v1";
+  const PHI_STORAGE_KEY = "sri_printers_phi_v1";
+
+  /* ------------------------------------------------------------------------
+     1. GEOMETRIC SVG ICON & FLAT VECTOR ILLUSTRATION LIBRARY
+     ------------------------------------------------------------------------ */
+  const ICONS = {
+    brandCheck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8.5 12.5l2.5 2.5 4.8-5.2"></path></svg>`,
+    home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>`,
+    printer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg>`,
+    store: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 12v8h14v-8"></path></svg>`,
+    grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>`,
+    mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"></rect><path d="M22 6l-10 7L2 6"></path></svg>`,
+    spiral: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12c0-1.1.9-2 2-2s2 .9 2 2-.9 4-4 4-4-2.2-4-4.5S10.2 7 13 7s5 2.5 5 5.5S15.2 19 11.5 19 5 15.8 5 11.5 8.2 4 12.5 4"></path></svg>`,
+    sun: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.2"></line><line x1="12" y1="19.8" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.49" y2="6.49"></line><line x1="17.51" y1="17.51" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.2" y2="12"></line><line x1="19.8" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.49" y2="17.51"></line><line x1="17.51" y1="6.49" x2="19.07" y2="4.93"></line></svg>`,
+    moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>`,
+    arrowRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>`,
+    arrowUp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>`,
+    menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>`,
+    close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+    chat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+    whatsapp: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.23 8.24zm4.52-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.47c-.17 0-.44.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z"></svg>`,
+    phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>`,
+    instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>`,
+    mapPin: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.68 5.47A6.5 6.5 0 0 1 16.6 4.6l-2.76 2.76a2.6 2.6 0 0 0-3.97.35L6.68 5.47z" fill="#EA4335"/><path d="M16.6 4.6a6.5 6.5 0 0 1 .38 8.78l-2.99-2.51a2.6 2.6 0 0 0-.15-3.51L16.6 4.6z" fill="#4285F4"/><path d="M7.02 13.38a6.5 6.5 0 0 1-.34-7.91l3.19 2.24a2.6 2.6 0 0 0 .14 3.16l-2.99 2.51z" fill="#FBBC04"/><path d="M16.98 13.38C15.6 15.2 13.1 18.2 12 22c-1.1-3.8-3.6-6.8-4.98-8.62l2.99-2.51a2.6 2.6 0 0 0 3.98 0l2.99 2.51z" fill="#34A853"/></svg>`,
+    uploadTray: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`,
+    document: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`,
+    pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.5 7.5"></path></svg>`,
+    folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`,
+    desk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="18" x2="12" y2="21"></line></svg>`,
+    info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
+    halfCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path></svg>`,
+    fullCircle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.25"></circle><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"></circle></svg>`,
+    singlePage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line><line x1="9" y1="12" x2="15" y2="12"></line></svg>`,
+    doublePage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="11" height="16" rx="2"></rect><path d="M9 3h9a2 2 0 0 1 2 2v14"></path></svg>`,
+    search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"></circle><line x1="20.5" y1="20.5" x2="16.35" y2="16.35"></line></svg>`,
+    chevronDown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+    plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+    mailbox: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.5C2 7 4 5 6.5 5H18c2.2 0 4 1.8 4 4v8z"></path><polyline points="15 9 18 9 18 11"></polyline><path d="M6.5 5C9 5 11 7 11 9.5V17a2 2 0 0 1-2 2v0"></path><line x1="6" y1="10" x2="7" y2="10"></line></svg>`,
+    alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
+
+    heroDocumentIllustration: `
+      <svg viewBox="0 0 240 165" fill="none">
+        <rect x="34" y="14" width="136" height="138" rx="14" fill="var(--color-surface)" stroke="var(--color-border)" stroke-width="2"/>
+        <rect x="52" y="34" width="62" height="10" rx="5" fill="var(--color-primary)"/>
+        <rect x="52" y="54" width="98" height="7" rx="3.5" fill="var(--color-border)"/>
+        <rect x="52" y="69" width="84" height="7" rx="3.5" fill="var(--color-border)"/>
+        <rect x="52" y="84" width="92" height="7" rx="3.5" fill="var(--color-border)"/>
+        <rect x="52" y="106" width="52" height="24" rx="8" fill="var(--color-soft-blue)"/>
+        <circle cx="174" cy="116" r="24" fill="var(--color-mint)"/>
+        <path d="M164 116.5l6.5 6.5 13-14" stroke="#0F1C3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `,
+    printerPanel: `
+      <svg viewBox="0 0 180 140" fill="none">
+        <rect x="48" y="16" width="84" height="32" rx="6" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="2"/>
+        <rect x="24" y="44" width="132" height="54" rx="12" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="2"/>
+        <circle cx="134" cy="62" r="4.5" fill="var(--color-mint-deep)"/>
+        <rect x="48" y="76" width="84" height="48" rx="6" fill="var(--color-surface)" stroke="var(--color-primary)" stroke-width="2"/>
+        <line x1="62" y1="92" x2="118" y2="92" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="62" y1="104" x2="102" y2="104" stroke="var(--color-border)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `,
+    supportPanel: `
+      <svg viewBox="0 0 180 140" fill="none">
+        <rect x="24" y="22" width="96" height="54" rx="14" fill="var(--color-surface)" stroke="var(--color-mint-deep)" stroke-width="2"/>
+        <line x1="42" y1="42" x2="96" y2="42" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="42" y1="55" x2="78" y2="55" stroke="var(--color-border)" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="60" y="66" width="96" height="52" rx="14" fill="var(--color-primary)"/>
+        <circle cx="94" cy="92" r="3.5" fill="#FFFFFF"/>
+        <circle cx="108" cy="92" r="3.5" fill="#FFFFFF"/>
+        <circle cx="122" cy="92" r="3.5" fill="#FFFFFF"/>
+      </svg>
+    `
+  };
+
+  function hydrateIcons(root = document) {
+    root.querySelectorAll("[data-icon]").forEach((el) => {
+      const key = el.getAttribute("data-icon");
+      if (ICONS[key]) {
+        el.innerHTML = ICONS[key];
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. UTILITY: WATER-DROP RADIAL RIPPLE & SCROLL REVEAL
+     ------------------------------------------------------------------------ */
+  function spawnRadialRipple(element, event, tone = "blue") {
+    const rect = element.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 2.2;
+    const ripple = document.createElement("span");
+    ripple.className = `click-ripple click-ripple--${tone}`;
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+
+    const clientX = event && typeof event.clientX === "number" ? event.clientX : rect.left + rect.width / 2;
+    const clientY = event && typeof event.clientY === "number" ? event.clientY : rect.top + rect.height / 2;
+
+    ripple.style.left = `${clientX - rect.left}px`;
+    ripple.style.top = `${clientY - rect.top}px`;
+    element.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+  }
+
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(".reveal-up");
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
+     3. EXPANDING CIRCULAR THEME WAVE & GOLDEN RATIO PHI GUIDES
+     ------------------------------------------------------------------------ */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+    const iconMarkup = theme === "dark" ? ICONS.moon : ICONS.sun;
+    document.querySelectorAll("[data-theme-icon]").forEach((wrap) => {
+      wrap.innerHTML = iconMarkup;
+    });
+
+    const shopLabel = document.getElementById("shop-theme-label");
+    if (shopLabel) {
+      shopLabel.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+  }
+
+  function toggleThemeWithWave(event, triggerBtn) {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+
+    const rect = triggerBtn.getBoundingClientRect();
+    const x = event && event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
+    const y = event && event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const root = document.documentElement;
+    root.style.setProperty("--wave-x", `${x}px`);
+    root.style.setProperty("--wave-y", `${y}px`);
+    root.style.setProperty("--wave-radius", `${maxRadius}px`);
+
+    /* 360-degree icon spin with mid-spin scale overshoot */
+    document.querySelectorAll("[data-theme-icon]").forEach((wrap) => {
+      wrap.classList.remove("is-spinning");
+      void wrap.offsetWidth;
+      wrap.classList.add("is-spinning");
+    });
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !prefersReduced) {
+      document.startViewTransition(() => {
+        applyTheme(next);
+      });
+      return;
+    }
+
+    /* Fallback circular wave overlay */
+    const fallbackWave = document.createElement("div");
+    fallbackWave.className = "theme-wave-fallback";
+    fallbackWave.style.backgroundColor = next === "dark" ? "#0B1220" : "#F4F7FC";
+    document.body.appendChild(fallbackWave);
+
+    requestAnimationFrame(() => {
+      fallbackWave.classList.add("is-expanding");
+    });
+
+    setTimeout(() => {
+      applyTheme(next);
+      fallbackWave.classList.add("is-fading");
+      setTimeout(() => fallbackWave.remove(), 260);
+    }, 340);
+  }
+
+  function applyPhiGuides(enabled) {
+    const overlay = document.getElementById("phi-overlay");
+    if (overlay) {
+      overlay.classList.toggle("is-active", enabled);
+    }
+    document.querySelectorAll("[data-phi-toggle]").forEach((btn) => {
+      btn.classList.toggle("is-active", enabled);
+    });
+    localStorage.setItem(PHI_STORAGE_KEY, enabled ? "1" : "0");
+  }
+
+  function initThemeAndPhi() {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    applyTheme(savedTheme);
+
+    const savedPhi = localStorage.getItem(PHI_STORAGE_KEY) === "1";
+    applyPhiGuides(savedPhi);
+
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", (e) => toggleThemeWithWave(e, btn));
+    });
+
+    document.querySelectorAll("[data-phi-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isCurrentlyActive = localStorage.getItem(PHI_STORAGE_KEY) === "1";
+        applyPhiGuides(!isCurrentlyActive);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. NAVBAR HYDRATION, SLIMMING SCROLL, LINK RIPPLES & MOBILE DRAWER
+     ------------------------------------------------------------------------ */
+  function initNavbar() {
+    const currentPage = document.body.getAttribute("data-page") || "home";
+    const desktopNav = document.getElementById("desktop-nav-links");
+    const mobileNav = document.getElementById("mobile-nav-links");
+
+    const buildLinks = (container) => {
+      if (!container) return;
+      container.innerHTML = CFG.navigation
+        .map((item) => {
+          const isActive = item.id === currentPage ? "is-active" : "";
+          return `
+            <a href="${item.href}" class="nav-link ${isActive}" data-nav-id="${item.id}">
+              <span data-icon="${item.icon}"></span>
+              <span>${item.label}</span>
+            </a>
+          `;
+        })
+        .join("");
+    };
+
+    buildLinks(desktopNav);
+    buildLinks(mobileNav);
+
+    /* Radial ripple + pop + color swap on nav link click */
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        spawnRadialRipple(link, e, "blue");
+        document.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("is-active"));
+        link.classList.add("is-active");
+        link.classList.remove("is-popping");
+        void link.offsetWidth;
+        link.classList.add("is-popping");
+      });
+    });
+
+    document.querySelectorAll("[data-ripple-white]").forEach((btn) => {
+      btn.addEventListener("click", (e) => spawnRadialRipple(btn, e, "white"));
+    });
+
+    /* Slim navbar on scroll */
+    const navbar = document.getElementById("site-navbar");
+    const backToTop = document.getElementById("back-to-top-btn");
+
+    const handleScroll = () => {
+      const y = window.scrollY;
+      if (navbar) {
+        navbar.classList.toggle("is-slim", y > 28);
+      }
+      if (backToTop) {
+        backToTop.classList.toggle("is-visible", y > 360);
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    /* Mobile drawer toggle */
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const drawer = document.getElementById("mobile-nav-drawer");
+    if (menuBtn && drawer) {
+      menuBtn.addEventListener("click", () => {
+        const open = drawer.classList.toggle("is-open");
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        menuBtn.innerHTML = open ? ICONS.close : ICONS.menu;
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. BALANCED 61.8% / 38.2% FOOTER & BACK TO TOP
+     ------------------------------------------------------------------------ */
+  function initFooter() {
+    document.querySelectorAll("[data-brand-name]").forEach((el) => {
+      el.textContent = CFG.brand.name;
+    });
+    document.querySelectorAll("[data-brand-dot]").forEach((el) => {
+      el.textContent = CFG.brand.accentDot;
+    });
+    document.querySelectorAll("[data-brand-tagline]").forEach((el) => {
+      el.textContent = CFG.brand.tagline;
+    });
+
+    const trustWrap = document.getElementById("footer-trust-badges");
+    if (trustWrap) {
+      trustWrap.innerHTML = CFG.trustBadges
+        .map(
+          (b) => `
+          <div class="trust-pill">
+            <span class="trust-pill-icon trust-pill-icon--${b.tone}" data-icon="${b.icon}"></span>
+            <span>${b.label}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    const contactOptions = [
+      {
+        label: "WhatsApp",
+        value: CFG.contact.whatsappDisplay,
+        href: `https://wa.me/${CFG.contact.whatsappNumber}`,
+        icon: "whatsapp",
+        tileClass: "contact-tile--whatsapp"
+      },
+      {
+        label: "Email",
+        value: CFG.contact.email,
+        href: `mailto:${CFG.contact.email}`,
+        icon: "mail",
+        tileClass: "contact-tile--blue"
+      },
+      {
+        label: "Phone",
+        value: CFG.contact.phoneDisplay,
+        href: `tel:${CFG.contact.phoneRaw}`,
+        icon: "phone",
+        tileClass: "contact-tile--blue"
+      },
+      {
+        label: "Instagram",
+        value: CFG.contact.instagramHandle,
+        href: CFG.contact.instagramUrl,
+        icon: "instagram",
+        tileClass: "contact-tile--pink"
+      },
+      {
+        label: "Google Maps",
+        value: CFG.contact.address,
+        href: CFG.contact.mapsUrl,
+        icon: "mapPin",
+        tileClass: "contact-tile--maps"
+      }
+    ];
+
+    const contactList = document.getElementById("footer-contact-list");
+    if (contactList) {
+      contactList.innerHTML = contactOptions
+        .map(
+          (item) => `
+          <a href="${item.href}" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
+            <span class="contact-tile ${item.tileClass}" data-icon="${item.icon}"></span>
+            <span class="contact-meta">
+              <span class="contact-meta-label">${item.label}</span>
+              <span class="contact-meta-value">${item.value}</span>
+            </span>
+            <span class="contact-row-arrow" data-icon="arrowRight"></span>
+          </a>
+        `
+        )
+        .join("");
+
+      contactList.querySelectorAll(".footer-contact-item").forEach((row) => {
+        row.addEventListener("click", (e) => spawnRadialRipple(row, e, "blue"));
+      });
+    }
+
+    const pageLinksWrap = document.getElementById("footer-page-links");
+    if (pageLinksWrap) {
+      const allLinks = [
+        ...CFG.navigation.map((n) => ({ label: n.label, href: n.href })),
+        ...CFG.legalLinks
+      ];
+      pageLinksWrap.innerHTML = allLinks
+        .map((l) => `<a href="${l.href}" class="footer-link">${l.label}</a>`)
+        .join("");
+    }
+
+    const socialsWrap = document.getElementById("footer-socials");
+    if (socialsWrap) {
+      socialsWrap.innerHTML = contactOptions
+        .map(
+          (s) => `
+          <a href="${s.href}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" aria-label="${s.label}" title="${s.label}">
+            <span data-icon="${s.icon}"></span>
+          </a>
+        `
+        )
+        .join("");
+    }
+
+    const copyBrand = document.getElementById("footer-copy-brand");
+    const copyNote = document.getElementById("footer-copy-note");
+    if (copyBrand) {
+      copyBrand.textContent = `\u00A9 ${CFG.brand.copyrightYear} ${CFG.brand.name}${CFG.brand.accentDot}`;
+    }
+    if (copyNote) {
+      copyNote.textContent = CFG.brand.copyrightNote;
+    }
+
+    const backToTop = document.getElementById("back-to-top-btn");
+    if (backToTop) {
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     6. STRUCTURAL SKELETON CROSSFADE
+     ------------------------------------------------------------------------ */
+  function initSkeletonTransition() {
+    const skeleton = document.getElementById("skeleton-screen");
+    const main = document.getElementById("main-content");
+
+    if (!skeleton || !main) return;
+
+    setTimeout(() => {
+      skeleton.classList.add("is-fading-out");
+      skeleton.setAttribute("aria-busy", "false");
+      main.classList.remove("is-loading");
+
+      setTimeout(() => {
+        skeleton.hidden = true;
+      }, 520);
+    }, 420);
+  }
+
+  /* ------------------------------------------------------------------------
+     7. GLOBAL SLIDE-FROM-LEFT ERROR NOTIFICATION CONTROLLER
+     ------------------------------------------------------------------------ */
+  let errorDismissTimer = null;
+
+  window.showErrorToast = function (typeOrTitle, customMessage) {
+    const toast = document.getElementById("global-error-toast");
+    const titleEl = document.getElementById("error-toast-title");
+    const msgEl = document.getElementById("error-toast-message");
+    const progressEl = document.getElementById("error-progress-fill");
+
+    if (!toast || !titleEl || !msgEl) return;
+
+    const preset = CFG.errors[typeOrTitle];
+    const title = preset ? preset.title : typeOrTitle || CFG.errors.default.title;
+    const message = preset ? preset.message : customMessage || CFG.errors.default.message;
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+
+    if (errorDismissTimer) {
+      clearTimeout(errorDismissTimer);
+    }
+
+    /* Reset SVG stroke animations & progress countdown */
+    toast.classList.remove("is-visible", "is-exiting");
+    void toast.offsetWidth;
+
+    if (progressEl) {
+      progressEl.style.transition = "none";
+      progressEl.style.transform = "scaleX(1)";
+      void progressEl.offsetWidth;
+      progressEl.style.transition = "transform 6s linear";
+      progressEl.style.transform = "scaleX(0)";
+    }
+
+    toast.classList.add("is-visible");
+
+    errorDismissTimer = setTimeout(() => {
+      dismissErrorToast();
+    }, 6000);
+  };
+
+  function dismissErrorToast() {
+    const toast = document.getElementById("global-error-toast");
+    if (!toast) return;
+    if (errorDismissTimer) {
+      clearTimeout(errorDismissTimer);
+      errorDismissTimer = null;
+    }
+    toast.classList.remove("is-visible");
+    toast.classList.add("is-exiting");
+  }
+
+  function initErrorToast() {
+    const dismissBtn = document.getElementById("error-dismiss-btn");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", dismissErrorToast);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     8. HOME PAGE HYDRATION (38.2%/61.8% HERO, SERVICES & CTA BANNER)
+     ------------------------------------------------------------------------ */
+  function initHomePage() {
+    if (document.body.getAttribute("data-page") !== "home") return;
+
+    const h = CFG.home;
+    const badge = document.getElementById("home-hero-badge");
+    const titleTop = document.getElementById("home-hero-title-top");
+    const titleHi = document.getElementById("home-hero-title-highlight");
+    const sub = document.getElementById("home-hero-subtitle");
+    const primBtn = document.getElementById("home-hero-primary-btn");
+    const primLbl = document.getElementById("home-hero-primary-label");
+    const secBtn = document.getElementById("home-hero-secondary-btn");
+    const secLbl = document.getElementById("home-hero-secondary-label");
+    const trustRow = document.getElementById("home-hero-trust");
+
+    if (badge) badge.textContent = CFG.brand.eyebrow;
+    if (titleTop) titleTop.textContent = h.hero.headlineTop;
+    if (titleHi) titleHi.textContent = h.hero.headlineHighlight;
+    if (sub) sub.textContent = h.hero.subtitle;
+    if (primBtn) primBtn.setAttribute("href", h.hero.primaryCta.href);
+    if (primLbl) primLbl.textContent = h.hero.primaryCta.label;
+    if (secBtn) secBtn.setAttribute("href", h.hero.secondaryCta.href);
+    if (secLbl) secLbl.textContent = h.hero.secondaryCta.label;
+
+    if (trustRow) {
+      trustRow.innerHTML = CFG.trustBadges
+        .map(
+          (b) => `
+          <div class="trust-pill">
+            <span class="trust-pill-icon trust-pill-icon--${b.tone}" data-icon="${b.icon}"></span>
+            <span>${b.label}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    const showcase = document.getElementById("home-golden-showcase");
+    if (showcase) {
+      const sc = h.hero.showcase;
+      showcase.innerHTML = `
+        <div class="showcase-primary-frame">
+          <div class="showcase-frame-header">
+            <span>${sc.primaryLabel}</span>
+            <span class="showcase-status-pill">${sc.primaryStatus}</span>
+          </div>
+          <div class="showcase-doc-illustration">${ICONS.heroDocumentIllustration}</div>
+          <div class="showcase-progress-bars">
+            <div class="showcase-bar"><span style="width: 82%;"></span></div>
+            <div class="showcase-bar"><span style="width: 61.8%;"></span></div>
+          </div>
+        </div>
+
+        <div class="showcase-side-stack">
+          <div class="showcase-mint-card">
+            <div>
+              <div class="mint-card-title">${sc.mintLabel}</div>
+              <div class="mint-card-sub">${sc.mintSub}</div>
+            </div>
+            <div class="mint-placeholder-rows">
+              <div class="mint-row" style="width: 90%;"></div>
+              <div class="mint-row" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <div class="showcase-bottom-tiles">
+            <a href="${sc.tileHref}" class="showcase-tile-stationery">
+              <span data-icon="store"></span>
+              <span>${sc.tileLabel}</span>
+            </a>
+            <a href="${sc.quickActionHref}" class="showcase-tile-action" aria-label="Go to Print Studio">
+              <span data-icon="arrowRight"></span>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    const srvEyebrow = document.getElementById("home-services-eyebrow");
+    const srvTitle = document.getElementById("home-services-title");
+    const srvRows = document.getElementById("home-services-rows");
+
+    if (srvEyebrow) srvEyebrow.textContent = h.servicesSection.eyebrow;
+    if (srvTitle) srvTitle.textContent = h.servicesSection.title;
+
+    if (srvRows) {
+      const items = h.servicesSection.items;
+      const renderCard = (item, delay) => {
+        const hasPanel = Boolean(item.illustration && ICONS[item.illustration]);
+        return `
+          <article class="service-card ${hasPanel ? "service-card--with-panel" : ""} reveal-up" style="transition-delay: ${delay}s;">
+            <div class="service-card-body">
+              <div>
+                <div class="service-card-top">
+                  <span class="service-icon-badge" data-icon="${item.icon}"></span>
+                  <span class="service-number">${item.number}</span>
+                </div>
+                <h3 class="service-card-title" style="margin-top: var(--space-md);">${item.title}</h3>
+                <p class="service-card-desc">${item.description}</p>
+              </div>
+              <a href="${item.href}" class="action-link">
+                <span>${item.actionLabel}</span>
+                <span class="link-arrow" data-icon="arrowRight"></span>
+              </a>
+            </div>
+            ${
+              hasPanel
+                ? `<div class="service-illustration-panel service-illustration-panel--${item.panelTone}">${ICONS[item.illustration]}</div>`
+                : ""
+            }
+          </article>
+        `;
+      };
+
+      srvRows.innerHTML = `
+        <div class="services-row services-row--major-first">
+          ${renderCard(items[0], 0.05)}
+          ${renderCard(items[1], 0.14)}
+        </div>
+        <div class="services-row services-row--minor-first">
+          ${renderCard(items[2], 0.08)}
+          ${renderCard(items[3], 0.16)}
+        </div>
+      `;
+    }
+
+    const ctaBanner = document.getElementById("home-cta-banner");
+    if (ctaBanner) {
+      ctaBanner.innerHTML = `
+        <div class="cta-circle cta-circle--1" aria-hidden="true"></div>
+        <div class="cta-circle cta-circle--2" aria-hidden="true"></div>
+        <div class="cta-banner-text">
+          <h2 class="cta-banner-title">${h.ctaBanner.title}</h2>
+          <p class="cta-banner-sub">${h.ctaBanner.subtitle}</p>
+        </div>
+        <div class="cta-banner-action">
+          <a href="${h.ctaBanner.buttonHref}" class="btn-white-pill">
+            <span>${h.ctaBanner.buttonLabel}</span>
+            <span data-icon="arrowRight"></span>
+          </a>
+        </div>
+      `;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     9. PRINT STUDIO PAGE (UPLOAD PROGRESS, OPTIONS & MORPHING PAY BUTTON)
+     ------------------------------------------------------------------------ */
+  function initPrintPage() {
+    if (document.body.getAttribute("data-page") !== "print") return;
+
+    const pCfg = CFG.print;
+    document.getElementById("print-eyebrow").textContent = pCfg.eyebrow;
+    document.getElementById("print-title").textContent = pCfg.title;
+    document.getElementById("print-subtitle").textContent = pCfg.subtitle;
+    document.getElementById("accepted-formats-pill").textContent =
+      `Accepted formats: ${pCfg.acceptedExtensions.join(", ")}`;
+    document.getElementById("summary-delivery-note").textContent = pCfg.deliveryNote;
+
+    const stepsGrid = document.getElementById("print-steps-grid");
+    if (stepsGrid) {
+      stepsGrid.innerHTML = pCfg.steps
+        .map(
+          (s) => `
+          <article class="surface-card step-card">
+            <div class="step-num-circle">${s.step}</div>
+            <h3 class="step-card-title">${s.title}</h3>
+            <p class="step-card-desc">${s.description}</p>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    const state = {
+      pendingFile: null,
+      uploadedDoc: null,
+      selectedPage: "all",
+      colorMode: "bw",
+      sides: "single",
+      copies: 1,
+      uploadInterval: null,
+      payTimers: []
+    };
+
+    const uploadZone = document.getElementById("upload-zone-card");
+    const fileInput = document.getElementById("doc-file-input");
+    const chooseBtn = document.getElementById("choose-file-btn");
+
+    const progCard = document.getElementById("upload-progress-card");
+    const progFilename = document.getElementById("up-prog-filename");
+    const progStats = document.getElementById("up-prog-filestats");
+    const statusText = document.getElementById("up-status-text");
+    const percentText = document.getElementById("up-percent-text");
+    const progressFill = document.getElementById("up-progress-fill");
+    const warningStrip = document.getElementById("up-warning-strip");
+    const startUploadBtn = document.getElementById("start-upload-btn");
+    const resetUploadFlowBtn = document.getElementById("reset-upload-flow-btn");
+    const simUploadFailBtn = document.getElementById("simulate-upload-fail-btn");
+
+    const previewCard = document.getElementById("doc-preview-card");
+    const previewName = document.getElementById("preview-doc-name");
+    const previewMeta = document.getElementById("preview-doc-meta");
+    const removeDocBtn = document.getElementById("remove-doc-btn");
+    const pageSelectArea = document.getElementById("page-select-area");
+    const pageChipsRow = document.getElementById("page-chips-row");
+    const optionsWrapper = document.getElementById("print-options-wrapper");
+
+    const sumEmpty = document.getElementById("summary-empty-box");
+    const sumDetails = document.getElementById("summary-details");
+    const sumDocName = document.getElementById("sum-doc-name");
+    const sumPages = document.getElementById("sum-pages");
+    const sumColor = document.getElementById("sum-color");
+    const sumSides = document.getElementById("sum-sides");
+    const sumCopies = document.getElementById("sum-copies");
+    const sumTotal = document.getElementById("sum-total-price");
+
+    const payBtn = document.getElementById("proceed-pay-btn");
+    const payFaceWrap = document.getElementById("pay-face-wrap");
+    const payCaption = document.getElementById("pay-status-caption");
+    const payHelpers = document.getElementById("pay-helper-controls");
+    const payInstantResetBtn = document.getElementById("pay-instant-reset-btn");
+    const payTestFailBtn = document.getElementById("pay-test-fail-btn");
+
+    fileInput.setAttribute(
+      "accept",
+      pCfg.acceptedExtensions.map((ext) => `.${ext}`).join(",")
+    );
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function estimatePageCount(file) {
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (["jpg", "jpeg", "png"].includes(ext)) return 1;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      return Math.min(12, Math.max(2, Math.ceil(kb / 65)));
+    }
+
+    function resetUploadProgressUI() {
+      if (state.uploadInterval) {
+        clearInterval(state.uploadInterval);
+        state.uploadInterval = null;
+      }
+      statusText.textContent = "Ready to upload";
+      percentText.textContent = "0%";
+      progressFill.style.width = "0%";
+      progressFill.className = "up-fill";
+      warningStrip.classList.remove("is-collapsed");
+      startUploadBtn.disabled = false;
+      startUploadBtn.className = "up-action-btn";
+      startUploadBtn.innerHTML = `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
+    }
+
+    function handleIncomingFile(file) {
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      const sizeMB = file.size / (1024 * 1024);
+
+      if (!pCfg.acceptedExtensions.includes(ext) || sizeMB > pCfg.maxFileSizeMB) {
+        window.showErrorToast("upload");
+        return;
+      }
+
+      const pages = estimatePageCount(file);
+      state.pendingFile = {
+        name: file.name,
+        sizeText: formatSize(file.size),
+        pages
+      };
+
+      progFilename.textContent = file.name;
+      progStats.textContent = `${state.pendingFile.sizeText} \u00B7 ${pages} ${pages === 1 ? "page" : "pages"}`;
+      resetUploadProgressUI();
+      progCard.hidden = false;
+      progCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function runSimulatedUpload(shouldFail = false) {
+      if (!state.pendingFile) return;
+      resetUploadProgressUI();
+
+      startUploadBtn.disabled = true;
+      startUploadBtn.classList.add("is-uploading");
+      startUploadBtn.innerHTML = "";
+      progressFill.classList.add("is-active");
+
+      let pct = 0;
+      state.uploadInterval = setInterval(() => {
+        pct += Math.floor(Math.random() * 14) + 8;
+        if (shouldFail && pct >= 62) {
+          clearInterval(state.uploadInterval);
+          state.uploadInterval = null;
+          percentText.textContent = "62%";
+          progressFill.style.width = "62%";
+          progressFill.classList.remove("is-active");
+          progressFill.classList.add("is-failed");
+          warningStrip.classList.add("is-collapsed");
+
+          startUploadBtn.classList.remove("is-uploading");
+          startUploadBtn.classList.add("is-failed");
+          startUploadBtn.innerHTML = `
+            <svg class="up-draw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+            <span>Upload failed</span>
+          `;
+          window.showErrorToast("upload");
+          return;
+        }
+
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(state.uploadInterval);
+          state.uploadInterval = null;
+
+          statusText.textContent = "Finishing";
+          percentText.textContent = "100%";
+          progressFill.style.width = "100%";
+          progressFill.classList.remove("is-active");
+          progressFill.classList.add("is-success");
+          warningStrip.classList.add("is-collapsed");
+
+          startUploadBtn.classList.remove("is-uploading");
+          startUploadBtn.classList.add("is-success");
+          startUploadBtn.innerHTML = `
+            <svg class="up-draw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span>Upload complete</span>
+          `;
+
+          setTimeout(() => finalizeUploadedDocument(), 480);
+          return;
+        }
+
+        if (pct < 35) statusText.textContent = "Uploading";
+        else if (pct < 70) statusText.textContent = "Processing";
+        else statusText.textContent = "Almost done";
+
+        percentText.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+      }, 160);
+    }
+
+    function finalizeUploadedDocument() {
+      state.uploadedDoc = { ...state.pendingFile };
+      state.selectedPage = "all";
+
+      previewName.textContent = state.uploadedDoc.name;
+      previewMeta.textContent = `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} \u00B7 ${state.uploadedDoc.sizeText}`;
+
+      if (state.uploadedDoc.pages > 1) {
+        pageSelectArea.hidden = false;
+        let chipsHtml = `<button type="button" class="page-chip is-active" data-page-chip="all">All pages</button>`;
+        for (let i = 1; i <= state.uploadedDoc.pages; i++) {
+          chipsHtml += `<button type="button" class="page-chip" data-page-chip="${i}">Page ${i}</button>`;
+        }
+        pageChipsRow.innerHTML = chipsHtml;
+
+        pageChipsRow.querySelectorAll(".page-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            pageChipsRow.querySelectorAll(".page-chip").forEach((c) => c.classList.remove("is-active"));
+            chip.classList.add("is-active");
+            state.selectedPage = chip.getAttribute("data-page-chip");
+            updateOrderSummary();
+          });
+        });
+      } else {
+        pageSelectArea.hidden = true;
+      }
+
+      previewCard.hidden = false;
+      optionsWrapper.classList.add("is-expanded");
+      payBtn.disabled = false;
+      payHelpers.hidden = false;
+      updateOrderSummary();
+    }
+
+    function clearUploadedDocument() {
+      state.pendingFile = null;
+      state.uploadedDoc = null;
+      state.selectedPage = "all";
+      fileInput.value = "";
+      progCard.hidden = true;
+      previewCard.hidden = true;
+      optionsWrapper.classList.remove("is-expanded");
+      sumEmpty.hidden = false;
+      sumDetails.hidden = true;
+      payBtn.disabled = true;
+      payHelpers.hidden = true;
+      resetPayButtonInstant();
+    }
+
+    function updateOrderSummary() {
+      if (!state.uploadedDoc) return;
+
+      sumEmpty.hidden = true;
+      sumDetails.hidden = false;
+
+      const pageCount =
+        state.selectedPage === "all" ? state.uploadedDoc.pages : 1;
+      const rate =
+        state.colorMode === "color"
+          ? pCfg.pricing.colorPerPage
+          : pCfg.pricing.bwPerPage;
+      const total = pageCount * rate * state.copies;
+
+      sumDocName.textContent = state.uploadedDoc.name;
+      sumPages.textContent =
+        state.selectedPage === "all"
+          ? `All (${state.uploadedDoc.pages})`
+          : `Page ${state.selectedPage}`;
+      sumColor.textContent =
+        state.colorMode === "color" ? "Colour" : "Black and white";
+      sumSides.textContent =
+        state.sides === "double" ? "Double-sided" : "Single-sided";
+      sumCopies.textContent = String(state.copies);
+      sumTotal.textContent = `${pCfg.pricing.currencySymbol}${total}`;
+    }
+
+    /* Drag & Drop + File Picker Events */
+    chooseBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleIncomingFile(e.target.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("is-dragover");
+      });
+    });
+
+    uploadZone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleIncomingFile(file);
+    });
+
+    startUploadBtn.addEventListener("click", () => runSimulatedUpload(false));
+    resetUploadFlowBtn.addEventListener("click", resetUploadProgressUI);
+    simUploadFailBtn.addEventListener("click", () => runSimulatedUpload(true));
+    removeDocBtn.addEventListener("click", clearUploadedDocument);
+
+    /* Option Toggles & Copies Stepper */
+    document.querySelectorAll("#color-mode-group .option-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#color-mode-group .option-toggle-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.colorMode = btn.getAttribute("data-color");
+        updateOrderSummary();
+      });
+    });
+
+    document.querySelectorAll("#sides-group .option-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sides-group .option-toggle-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.sides = btn.getAttribute("data-sides");
+        updateOrderSummary();
+      });
+    });
+
+    const copiesMinus = document.getElementById("copies-minus-btn");
+    const copiesPlus = document.getElementById("copies-plus-btn");
+    const copiesVal = document.getElementById("copies-value");
+
+    const syncCopies = () => {
+      copiesVal.textContent = String(state.copies);
+      copiesMinus.disabled = state.copies <= 1;
+      copiesPlus.disabled = state.copies >= pCfg.maxCopies;
+      updateOrderSummary();
+    };
+
+    copiesMinus.addEventListener("click", () => {
+      if (state.copies > 1) {
+        state.copies -= 1;
+        syncCopies();
+      }
+    });
+
+    copiesPlus.addEventListener("click", () => {
+      if (state.copies < pCfg.maxCopies) {
+        state.copies += 1;
+        syncCopies();
+      }
+    });
+
+    /* Morphing Proceed to Pay Button Sequence */
+    function clearPayTimers() {
+      state.payTimers.forEach((id) => clearTimeout(id));
+      state.payTimers = [];
+    }
+
+    function resetPayButtonInstant() {
+      clearPayTimers();
+      payBtn.className = "morph-pay-btn";
+      payFaceWrap.innerHTML = "";
+      payCaption.textContent = "";
+      payCaption.className = "pay-status-caption";
+      payBtn.disabled = !state.uploadedDoc;
+    }
+
+    function buildOutcomeFaceSvg(isSuccess) {
+      const mouthPath = isSuccess
+        ? "M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"
+        : "M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2";
+      return `
+        <svg class="pay-face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle class="pay-face-head" cx="12" cy="12" r="10" transform="rotate(-90 12 12)"></circle>
+          <circle class="pay-face-eye" cx="9" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          <circle class="pay-face-eye" cx="15" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          <path class="pay-face-mouth" d="${mouthPath}"></path>
+        </svg>
+      `;
+    }
+
+    function runPaymentSequence(simulateFailure = false) {
+      if (!state.uploadedDoc || payBtn.classList.contains("is-circle")) return;
+
+      clearPayTimers();
+      payCaption.className = "pay-status-caption";
+      payBtn.classList.add("is-circle", "is-loading");
+
+      const t1 = setTimeout(() => {
+        payBtn.classList.remove("is-loading");
+        if (!simulateFailure) {
+          payBtn.classList.add("is-success");
+          payFaceWrap.innerHTML = buildOutcomeFaceSvg(true);
+          payCaption.textContent = "Payment successful";
+          payCaption.classList.add("is-visible");
+        } else {
+          payBtn.classList.add("is-failed");
+          payFaceWrap.innerHTML = buildOutcomeFaceSvg(false);
+          payCaption.textContent = "Payment failed, try again";
+          payCaption.classList.add("is-visible", "is-error");
+          window.showErrorToast("payment");
+        }
+
+        const t2 = setTimeout(() => {
+          resetPayButtonInstant();
+        }, 2400);
+        state.payTimers.push(t2);
+      }, 1550);
+
+      state.payTimers.push(t1);
+    }
+
+    payBtn.addEventListener("click", () => runPaymentSequence(false));
+    payTestFailBtn.addEventListener("click", () => runPaymentSequence(true));
+    payInstantResetBtn.addEventListener("click", resetPayButtonInstant);
+  }
+
+  /* ------------------------------------------------------------------------
+     10. STATIONERY SHOP PAGE (SKELETON, 61.8/38.2 SEARCH/SORT & CART)
+     ------------------------------------------------------------------------ */
+  function initShopPage() {
+    if (document.body.getAttribute("data-page") !== "shop") return;
+
+    const sCfg = CFG.shop;
+    document.getElementById("shop-eyebrow").textContent = sCfg.eyebrow;
+    document.getElementById("shop-title").textContent = sCfg.title;
+
+    const searchInput = document.getElementById("shop-search-input");
+    const sortSelect = document.getElementById("shop-sort-select");
+    const tabsRow = document.getElementById("shop-category-tabs");
+    const grid = document.getElementById("shop-products-grid");
+    const cartBar = document.getElementById("shop-cart-bar");
+    const cartSummary = document.getElementById("shop-cart-summary");
+    const orderWaBtn = document.getElementById("shop-order-whatsapp-btn");
+
+    searchInput.setAttribute("placeholder", sCfg.searchPlaceholder);
+    sortSelect.innerHTML = sCfg.sortOptions
+      .map((opt) => `<option value="${opt.id}">${opt.label}</option>`)
+      .join("");
+
+    const shopState = {
+      loaded: false,
+      category: "all",
+      query: "",
+      sort: "featured",
+      cart: {}
+    };
+
+    /* Render 8 Skeleton Cards Initially */
+    function renderProductSkeletons() {
+      let html = "";
+      for (let i = 0; i < 8; i++) {
+        const delay = (i * 0.1).toFixed(2);
+        html += `
+          <div class="product-sk-card">
+            <div class="sk-block product-sk-img" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-cat" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-title" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-desc-1" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-desc-2" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-price" style="--sk-delay: ${delay}s;"></div>
+            <div class="sk-block product-sk-btn" style="--sk-delay: ${delay}s;"></div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderCategoryTabs() {
+      tabsRow.innerHTML = sCfg.categories
+        .map(
+          (cat) => `
+          <button
+            type="button"
+            class="category-tab ${shopState.category === cat.id ? "is-active" : ""}"
+            data-cat-id="${cat.id}"
+            role="tab"
+          >
+            ${cat.label}
+          </button>
+        `
+        )
+        .join("");
+
+      tabsRow.querySelectorAll(".category-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          shopState.category = btn.getAttribute("data-cat-id");
+          renderCategoryTabs();
+          renderProducts();
+        });
+      });
+    }
+
+    function updateCartBar() {
+      let count = 0;
+      let total = 0;
+      Object.entries(shopState.cart).forEach(([id, qty]) => {
+        const prod = sCfg.products.find((p) => p.id === id);
+        if (prod && qty > 0) {
+          count += qty;
+          total += prod.price * qty;
+        }
+      });
+
+      if (count > 0) {
+        cartSummary.innerHTML = `${count} ${count === 1 ? "item" : "items"} &middot; <span>${sCfg.currencySymbol}${total}</span>`;
+        cartBar.classList.add("is-visible");
+      } else {
+        cartBar.classList.remove("is-visible");
+      }
+    }
+
+    function renderProducts() {
+      if (!shopState.loaded) return;
+
+      let list = [...sCfg.products];
+
+      if (shopState.category !== "all") {
+        list = list.filter((p) => p.category === shopState.category);
+      }
+
+      if (shopState.query.trim() !== "") {
+        const q = shopState.query.trim().toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.description.toLowerCase().includes(q) ||
+            p.categoryLabel.toLowerCase().includes(q)
+        );
+      }
+
+      if (shopState.sort === "price-asc") {
+        list.sort((a, b) => a.price - b.price);
+      } else if (shopState.sort === "price-desc") {
+        list.sort((a, b) => b.price - a.price);
+      } else if (shopState.sort === "name-asc") {
+        list.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-shop-state">No products found matching your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map((prod) => {
+          const qty = shopState.cart[prod.id] || 0;
+          const actionControl =
+            qty === 0
+              ? `<button type="button" class="add-to-cart-btn" data-add-id="${prod.id}">
+                   ${ICONS.plus}
+                   <span>Add to cart</span>
+                 </button>`
+              : `<div class="cart-qty-pill">
+                   <button type="button" class="cart-qty-btn" data-dec-id="${prod.id}" aria-label="Decrease quantity">-</button>
+                   <span class="cart-qty-count">${qty}</span>
+                   <button type="button" class="cart-qty-btn" data-inc-id="${prod.id}" aria-label="Increase quantity">+</button>
+                 </div>`;
+
+          return `
+            <article class="product-card">
+              <div>
+                <div class="product-visual-box">${ICONS[prod.icon] || ICONS.document}</div>
+                <div style="margin-top: 0.75rem;">
+                  <div class="product-cat-label">${prod.categoryLabel}</div>
+                  <h2 class="product-title" style="margin-top: 0.22rem;">${prod.title}</h2>
+                  <p class="product-desc" style="margin-top: 0.3rem;">${prod.description}</p>
+                </div>
+              </div>
+              <div>
+                <div class="product-price" style="margin-bottom: 0.6rem;">${sCfg.currencySymbol}${prod.price}</div>
+                ${actionControl}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-add-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-add-id");
+          shopState.cart[id] = 1;
+          renderProducts();
+          updateCartBar();
+        });
+      });
+
+      grid.querySelectorAll("[data-inc-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-inc-id");
+          shopState.cart[id] = (shopState.cart[id] || 0) + 1;
+          renderProducts();
+          updateCartBar();
+        });
+      });
+
+      grid.querySelectorAll("[data-dec-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-dec-id");
+          const next = (shopState.cart[id] || 0) - 1;
+          if (next <= 0) delete shopState.cart[id];
+          else shopState.cart[id] = next;
+          renderProducts();
+          updateCartBar();
+        });
+      });
+    }
+
+    renderCategoryTabs();
+    renderProductSkeletons();
+
+    setTimeout(() => {
+      shopState.loaded = true;
+      renderProducts();
+    }, 1350);
+
+    searchInput.addEventListener("input", (e) => {
+      shopState.query = e.target.value;
+      renderProducts();
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+      shopState.sort = e.target.value;
+      renderProducts();
+    });
+
+    orderWaBtn.addEventListener("click", () => {
+      const lines = [];
+      let total = 0;
+      Object.entries(shopState.cart).forEach(([id, qty]) => {
+        const prod = sCfg.products.find((p) => p.id === id);
+        if (prod && qty > 0) {
+          lines.push(`- ${prod.title} x${qty} (${sCfg.currencySymbol}${prod.price * qty})`);
+          total += prod.price * qty;
+        }
+      });
+      if (lines.length === 0) return;
+
+      const text = `Hello ${CFG.brand.name}, I would like to order:\n${lines.join("\n")}\nTotal: ${sCfg.currencySymbol}${total}`;
+      const url = `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. SERVICES CATALOG PAGE HYDRATION
+     ------------------------------------------------------------------------ */
+  function initServicesPage() {
+    if (document.body.getAttribute("data-page") !== "services") return;
+
+    const sp = CFG.servicesPage;
+    document.getElementById("services-page-eyebrow").textContent = sp.eyebrow;
+    document.getElementById("services-page-title").textContent = sp.title;
+    document.getElementById("services-page-subtitle").textContent = sp.subtitle;
+
+    const stack = document.getElementById("services-catalog-stack");
+    if (!stack) return;
+
+    stack.innerHTML = sp.catalog
+      .map(
+        (srv, idx) => `
+        <article class="surface-card service-detail-card reveal-up" style="transition-delay: ${idx * 0.08}s;">
+          <div class="service-detail-main">
+            <div class="service-code-row">
+              <span class="service-code-pill">${srv.code}</span>
+              <span class="service-turnaround-badge">${srv.turnaround}</span>
+            </div>
+            <h2 class="service-detail-title">${srv.title}</h2>
+            <p class="service-detail-summary">${srv.summary}</p>
+            <ul class="service-highlights-list">
+              ${srv.highlights
+                .map(
+                  (pt) => `
+                  <li>
+                    <span data-icon="check"></span>
+                    <span>${pt}</span>
+                  </li>
+                `
+                )
+                .join("")}
+            </ul>
+            <a href="${srv.ctaHref}" class="btn-primary" data-ripple-white>
+              <span>${srv.ctaLabel}</span>
+              <span class="btn-arrow" data-icon="arrowRight"></span>
+            </a>
+          </div>
+          <div class="service-detail-aside">
+            <span data-icon="${srv.icon}"></span>
+            <span class="service-aside-caption">${srv.turnaround}</span>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     12. CONTACT PAGE & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH
+     ------------------------------------------------------------------------ */
+  function initContactPage() {
+    if (document.body.getAttribute("data-page") !== "contact") return;
+
+    const cCfg = CFG.contactPage;
+    document.getElementById("contact-eyebrow").textContent = cCfg.eyebrow;
+    document.getElementById("contact-title").textContent = cCfg.title;
+    document.getElementById("contact-subtitle").textContent = cCfg.subtitle;
+    document.getElementById("contact-name-label").textContent = cCfg.nameLabel;
+    document.getElementById("contact-name-input").setAttribute("placeholder", cCfg.namePlaceholder);
+    document.getElementById("contact-message-label").textContent = cCfg.messageLabel;
+    document.getElementById("contact-message-input").setAttribute("placeholder", cCfg.messagePlaceholder);
+    document.getElementById("contact-submit-label").textContent = cCfg.submitLabel;
+
+    document.getElementById("sidebar-heading").textContent = cCfg.sidebar.heading;
+    document.getElementById("sidebar-description").textContent = cCfg.sidebar.description;
+    document.getElementById("sidebar-wa-title").textContent = cCfg.sidebar.directLabel;
+    document.getElementById("sidebar-wa-number").textContent = CFG.contact.whatsappDisplay;
+    document.getElementById("sidebar-response-note").textContent = CFG.contact.responseTimeNote;
+
+    const directWaLink = document.getElementById("sidebar-direct-wa");
+    if (directWaLink) {
+      directWaLink.setAttribute(
+        "href",
+        `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`
+      );
+    }
+
+    let selectedInquiry = cCfg.inquiryTypes[0].id;
+    const inquiryGrid = document.getElementById("inquiry-type-grid");
+
+    inquiryGrid.innerHTML = cCfg.inquiryTypes
+      .map(
+        (t, idx) => `
+        <button
+          type="button"
+          class="inquiry-type-btn ${idx === 0 ? "is-active" : ""}"
+          data-inquiry="${t.id}"
+        >
+          <span data-icon="${t.icon}"></span>
+          <span>${t.label}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        selectedInquiry = btn.getAttribute("data-inquiry");
+      });
+    });
+
+    const form = document.getElementById("contact-whatsapp-form");
+    const nameInput = document.getElementById("contact-name-input");
+    const msgInput = document.getElementById("contact-message-input");
+    const launchBtn = document.getElementById("whatsapp-launch-btn");
+    const flyingMailbox = document.getElementById("flying-mailbox");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (launchBtn.classList.contains("is-launching")) return;
+
+      const userName = nameInput.value.trim();
+      const userMsg = msgInput.value.trim();
+
+      if (!userName || !userMsg) {
+        window.showErrorToast("validation");
+        return;
+      }
+
+      /* Phase 1: Soft ice-blue state + 3 bouncing dots wave */
+      launchBtn.classList.add("is-launching", "is-dots");
+
+      /* Phase 2: Hand-off — standalone mailbox glides to center */
+      setTimeout(() => {
+        launchBtn.classList.remove("is-dots");
+        flyingMailbox.classList.add("is-gliding");
+
+        /* Phase 3: Forward zoom out toward viewer + fade out */
+        setTimeout(() => {
+          flyingMailbox.classList.remove("is-gliding");
+          flyingMailbox.classList.add("is-zooming");
+
+          /* Phase 4: Open pre-filled WhatsApp tab & reset form cleanly */
+          setTimeout(() => {
+            const formatted = `Hello ${CFG.brand.name},\nInquiry Type: ${selectedInquiry}\nName: ${userName}\nDetails: ${userMsg}`;
+            const waUrl = `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(formatted)}`;
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+
+            launchBtn.classList.remove("is-launching", "is-dots");
+            flyingMailbox.classList.remove("is-gliding", "is-zooming");
+            nameInput.value = "";
+            msgInput.value = "";
+          }, 520);
+        }, 360);
+      }, 950);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     13. BOOTSTRAP ALL MODULES ON DOM READY
+     ------------------------------------------------------------------------ */
+  document.addEventListener("DOMContentLoaded", () => {
+    initNavbar();
+    initFooter();
+    initHomePage();
+    initPrintPage();
+    initShopPage();
+    initServicesPage();
+    initContactPage();
+    initErrorToast();
+
+    /* Hydrate all injected [data-icon] placeholders across page and partials */
+    hydrateIcons(document);
+
+    /* Activate theme wave & Phi guides after theme icons are hydrated */
+    initThemeAndPhi();
+    initScrollReveal();
+    initSkeletonTransition();
+  });
+})();

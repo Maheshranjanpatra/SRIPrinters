@@ -1,0 +1,89 @@
+<header class="site-navbar" id="site-navbar">
+  <div class="navbar-inner">
+    <a href="{{ url_for('index') if url_for is defined else 'index.html' }}" class="brand-link" aria-label="SRI Printers Home">
+      <span class="brand-mark" data-icon="brandCheck" aria-hidden="true"></span>
+      <span>
+        <span data-brand-name>SRI Printers</span><span class="brand-dot" data-brand-dot>.</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" id="desktop-nav-links" aria-label="Primary Navigation"></nav>
+
+    <div class="nav-controls">
+      <button
+        type="button"
+        class="icon-circle-btn phi-toggle-desktop"
+        data-phi-toggle
+        aria-label="Toggle Golden Ratio Guides"
+        title="Toggle Golden Ratio Guides (1.618)"
+      >
+        <span data-icon="spiral" aria-hidden="true"></span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-circle-btn"
+        data-theme-toggle
+        aria-label="Switch Light or Dark Mode"
+        title="Switch Light / Dark Mode"
+      >
+        <span class="theme-icon-wrap" data-theme-icon aria-hidden="true"></span>
+      </button>
+
+      <a
+        href="{{ url_for('print_page') if url_for is defined else 'print.html' }}"
+        class="btn-primary nav-cta-btn"
+        data-ripple-white
+      >
+        <span>Print Now</span>
+        <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+      </a>
+
+      <button
+        type="button"
+        class="icon-circle-btn mobile-menu-btn"
+        id="mobile-menu-btn"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <span data-icon="menu" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav-drawer" id="mobile-nav-drawer">
+  <nav id="mobile-nav-links" aria-label="Mobile Navigation"></nav>
+
+  <div class="mobile-drawer-controls">
+    <button
+      type="button"
+      class="icon-circle-btn"
+      data-phi-toggle
+      aria-label="Toggle Golden Ratio Guides"
+      title="Toggle Golden Ratio Guides"
+    >
+      <span data-icon="spiral" aria-hidden="true"></span>
+    </button>
+
+    <button
+      type="button"
+      class="icon-circle-btn"
+      data-theme-toggle
+      aria-label="Switch Light or Dark Mode"
+      title="Switch Light / Dark Mode"
+    >
+      <span class="theme-icon-wrap" data-theme-icon aria-hidden="true"></span>
+    </button>
+
+    <a
+      href="{{ url_for('print_page') if url_for is defined else 'print.html' }}"
+      class="btn-primary nav-cta-btn"
+      data-ripple-white
+    >
+      <span>Print Now</span>
+      <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+    </a>
+  </div>
+</div>

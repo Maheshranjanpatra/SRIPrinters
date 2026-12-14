@@ -1,0 +1,48 @@
+<footer class="site-footer">
+  <div class="footer-arc footer-arc--top-right" aria-hidden="true"></div>
+  <div class="footer-arc footer-arc--bottom-left" aria-hidden="true"></div>
+
+  <div class="container footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="{{ url_for('index') if url_for is defined else 'index.html' }}" class="brand-link" aria-label="SRI Printers Home">
+          <span class="brand-mark" data-icon="brandCheck" aria-hidden="true"></span>
+          <span>
+            <span data-brand-name>SRI Printers</span><span class="brand-dot" data-brand-dot>.</span>
+          </span>
+        </a>
+
+        <p class="footer-tagline" data-brand-tagline></p>
+
+        <div class="footer-trust-row" id="footer-trust-badges"></div>
+      </div>
+
+      <div class="footer-contact-col">
+        <h2 class="footer-contact-heading">Direct Contact</h2>
+        <div class="footer-contact-list" id="footer-contact-list"></div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <nav class="footer-page-links" id="footer-page-links" aria-label="Footer Navigation"></nav>
+
+      <div class="footer-socials" id="footer-socials"></div>
+
+      <div class="footer-copy">
+        <span id="footer-copy-brand"></span>
+        <span class="copy-dot" aria-hidden="true"></span>
+        <span id="footer-copy-note"></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button
+  type="button"
+  class="back-to-top-btn"
+  id="back-to-top-btn"
+  aria-label="Back to top"
+  title="Back to top"
+>
+  <span data-icon="arrowUp" aria-hidden="true"></span>
+</button>
