@@ -1,7 +1,9 @@
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
+
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -12,30 +14,53 @@ load_dotenv(BASE_DIR / ".env", override=False)
 
 def env_bool(name, default=False):
     value = os.getenv(name)
+
     if value is None:
         return default
-    return value.strip().lower() in ("1", "true", "yes", "on")
+
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def env_int(name, default):
     value = os.getenv(name)
-    return int(value) if value else default
+
+    if value is None or not value.strip():
+        return default
+
+    return int(value.strip())
 
 
 def env_float(name, default):
     value = os.getenv(name)
-    return float(value) if value else default
+
+    if value is None or not value.strip():
+        return default
+
+    return float(value.strip())
 
 
 def env_list(name, default):
     value = os.getenv(name)
-    if not value:
+
+    if value is None or not value.strip():
         return tuple(default)
+
     return tuple(
-        item.strip().lower()
+        item.strip()
         for item in value.split(",")
         if item.strip()
     )
+
+
+def env_path(name, default):
+    value = os.getenv(name)
+
+    path = Path(value.strip()).expanduser() if value and value.strip() else Path(default)
+
+    if not path.is_absolute():
+        path = BASE_DIR / path
+
+    return path.resolve()
 
 
 def get_database_url():
@@ -63,7 +88,7 @@ def get_database_url():
         database_path = database_url[len("sqlite:///"):]
 
         if database_path != ":memory:" and not database_url.startswith("sqlite:////"):
-            path = Path(database_path)
+            path = Path(database_path).expanduser()
 
             if not path.is_absolute():
                 path = INSTANCE_DIR / path
@@ -87,17 +112,22 @@ class Config:
     # Database
     SQLALCHEMY_DATABASE_URI = get_database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {}
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True
+    }
 
     # Storage directories
-    PRINT_FILES_FOLDER = Path(
-        os.getenv("PRINT_FILES_FOLDER", STORAGE_DIR / "print_files")
+    PRINT_FILES_FOLDER = env_path(
+        "PRINT_FILES_FOLDER",
+        STORAGE_DIR / "print_files"
     )
-    PRODUCT_IMAGES_FOLDER = Path(
-        os.getenv("PRODUCT_IMAGES_FOLDER", STORAGE_DIR / "product_images")
+    PRODUCT_IMAGES_FOLDER = env_path(
+        "PRODUCT_IMAGES_FOLDER",
+        STORAGE_DIR / "product_images"
     )
-    TEMPORARY_FOLDER = Path(
-        os.getenv("TEMPORARY_FOLDER", STORAGE_DIR / "temporary")
+    TEMPORARY_FOLDER = env_path(
+        "TEMPORARY_FOLDER",
+        STORAGE_DIR / "temporary"
     )
 
     # Upload restrictions
@@ -107,31 +137,40 @@ class Config:
     MAX_PRINT_FILE_SIZE_MB = env_int("MAX_PRINT_FILE_SIZE_MB", 25)
     MAX_PRINT_COPIES = env_int("MAX_PRINT_COPIES", 99)
 
-    ALLOWED_PRINT_EXTENSIONS = env_list(
-        "ALLOWED_PRINT_EXTENSIONS",
-        ("pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png")
+    ALLOWED_PRINT_EXTENSIONS = tuple(
+        extension.lower()
+        for extension in env_list(
+            "ALLOWED_PRINT_EXTENSIONS",
+            ("pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png")
+        )
     )
 
-    ALLOWED_IMAGE_EXTENSIONS = env_list(
-        "ALLOWED_IMAGE_EXTENSIONS",
-        ("jpg", "jpeg", "png", "webp")
+    ALLOWED_IMAGE_EXTENSIONS = tuple(
+        extension.lower()
+        for extension in env_list(
+            "ALLOWED_IMAGE_EXTENSIONS",
+            ("jpg", "jpeg", "png", "webp")
+        )
     )
 
     # Printing settings
     PRICE_BW_PER_PAGE = env_float("PRICE_BW_PER_PAGE", 3.0)
     PRICE_COLOR_PER_PAGE = env_float("PRICE_COLOR_PER_PAGE", 10.0)
 
-    DEFAULT_PAPER_SIZE = os.getenv("DEFAULT_PAPER_SIZE", "A4")
-    DEFAULT_PRINT_SIDES = os.getenv("DEFAULT_PRINT_SIDES", "single")
+    DEFAULT_PAPER_SIZE = os.getenv("DEFAULT_PAPER_SIZE", "A4").strip()
+    DEFAULT_PRINT_SIDES = os.getenv("DEFAULT_PRINT_SIDES", "single").strip().lower()
 
     PAPER_SIZES = env_list(
         "PAPER_SIZES",
         ("A4", "A3", "A5", "Legal", "Letter")
     )
 
-    PRINT_SIDES = env_list(
-        "PRINT_SIDES",
-        ("single", "double")
+    PRINT_SIDES = tuple(
+        side.lower()
+        for side in env_list(
+            "PRINT_SIDES",
+            ("single", "double")
+        )
     )
 
     # Shop information
@@ -147,6 +186,7 @@ class Config:
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
     TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
+
     TELEGRAM_ORDER_NOTIFICATIONS = env_bool(
         "TELEGRAM_ORDER_NOTIFICATIONS",
         True
@@ -173,6 +213,7 @@ class Config:
         not env_bool("FLASK_DEBUG", False)
     )
     SESSION_COOKIE_SAMESITE = "Lax"
+
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     REMEMBER_COOKIE_SAMESITE = "Lax"
@@ -198,6 +239,7 @@ class Config:
         "DOCUMENT_CONVERSION_TIMEOUT",
         30
     )
+
     # Pagination
     ADMIN_ITEMS_PER_PAGE = env_int("ADMIN_ITEMS_PER_PAGE", 25)
     PUBLIC_ITEMS_PER_PAGE = env_int("PUBLIC_ITEMS_PER_PAGE", 20)
