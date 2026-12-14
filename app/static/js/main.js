@@ -1466,21 +1466,23 @@
      13. BOOTSTRAP ALL MODULES ON DOM READY
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
-    initNavbar();
-    initFooter();
-    initHomePage();
-    initPrintPage();
-    initShopPage();
-    initServicesPage();
-    initContactPage();
-    initErrorToast();
-
-    /* Hydrate all injected [data-icon] placeholders across page and partials */
-    hydrateIcons(document);
-
-    /* Activate theme wave & Phi guides after theme icons are hydrated */
-    initThemeAndPhi();
-    initScrollReveal();
     initSkeletonTransition();
+
+    try {
+      initNavbar();
+      initFooter();
+      initHomePage();
+      initPrintPage();
+      initShopPage();
+      initServicesPage();
+      initContactPage();
+      initErrorToast();
+
+      hydrateIcons(document);
+      initThemeAndPhi();
+      initScrollReveal();
+    } catch (error) {
+      console.error("SRI Printers initialization failed:", error);
+    }
   });
 })();

@@ -52,14 +52,14 @@ window.SITE_CONFIG = {
     { label: "Helpful support", icon: "chat", tone: "mint" }
   ],
 
-  home: {
-    hero: {
-      headlineTop: "One place for all your",
-      headlineHighlight: "everyday needs.",
-      subtitle:
-        "Fast document printing, curated stationery essentials, and guided online form assistance — crafted with care and ready when you are.",
-      primaryCta: { label: "Explore services", href: "/services/" },
-      secondaryCta: { label: "Talk to us", href: "/contact/" },
+  hero: {
+    headlineTop: "One place for all your",
+    headlineHighlight: "everyday needs.",
+    subtitle:
+      "Fast document printing, curated stationery essentials, and guided online form assistance — crafted with care and ready when you are.",
+    primaryCta: { label: "Explore services", href: "/services/" },
+    secondaryCta: { label: "Talk to us", href: "/contact/" },
+    showcase: {
       primaryLabel: "Print & Finishing",
       primaryStatus: "Ready for pickup",
       mintLabel: "Live Order Queue",
@@ -67,67 +67,6 @@ window.SITE_CONFIG = {
       tileLabel: "Stationery",
       tileHref: "/stationery/",
       quickActionHref: "/print/"
-    },
-    servicesSection: {
-      eyebrow: "WHAT WE OFFER",
-      title: "Everyday essentials, made easier.",
-      items: [
-        {
-          number: "01",
-          title: "Printing & Document Finishing",
-          description:
-            "Crisp black-and-white or vibrant colour prints, spiral binding, lamination, and thesis finishing with instant live pricing.",
-          actionLabel: "Upload & print",
-          href: "/print/",
-          icon: "printer",
-          span: "major",
-          illustration: "printerPanel",
-          panelTone: "blue"
-        },
-        {
-          number: "02",
-          title: "Stationery shop",
-          description:
-            "Notebooks, archival pens, exam boards, folders, and desk essentials stocked daily for students and offices.",
-          actionLabel: "Browse shop",
-          href: "/stationery/",
-          icon: "store",
-          span: "minor",
-          illustration: null,
-          panelTone: "blue"
-        },
-        {
-          number: "03",
-          title: "Online services",
-          description:
-            "Guided assistance for exam applications, government portals, document scanning, and PDF formatting without the stress.",
-          actionLabel: "View details",
-          href: "/services/",
-          icon: "grid",
-          span: "minor",
-          illustration: null,
-          panelTone: "blue"
-        },
-        {
-          number: "04",
-          title: "Quick & Friendly Support",
-          description:
-            "Direct WhatsApp coordination for urgent print batches, bulk stationery orders, and real-time order status updates.",
-          actionLabel: "Start a chat",
-          href: "/contact/",
-          icon: "chat",
-          span: "major",
-          illustration: "supportPanel",
-          panelTone: "mint"
-        }
-      ]
-    },
-    ctaBanner: {
-      title: "Need a hand with something?",
-      subtitle:
-        "Send us your files, bulk stationery list, or questions directly. Our team is ready to assist you right away.",
-      buttonLabel: "Contact us",
-      buttonHref: "/contact/"
     }
   },
 
