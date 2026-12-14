@@ -18,12 +18,12 @@
         <p class="hero-subtitle" id="home-hero-subtitle"></p>
 
         <div class="hero-cta-row">
-          <a href="services.html" class="btn-primary" id="home-hero-primary-btn" data-ripple-white>
+          <a href="{{ url_for('services.services_page') }}" class="btn-primary" id="home-hero-primary-btn" data-ripple-white>
             <span id="home-hero-primary-label"></span>
             <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
           </a>
 
-          <a href="contact.html" class="btn-secondary" id="home-hero-secondary-btn">
+          <a href="{{ url_for('contact.contact_page') }}" class="btn-secondary" id="home-hero-secondary-btn">
             <span id="home-hero-secondary-label"></span>
           </a>
         </div>

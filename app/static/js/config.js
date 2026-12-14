@@ -35,16 +35,16 @@ window.SITE_CONFIG = {
   },
 
   navigation: [
-    { id: "home", label: "Home", href: "index.html", route: "/", icon: "home" },
-    { id: "print", label: "Print", href: "print.html", route: "/print", icon: "printer" },
-    { id: "shop", label: "Shop", href: "shop.html", route: "/shop", icon: "store" },
-    { id: "services", label: "Services", href: "services.html", route: "/services", icon: "grid" },
-    { id: "contact", label: "Contact", href: "contact.html", route: "/contact", icon: "mail" }
+    { id: "home", label: "Home", href: "/", icon: "home" },
+    { id: "print", label: "Print", href: "/print/", icon: "printer" },
+    { id: "shop", label: "Shop", href: "/stationery/", icon: "store" },
+    { id: "services", label: "Services", href: "/services/", icon: "grid" },
+    { id: "contact", label: "Contact", href: "/contact/", icon: "mail" }
   ],
 
   legalLinks: [
-    { label: "Privacy", href: "contact.html#privacy" },
-    { label: "Terms", href: "contact.html#terms" }
+    { label: "Privacy", href: "/privacy/" },
+    { label: "Terms", href: "/terms/" }
   ],
 
   trustBadges: [
@@ -58,17 +58,15 @@ window.SITE_CONFIG = {
       headlineHighlight: "everyday needs.",
       subtitle:
         "Fast document printing, curated stationery essentials, and guided online form assistance — crafted with care and ready when you are.",
-      primaryCta: { label: "Explore services", href: "services.html" },
-      secondaryCta: { label: "Talk to us", href: "contact.html" },
-      showcase: {
-        primaryLabel: "Print & Finishing",
-        primaryStatus: "Ready for pickup",
-        mintLabel: "Live Order Queue",
-        mintSub: "Same-day dispatch",
-        tileLabel: "Stationery",
-        tileHref: "shop.html",
-        quickActionHref: "print.html"
-      }
+      primaryCta: { label: "Explore services", href: "/services/" },
+      secondaryCta: { label: "Talk to us", href: "/contact/" },
+      primaryLabel: "Print & Finishing",
+      primaryStatus: "Ready for pickup",
+      mintLabel: "Live Order Queue",
+      mintSub: "Same-day dispatch",
+      tileLabel: "Stationery",
+      tileHref: "/stationery/",
+      quickActionHref: "/print/"
     },
     servicesSection: {
       eyebrow: "WHAT WE OFFER",
@@ -80,7 +78,7 @@ window.SITE_CONFIG = {
           description:
             "Crisp black-and-white or vibrant colour prints, spiral binding, lamination, and thesis finishing with instant live pricing.",
           actionLabel: "Upload & print",
-          href: "print.html",
+          href: "/print/",
           icon: "printer",
           span: "major",
           illustration: "printerPanel",
@@ -92,7 +90,7 @@ window.SITE_CONFIG = {
           description:
             "Notebooks, archival pens, exam boards, folders, and desk essentials stocked daily for students and offices.",
           actionLabel: "Browse shop",
-          href: "shop.html",
+          href: "/stationery/",
           icon: "store",
           span: "minor",
           illustration: null,
@@ -104,7 +102,7 @@ window.SITE_CONFIG = {
           description:
             "Guided assistance for exam applications, government portals, document scanning, and PDF formatting without the stress.",
           actionLabel: "View details",
-          href: "services.html",
+          href: "/services/",
           icon: "grid",
           span: "minor",
           illustration: null,
@@ -116,7 +114,7 @@ window.SITE_CONFIG = {
           description:
             "Direct WhatsApp coordination for urgent print batches, bulk stationery orders, and real-time order status updates.",
           actionLabel: "Start a chat",
-          href: "contact.html",
+          href: "/contact/",
           icon: "chat",
           span: "major",
           illustration: "supportPanel",
@@ -129,16 +127,16 @@ window.SITE_CONFIG = {
       subtitle:
         "Send us your files, bulk stationery list, or questions directly. Our team is ready to assist you right away.",
       buttonLabel: "Contact us",
-      buttonHref: "contact.html"
+      buttonHref: "/contact/"
     }
   },
 
-  print: {
+  print:{
     eyebrow: "PRINT",
     title: "Upload and print.",
     subtitle:
       "Upload your document, choose your preferred print options, and watch the price update live — same-day delivery available.",
-    acceptedExtensions: ["jpg", "png", "jpeg", "pdf", "docx", "pptx", "ppt", "csv"],
+    acceptedExtensions: ["pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png"],
     maxFileSizeMB: 25,
     maxCopies: 99,
     deliveryNote: "Same-day delivery available",
@@ -289,7 +287,7 @@ window.SITE_CONFIG = {
         ],
         turnaround: "Ready in 15 - 30 mins",
         ctaLabel: "Start print order",
-        ctaHref: "print.html",
+        ctaHref: "/print/",
         icon: "printer"
       },
       {
@@ -304,7 +302,7 @@ window.SITE_CONFIG = {
         ],
         turnaround: "In-stock daily",
         ctaLabel: "Explore stationery",
-        ctaHref: "shop.html",
+        ctaHref: "/stationery/",
         icon: "store"
       },
       {
@@ -319,7 +317,7 @@ window.SITE_CONFIG = {
         ],
         turnaround: "Walk-in or WhatsApp",
         ctaLabel: "Request assistance",
-        ctaHref: "contact.html",
+        ctaHref: "/contact/",
         icon: "grid"
       },
       {
@@ -334,7 +332,7 @@ window.SITE_CONFIG = {
         ],
         turnaround: "Same-day turnaround",
         ctaLabel: "Request bulk quote",
-        ctaHref: "contact.html",
+        ctaHref: "/contact/",
         icon: "chat"
       }
     ]
