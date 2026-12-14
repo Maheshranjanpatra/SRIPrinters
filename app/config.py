@@ -1,0 +1,202 @@
+
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+INSTANCE_DIR = BASE_DIR / "instance"
+STORAGE_DIR = BASE_DIR / "storage"
+
+load_dotenv(BASE_DIR / ".env", override=False)
+
+
+def env_bool(name, default=False):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+def env_int(name, default):
+    value = os.getenv(name)
+    return int(value) if value else default
+
+
+def env_float(name, default):
+    value = os.getenv(name)
+    return float(value) if value else default
+
+
+def env_list(name, default):
+    value = os.getenv(name)
+    if not value:
+        return tuple(default)
+    return tuple(
+        item.strip().lower()
+        for item in value.split(",")
+        if item.strip()
+    )
+
+
+def get_database_url():
+    database_url = os.getenv("DATABASE_URL", "").strip()
+
+    if not database_url:
+        database_path = INSTANCE_DIR / "sri_printers.db"
+        return f"sqlite:///{database_path.as_posix()}"
+
+    if database_url.startswith("postgres://"):
+        return database_url.replace(
+            "postgres://",
+            "postgresql+psycopg://",
+            1
+        )
+
+    if database_url.startswith("postgresql://"):
+        return database_url.replace(
+            "postgresql://",
+            "postgresql+psycopg://",
+            1
+        )
+
+    if database_url.startswith("sqlite:///"):
+        database_path = database_url[len("sqlite:///"):]
+
+        if database_path != ":memory:" and not database_url.startswith("sqlite:////"):
+            path = Path(database_path)
+
+            if not path.is_absolute():
+                path = INSTANCE_DIR / path
+
+            return f"sqlite:///{path.resolve().as_posix()}"
+
+    return database_url
+
+
+class Config:
+    # Application
+    BASE_DIR = BASE_DIR
+    INSTANCE_DIR = INSTANCE_DIR
+    STORAGE_DIR = STORAGE_DIR
+
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    DEBUG = env_bool("FLASK_DEBUG", False)
+    HOST = os.getenv("FLASK_HOST", "127.0.0.1")
+    PORT = env_int("FLASK_PORT", 5000)
+
+    # Database
+    SQLALCHEMY_DATABASE_URI = get_database_url()
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {}
+
+    # Storage directories
+    PRINT_FILES_FOLDER = Path(
+        os.getenv("PRINT_FILES_FOLDER", STORAGE_DIR / "print_files")
+    )
+    PRODUCT_IMAGES_FOLDER = Path(
+        os.getenv("PRODUCT_IMAGES_FOLDER", STORAGE_DIR / "product_images")
+    )
+    TEMPORARY_FOLDER = Path(
+        os.getenv("TEMPORARY_FOLDER", STORAGE_DIR / "temporary")
+    )
+
+    # Upload restrictions
+    MAX_CONTENT_LENGTH_MB = env_int("MAX_CONTENT_LENGTH_MB", 25)
+    MAX_CONTENT_LENGTH = MAX_CONTENT_LENGTH_MB * 1024 * 1024
+
+    MAX_PRINT_FILE_SIZE_MB = env_int("MAX_PRINT_FILE_SIZE_MB", 25)
+    MAX_PRINT_COPIES = env_int("MAX_PRINT_COPIES", 99)
+
+    ALLOWED_PRINT_EXTENSIONS = env_list(
+        "ALLOWED_PRINT_EXTENSIONS",
+        ("pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png")
+    )
+
+    ALLOWED_IMAGE_EXTENSIONS = env_list(
+        "ALLOWED_IMAGE_EXTENSIONS",
+        ("jpg", "jpeg", "png", "webp")
+    )
+
+    # Printing settings
+    PRICE_BW_PER_PAGE = env_float("PRICE_BW_PER_PAGE", 3.0)
+    PRICE_COLOR_PER_PAGE = env_float("PRICE_COLOR_PER_PAGE", 10.0)
+
+    DEFAULT_PAPER_SIZE = os.getenv("DEFAULT_PAPER_SIZE", "A4")
+    DEFAULT_PRINT_SIDES = os.getenv("DEFAULT_PRINT_SIDES", "single")
+
+    PAPER_SIZES = env_list(
+        "PAPER_SIZES",
+        ("A4", "A3", "A5", "Legal", "Letter")
+    )
+
+    PRINT_SIDES = env_list(
+        "PRINT_SIDES",
+        ("single", "double")
+    )
+
+    # Shop information
+    SHOP_NAME = os.getenv("SHOP_NAME", "SRI Printers")
+    SHOP_TAGLINE = os.getenv("SHOP_TAGLINE", "")
+    SHOP_PHONE = os.getenv("SHOP_PHONE", "")
+    SHOP_WHATSAPP_NUMBER = os.getenv("SHOP_WHATSAPP_NUMBER", "")
+    SHOP_EMAIL = os.getenv("SHOP_EMAIL", "")
+    SHOP_ADDRESS = os.getenv("SHOP_ADDRESS", "")
+    SHOP_MAP_URL = os.getenv("SHOP_MAP_URL", "")
+
+    # Telegram notifications
+    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+    TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+    TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET")
+    TELEGRAM_ORDER_NOTIFICATIONS = env_bool(
+        "TELEGRAM_ORDER_NOTIFICATIONS",
+        True
+    )
+
+    # Google authentication
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+
+    # Email
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
+    MAIL_PORT = env_int("MAIL_PORT", 587)
+    MAIL_USE_TLS = env_bool("MAIL_USE_TLS", True)
+    MAIL_USE_SSL = env_bool("MAIL_USE_SSL", False)
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
+
+    # Session and security
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SECURE = env_bool(
+        "SESSION_COOKIE_SECURE",
+        not env_bool("FLASK_DEBUG", False)
+    )
+    SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = env_int("WTF_CSRF_TIME_LIMIT", 3600)
+
+    # Order settings
+    ORDER_ID_PREFIX = os.getenv("ORDER_ID_PREFIX", "SRI")
+    INQUIRY_ID_PREFIX = os.getenv("INQUIRY_ID_PREFIX", "INQ")
+    PAYMENT_ID_PREFIX = os.getenv("PAYMENT_ID_PREFIX", "PAY")
+
+    # File retention
+    PRINT_FILE_RETENTION_HOURS = env_int(
+        "PRINT_FILE_RETENTION_HOURS",
+        72
+    )
+    TEMP_FILE_RETENTION_HOURS = env_int(
+        "TEMP_FILE_RETENTION_HOURS",
+        24
+    )
+
+    # Pagination
+    ADMIN_ITEMS_PER_PAGE = env_int("ADMIN_ITEMS_PER_PAGE", 25)
+    PUBLIC_ITEMS_PER_PAGE = env_int("PUBLIC_ITEMS_PER_PAGE", 20)
+
+    # Flask
+    JSON_SORT_KEYS = False

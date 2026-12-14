@@ -3,8 +3,9 @@ from sqlalchemy import String, Boolean, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 from werkzeug.security import generate_password_hash, check_password_hash
 from ..extensions import db, login_manager
+from flask_login import UserMixin
 
-class Admin(db.Model):
+class Admin(UserMixin, db.Model):
     __tablename__ = "admins"
 
     id: Mapped[int] = mapped_column(primary_key=True)
