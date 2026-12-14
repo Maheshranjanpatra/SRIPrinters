@@ -1,6 +1,6 @@
 <header class="site-navbar" id="site-navbar">
   <div class="navbar-inner">
-    <a href="{{ url_for('index') if url_for is defined else 'index.html' }}" class="brand-link" aria-label="SRI Printers Home">
+    <a href="{{ url_for('main.home') }}" class="brand-link" aria-label="SRI Printers Home">
       <span class="brand-mark" data-icon="brandCheck" aria-hidden="true"></span>
       <span>
         <span data-brand-name>SRI Printers</span><span class="brand-dot" data-brand-dot>.</span>
@@ -31,7 +31,7 @@
       </button>
 
       <a
-        href="{{ url_for('print_page') if url_for is defined else 'print.html' }}"
+        href="{{ url_for('print.print_page') }}"
         class="btn-primary nav-cta-btn"
         data-ripple-white
       >
@@ -78,7 +78,7 @@
     </button>
 
     <a
-      href="{{ url_for('print_page') if url_for is defined else 'print.html' }}"
+      href="{{ url_for('print.print_page') }}"
       class="btn-primary nav-cta-btn"
       data-ripple-white
     >

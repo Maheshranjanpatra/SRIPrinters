@@ -1,9 +1,11 @@
+
 <aside
   class="error-toast"
   id="global-error-toast"
   role="alert"
   aria-live="assertive"
   aria-atomic="true"
+  hidden
 >
   <div class="error-toast-stripe" aria-hidden="true"></div>
 
@@ -17,21 +19,51 @@
         stroke-width="2"
         stroke-linecap="round"
       >
-        <circle class="sad-head" cx="12" cy="12" r="10" transform="rotate(-90 12 12)"></circle>
-        <circle class="sad-eye" cx="9" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
-        <circle class="sad-eye" cx="15" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
-        <path class="sad-mouth" d="M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2"></path>
+        <circle
+          class="sad-head"
+          cx="12"
+          cy="12"
+          r="10"
+          transform="rotate(-90 12 12)"
+        ></circle>
+        <circle
+          class="sad-eye"
+          cx="9"
+          cy="9.5"
+          r="1.1"
+          fill="currentColor"
+          stroke="none"
+        ></circle>
+        <circle
+          class="sad-eye"
+          cx="15"
+          cy="9.5"
+          r="1.1"
+          fill="currentColor"
+          stroke="none"
+        ></circle>
+        <path
+          class="sad-mouth"
+          d="M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2"
+        ></path>
       </svg>
     </div>
 
     <div class="error-toast-content">
-      <h3 class="error-toast-title" id="error-toast-title">Error occurred</h3>
+      <h3 class="error-toast-title" id="error-toast-title">
+        Error occurred
+      </h3>
+
       <p class="error-toast-message" id="error-toast-message">
         Something unexpected happened on our end. Please try again in a moment.
       </p>
 
       <div class="error-toast-actions">
-        <button type="button" class="error-dismiss-btn" id="error-dismiss-btn">
+        <button
+          type="button"
+          class="error-dismiss-btn"
+          id="error-dismiss-btn"
+        >
           <span data-icon="close" aria-hidden="true"></span>
           <span>Dismiss</span>
         </button>
@@ -40,6 +72,9 @@
   </div>
 
   <div class="error-progress-track" aria-hidden="true">
-    <div class="error-progress-fill" id="error-progress-fill"></div>
+    <div
+      class="error-progress-fill"
+      id="error-progress-fill"
+    ></div>
   </div>
 </aside>
