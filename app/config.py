@@ -151,6 +151,7 @@ class Config:
         "TELEGRAM_ORDER_NOTIFICATIONS",
         True
     )
+    NOTIFICATION_TIMEOUT = env_int("NOTIFICATION_TIMEOUT", 10)
 
     # Google authentication
     GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
@@ -193,7 +194,10 @@ class Config:
         "TEMP_FILE_RETENTION_HOURS",
         24
     )
-
+    DOCUMENT_CONVERSION_TIMEOUT = env_int(
+        "DOCUMENT_CONVERSION_TIMEOUT",
+        30
+    )
     # Pagination
     ADMIN_ITEMS_PER_PAGE = env_int("ADMIN_ITEMS_PER_PAGE", 25)
     PUBLIC_ITEMS_PER_PAGE = env_int("PUBLIC_ITEMS_PER_PAGE", 20)
