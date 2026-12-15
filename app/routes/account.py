@@ -11,13 +11,13 @@ from flask import (
     session,
     url_for
 )
-from flask_login import current_user, login_user, logout_user, login_required
+from flask_login import current_user, login_user, logout_user
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db, oauth
 from app.models.customer import Customer
-
+from app.utils.decorators import customer_required
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
 
@@ -210,10 +210,8 @@ def google_callback():
 
 
 @account_bp.route("/complete-profile", methods=["GET", "POST"])
-@login_required
+@customer_required
 def complete_profile():
-    if getattr(current_user, "is_admin", False):
-        return redirect(url_for("main.home"))
 
     if has_complete_profile(current_user):
         return redirect(url_for("account.profile"))
@@ -265,10 +263,8 @@ def complete_profile():
 
 
 @account_bp.route("/profile", methods=["GET", "POST"])
-@login_required
+@customer_required
 def profile():
-    if getattr(current_user, "is_admin", False):
-        return redirect(url_for("main.home"))
 
     if not has_complete_profile(current_user):
         return redirect(url_for("account.complete_profile"))
@@ -336,7 +332,7 @@ def profile():
 
 
 @account_bp.post("/logout")
-@login_required
+@customer_required
 def logout():
     logout_user()
 
