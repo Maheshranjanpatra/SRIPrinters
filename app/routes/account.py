@@ -264,11 +264,26 @@ def profile():
     if not has_complete_profile(current_user):
         return redirect(url_for("account.complete_profile"))
 
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        phone = request.form.get("phone", "").strip()
+    form_data = {
+        "name": current_user.name or "",
+        "phone": (
+            current_user.phone[3:]
+            if current_user.phone and current_user.phone.startswith("+91")
+            else current_user.phone or ""
+        ),
+        "delivery_address": current_user.delivery_address or ""
+    }
 
-        normalized_phone = normalize_indian_mobile(phone)
+    if request.method == "POST":
+        form_data = {
+            "name": request.form.get("name", "").strip(),
+            "phone": request.form.get("phone", "").strip(),
+            "delivery_address": request.form.get("delivery_address", "").strip()
+        }
+
+        name = form_data["name"]
+        normalized_phone = normalize_indian_mobile(form_data["phone"])
+        address = form_data["delivery_address"]
 
         if not name:
             flash("Name cannot be empty.", "error")
@@ -279,9 +294,16 @@ def profile():
         elif not normalized_phone:
             flash("Enter a valid 10-digit Indian mobile number.", "error")
 
+        elif not address:
+            flash("Delivery address cannot be empty.", "error")
+
+        elif len(address) > 1000:
+            flash("Your delivery address cannot exceed 1000 characters.", "error")
+
         else:
             current_user.name = name
             current_user.phone = normalized_phone
+            current_user.delivery_address = address
 
             try:
                 db.session.commit()
@@ -290,12 +312,18 @@ def profile():
                 current_app.logger.exception(
                     "Failed to update customer profile"
                 )
-                flash("Unable to update your profile. Please try again.", "error")
+                flash(
+                    "Unable to update your profile. Please try again.",
+                    "error"
+                )
             else:
                 flash("Profile updated successfully.", "success")
                 return redirect(url_for("account.profile"))
 
-    return render_template("account/profile.html")
+    return render_template(
+        "account/profile.html",
+        form_data=form_data
+    )
 
 
 @account_bp.post("/logout")
