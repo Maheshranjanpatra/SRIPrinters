@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+
+{% block title %}Your Cart — SRI Printers{% endblock %}
+{% block page_id %}shop-cart{% endblock %}
+
+{% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+<section class="container checkout-page">
+  <div class="checkout-heading">
+    <a href="{{ url_for('shop.stationery') }}" class="back-link">
+      <span aria-hidden="true">←</span> Continue shopping
+    </a>
+    <div class="eyebrow-label">YOUR SELECTION</div>
+    <h1 class="page-title">Shopping cart</h1>
+    <p class="checkout-subtitle">Review your stationery items before checkout.</p>
+  </div>
+
+  <div id="cart-loading" class="checkout-message">Loading your cart...</div>
+
+  <div id="cart-empty" class="cart-empty-state" hidden>
+    <svg viewBox="0 0 220 170" role="img" aria-label="An empty shopping cart" class="empty-cart-svg">
+      <path d="M28 27h20l18 91h102l20-67H57" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M74 139h84" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="82" cy="148" r="8" fill="currentColor"/>
+      <circle cx="151" cy="148" r="8" fill="currentColor"/>
+      <path d="M91 57h48M115 33v48" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+    </svg>
+    <h2>Your cart is empty</h2>
+    <p>You haven't added any stationery products yet.</p>
+    <a class="btn-primary" href="{{ url_for('shop.stationery') }}">Browse stationery</a>
+  </div>
+
+  <div id="cart-content" class="cart-layout" hidden>
+    <div class="cart-items-panel">
+      <div class="cart-panel-heading">
+        <h2>Your items</h2>
+        <button type="button" class="text-button" id="cart-clear-btn">Clear cart</button>
+      </div>
+      <div id="cart-items-list"></div>
+    </div>
+
+    <aside class="cart-summary-panel">
+      <h2>Order summary</h2>
+      <div class="summary-line">
+        <span>Items</span>
+        <strong id="cart-item-count">0</strong>
+      </div>
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal">₹0.00</strong>
+      </div>
+      <p class="summary-hint">Delivery charges will be calculated at checkout based on your delivery address.</p>
+      <a href="{{ url_for('shop.checkout') }}" class="btn-primary checkout-action">
+        Proceed to checkout
+        <span aria-hidden="true">→</span>
+      </a>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/shop_cart.js') }}"></script>
+{% endblock %}

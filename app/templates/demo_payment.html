@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block title %}Demo Payment Verification — SRI Printers{% endblock %}
+{% block page_id %}demo-payment{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/demo_payment.css') }}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+<section class="container demo-payment-page">
+  <div class="demo-payment-card">
+    <div class="demo-payment-label">DEMO PAYMENT GATEWAY</div>
+    <h1>Verify payment</h1>
+    <p class="demo-payment-description">
+      This is a manual testing screen. Check your actual payment records before confirming receipt.
+    </p>
+
+    <div class="demo-payment-warning">
+      Demo mode: clicking Yes will mark this payment as paid in the database.
+      It does not communicate with a bank or UPI provider.
+    </div>
+
+    <div class="demo-payment-details">
+      <div>
+        <span>Payment reference</span>
+        <strong>{{ payment.payment_number }}</strong>
+      </div>
+      <div>
+        <span>Order number</span>
+        <strong>{{ payment.shop_order.order_number if payment.shop_order else "Not available" }}</strong>
+      </div>
+      <div>
+        <span>Customer</span>
+        <strong>{{ payment.shop_order.customer_name if payment.shop_order else "Not available" }}</strong>
+      </div>
+      <div>
+        <span>Amount</span>
+        <strong class="demo-payment-amount">₹{{ "%.2f"|format(payment.amount) }}</strong>
+      </div>
+      <div>
+        <span>Current status</span>
+        <strong>{{ payment.payment_status|title }}</strong>
+      </div>
+    </div>
+
+    {% if payment.payment_status == "pending" %}
+      <div class="demo-payment-actions">
+        <form method="POST"
+              action="{{ url_for('demo_payment.received', payment_number=payment.payment_number) }}"
+              data-demo-confirm="yes">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="demo-payment-yes">
+            Payment received: Yes
+          </button>
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('demo_payment.not_received', payment_number=payment.payment_number) }}"
+              data-demo-confirm="no">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="demo-payment-no">
+            Payment received: No
+          </button>
+        </form>
+      </div>
+    {% else %}
+      <div class="demo-payment-final-status">
+        This payment has already been processed. Current status:
+        <strong>{{ payment.payment_status|title }}</strong>
+      </div>
+    {% endif %}
+
+    <a href="{{ url_for('admin_shop_orders.index') }}" class="demo-payment-back">
+      Back to shop orders
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/demo_payment.js') }}"></script>
+{% endblock %}

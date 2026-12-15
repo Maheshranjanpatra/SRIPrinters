@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation — SRI Printers{% endblock %}
+{% block page_id %}shop-order-confirmation{% endblock %}
+
+{% block content %}
+<section class="container checkout-page">
+  <div class="order-confirmation-card">
+    <div class="confirmation-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="m19 32 9 9 18-20" fill="none" stroke="currentColor"
+              stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow-label">ORDER CREATED</div>
+    <h1>Your order has been placed</h1>
+    <p class="checkout-subtitle">
+      Your order is recorded. Payment is currently awaiting verification.
+    </p>
+
+    <div class="confirmation-details">
+      <div class="summary-line">
+        <span>Order number</span>
+        <strong>{{ order.order_number }}</strong>
+      </div>
+      <div class="summary-line">
+        <span>Payment reference</span>
+        <strong>{{ payment.payment_number }}</strong>
+      </div>
+      <div class="summary-line">
+        <span>Order amount</span>
+        <strong>₹{{ "%.2f"|format(order.total_amount) }}</strong>
+      </div>
+      <div class="summary-line">
+        <span>Payment status</span>
+        <strong class="status-pending">{{ payment.payment_status|title }}</strong>
+      </div>
+    </div>
+
+    <p class="summary-hint">
+      Keep your payment reference. The shop operator will verify the payment.
+      This page does not itself confirm that money has been received.
+    </p>
+
+    <a href="{{ url_for('shop.stationery') }}" class="btn-primary">
+      Continue shopping
+    </a>
+  </div>
+</section>
+{% endblock %}

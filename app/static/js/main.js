@@ -1102,7 +1102,7 @@
     const grid = document.getElementById("shop-products-grid");
     const cartBar = document.getElementById("shop-cart-bar");
     const cartSummary = document.getElementById("shop-cart-summary");
-    const orderWaBtn = document.getElementById("shop-order-whatsapp-btn");
+    const headerCartCount = document.getElementById("shop-header-cart-count");
 
     searchInput.setAttribute("placeholder", sCfg.searchPlaceholder);
     sortSelect.innerHTML = sCfg.sortOptions
@@ -1165,16 +1165,28 @@
     function updateCartBar() {
       let count = 0;
       let total = 0;
+
       Object.entries(shopState.cart).forEach(([id, qty]) => {
         const prod = sCfg.products.find((p) => p.id === id);
+
         if (prod && qty > 0) {
           count += qty;
           total += prod.price * qty;
         }
       });
 
+      // Update the cart icon counter.
+      if (headerCartCount) {
+        headerCartCount.textContent = count;
+        headerCartCount.classList.toggle("has-items", count > 0);
+      }
+
+      // Update the floating cart summary.
       if (count > 0) {
-        cartSummary.innerHTML = `${count} ${count === 1 ? "item" : "items"} &middot; <span>${sCfg.currencySymbol}${total}</span>`;
+        cartSummary.innerHTML =
+          `${count} ${count === 1 ? "item" : "items"} &middot; ` +
+          `<span>${sCfg.currencySymbol}${total}</span>`;
+
         cartBar.classList.add("is-visible");
       } else {
         cartBar.classList.remove("is-visible");
@@ -1293,23 +1305,6 @@
     sortSelect.addEventListener("change", (e) => {
       shopState.sort = e.target.value;
       renderProducts();
-    });
-
-    orderWaBtn.addEventListener("click", () => {
-      const lines = [];
-      let total = 0;
-      Object.entries(shopState.cart).forEach(([id, qty]) => {
-        const prod = sCfg.products.find((p) => p.id === id);
-        if (prod && qty > 0) {
-          lines.push(`- ${prod.title} x${qty} (${sCfg.currencySymbol}${prod.price * qty})`);
-          total += prod.price * qty;
-        }
-      });
-      if (lines.length === 0) return;
-
-      const text = `Hello ${CFG.brand.name}, I would like to order:\n${lines.join("\n")}\nTotal: ${sCfg.currencySymbol}${total}`;
-      const url = `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
     });
   }
 

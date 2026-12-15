@@ -6,7 +6,7 @@ from .contact import contact_bp
 from .payment import payment_bp
 from .account import account_bp
 from .admin import register_admin_routes
-
+from .demo_payment import demo_payment_bp
 
 def register_routes(app):
     blueprints = (
@@ -16,7 +16,8 @@ def register_routes(app):
         services_bp,
         contact_bp,
         payment_bp,
-        account_bp
+        account_bp,
+        demo_payment_bp,
     )
 
     for blueprint in blueprints:

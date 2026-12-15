@@ -190,6 +190,15 @@ class Config:
     SHOP_ADDRESS = os.getenv("SHOP_ADDRESS", "")
     SHOP_MAP_URL = os.getenv("SHOP_MAP_URL", "")
 
+    # Delivery things
+    SHOP_LATITUDE = env_float("SHOP_LATITUDE", 19.9060168)
+    SHOP_LONGITUDE = env_float("SHOP_LONGITUDE", 83.1523823)
+
+    DELIVERY_BASE_PRICE = env_float("DELIVERY_BASE_PRICE", 20.0)
+    DELIVERY_PRICE_PER_KM = env_float("DELIVERY_PRICE_PER_KM", 5.0)
+
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+
     # Telegram notifications
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")

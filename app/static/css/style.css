@@ -4615,3 +4615,70 @@ button {
     opacity: 1;
     transform: translate(-50%, 0);
 }
+
+
+/* Stationery page header cart button */
+.shop-cart-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 43px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease,
+              background 0.2s ease, transform 0.2s ease;
+}
+
+.shop-cart-icon-button:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.shop-cart-icon-button > svg {
+  width: 19px;
+  height: 19px;
+}
+
+.shop-cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 50px;
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-cart-count.has-items {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.shop-cart-bar .btn-arrow svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 480px) {
+  .shop-cart-icon-button {
+    padding: 0.5rem 0.7rem;
+  }
+
+  .shop-header-row {
+    align-items: center;
+  }
+}
