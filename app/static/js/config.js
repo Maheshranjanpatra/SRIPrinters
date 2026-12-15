@@ -52,6 +52,8 @@ window.SITE_CONFIG = {
     { label: "Helpful support", icon: "chat", tone: "mint" }
   ],
 
+
+
   hero: {
     headlineTop: "One place for all your",
     headlineHighlight: "everyday needs.",
@@ -69,6 +71,110 @@ window.SITE_CONFIG = {
       quickActionHref: "/print/"
     }
   },
+
+  servicesSection: {
+    eyebrow: "WHAT WE OFFER",
+    title: "Everything you need, in one place.",
+    items: [
+      {
+        number: "01",
+        title: "Digital & Colour Printing",
+        description:
+          "Print documents, assignments, projects, and presentations with convenient online ordering.",
+        actionLabel: "Start printing",
+        href: "/print/",
+        icon: "printer"
+      },
+      {
+        number: "02",
+        title: "Stationery Essentials",
+        description:
+          "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
+        actionLabel: "Explore stationery",
+        href: "/stationery/",
+        icon: "store"
+      },
+      {
+        number: "03",
+        title: "Online Form Assistance",
+        description:
+          "Get help with online applications, document preparation, scanning, and other digital services.",
+        actionLabel: "Get assistance",
+        href: "/contact/",
+        icon: "grid"
+      },
+      {
+        number: "04",
+        title: "Bulk Orders & Finishing",
+        description:
+          "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
+        actionLabel: "Contact us",
+        href: "/contact/",
+        icon: "chat"
+      }
+    ]
+  },
+
+  ctaBanner: {
+    title: "Need something printed or prepared?",
+    subtitle:
+      "Tell us what you need. We are here to make your everyday tasks easier.",
+    buttonLabel: "Get in touch",
+    buttonHref: "/contact/"
+  },
+
+
+  servicesSection: {
+    eyebrow: "WHAT WE OFFER",
+    title: "Everything you need, in one place.",
+    items: [
+      {
+        number: "01",
+        title: "Digital & Colour Printing",
+        description:
+          "Print documents, assignments, projects, and presentations with convenient online ordering.",
+        actionLabel: "Start printing",
+        href: "/print/",
+        icon: "printer"
+      },
+      {
+        number: "02",
+        title: "Stationery Essentials",
+        description:
+          "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
+        actionLabel: "Explore stationery",
+        href: "/stationery/",
+        icon: "store"
+      },
+      {
+        number: "03",
+        title: "Online Form Assistance",
+        description:
+          "Get help with online applications, document preparation, scanning, and other digital services.",
+        actionLabel: "Get assistance",
+        href: "/contact/",
+        icon: "grid"
+      },
+      {
+        number: "04",
+        title: "Bulk Orders & Finishing",
+        description:
+          "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
+        actionLabel: "Contact us",
+        href: "/contact/",
+        icon: "chat"
+      }
+    ]
+  },
+
+  ctaBanner: {
+    title: "Need something printed or prepared?",
+    subtitle:
+      "Tell us what you need. We are here to make your everyday tasks easier.",
+    buttonLabel: "Get in touch",
+    buttonHref: "/contact/"
+  },
+
 
   print:{
     eyebrow: "PRINT",
