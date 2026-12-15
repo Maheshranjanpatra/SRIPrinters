@@ -4,7 +4,9 @@ from .shop import shop_bp
 from .services import services_bp
 from .contact import contact_bp
 from .payment import payment_bp
+from .account import account_bp
 from .admin import register_admin_routes
+
 
 def register_routes(app):
     blueprints = (
@@ -13,8 +15,11 @@ def register_routes(app):
         shop_bp,
         services_bp,
         contact_bp,
-        payment_bp
+        payment_bp,
+        account_bp
     )
+
     for blueprint in blueprints:
         app.register_blueprint(blueprint)
+
     register_admin_routes(app)

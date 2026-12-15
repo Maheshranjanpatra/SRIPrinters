@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile — SRI Printers{% endblock %}
+{% block page_id %}account{% endblock %}
+
+{% block content %}
+<section class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem;">
+  <div class="surface-card" style="padding: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+      <div class="account-avatar" aria-hidden="true">
+        {{ current_user.avatar_letter }}
+      </div>
+      <div>
+        <div class="eyebrow-label">YOUR ACCOUNT</div>
+        <h1 class="section-title" style="margin: 0;">My Profile</h1>
+      </div>
+    </div>
+
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="{{ current_user.name or '' }}"
+          maxlength="150"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Mobile number</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          value="{{ current_user.phone or '' }}"
+          autocomplete="tel"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" value="{{ current_user.email }}" disabled>
+        <p style="font-size: 0.8rem; margin-top: 0.35rem;">
+          Email changes will be available through a verification process.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>Delivery address</label>
+        <textarea rows="4" disabled>{{ current_user.delivery_address or '' }}</textarea>
+        <p style="font-size: 0.8rem; margin-top: 0.35rem;">
+          Address and map location management will be added to the checkout/profile location feature.
+        </p>
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+        Save Changes
+      </button>
+    </form>
+
+    <form method="POST" action="{{ url_for('account.logout') }}" style="margin-top: 1rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-secondary" style="width: 100%; justify-content: center;">
+        Sign Out
+      </button>
+    </form>
+  </div>
+</section>
+{% endblock %}

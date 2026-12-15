@@ -1,4 +1,5 @@
 from .admin import Admin
+from .customer import Customer
 from .product import Product
 from .category import Category
 from .inventory import Inventory, InventoryMovement
@@ -12,6 +13,7 @@ from .announcement import Announcement
 
 __all__ = [
     "Admin",
+    "Customer",
     "Product",
     "Category",
     "Inventory",

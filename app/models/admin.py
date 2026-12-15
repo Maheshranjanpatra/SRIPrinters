@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 
 from flask_login import UserMixin
@@ -57,15 +56,24 @@ class Admin(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
     def get_id(self):
-        return str(self.id)
+        return f"admin:{self.id}"
 
     def __repr__(self):
         return f"<Admin {self.email}>"
 
 
 @login_manager.user_loader
-def load_admin(admin_id):
+def load_user(user_id):
     try:
-        return db.session.get(Admin, int(admin_id))
-    except (ValueError, TypeError):
+        if user_id.startswith("customer:"):
+            from .customer import Customer
+            return db.session.get(Customer, int(user_id.split(":", 1)[1]))
+
+        if user_id.startswith("admin:"):
+            return db.session.get(Admin, int(user_id.split(":", 1)[1]))
+
+        # Backward compatibility with older admin sessions.
+        return db.session.get(Admin, int(user_id))
+
+    except (ValueError, TypeError, AttributeError):
         return None
