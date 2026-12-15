@@ -519,7 +519,7 @@
   function initHomePage() {
     if (document.body.getAttribute("data-page") !== "home") return;
 
-    const h = CFG.home;
+    const h = CFG;
     const badge = document.getElementById("home-hero-badge");
     const titleTop = document.getElementById("home-hero-title-top");
     const titleHi = document.getElementById("home-hero-title-highlight");
