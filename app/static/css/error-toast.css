@@ -1,0 +1,185 @@
+   8. SLIDE-FROM-LEFT GLOBAL ERROR NOTIFICATION & SELF-DRAWING SAD FACE
+   -------------------------------------------------------------------------- */
+.error-toast {
+  position: fixed;
+  top: calc(var(--navbar-height) + 16px);
+  left: 20px;
+  z-index: 1200;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform: translateX(-125%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.44s var(--ease-spring),
+    opacity 0.3s ease;
+}
+
+.error-toast.is-visible {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.error-toast.is-exiting {
+  transform: translateX(-125%);
+  opacity: 0;
+  transition:
+    transform 0.3s var(--ease-out),
+    opacity 0.24s ease;
+}
+
+.error-toast-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background-color: var(--accent-coral);
+}
+
+.error-toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1rem 0.85rem 1.25rem;
+}
+
+.error-face-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--accent-coral-soft);
+  color: var(--accent-coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.error-face-svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Cascade Stroke Drawing for Sad Face */
+.sad-head {
+  stroke-dasharray: 63;
+  stroke-dashoffset: 63;
+}
+
+.sad-eye {
+  opacity: 0;
+}
+
+.sad-mouth {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+}
+
+.error-toast.is-visible .sad-head {
+  animation: drawSvgStroke 0.36s var(--ease-out) 0.14s forwards;
+}
+
+.error-toast.is-visible .sad-eye {
+  animation: fadeSvgDot 0.18s ease 0.44s forwards;
+}
+
+.error-toast.is-visible .sad-mouth {
+  animation: drawSvgStroke 0.28s var(--ease-out) 0.56s forwards;
+}
+
+@keyframes drawSvgStroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fadeSvgDot {
+  to {
+    opacity: 1;
+  }
+}
+
+.error-toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.error-toast-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+  margin-bottom: 0.2rem;
+}
+
+.error-toast-message {
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.65rem;
+}
+
+.error-toast-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.error-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition:
+    border-color 0.22s ease,
+    color 0.22s ease,
+    background-color 0.22s ease,
+    transform 0.2s ease;
+}
+
+.error-dismiss-btn svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.26s var(--ease-spring);
+}
+
+.error-dismiss-btn:hover {
+  border-color: var(--accent-coral);
+  color: var(--accent-coral);
+  background-color: var(--accent-coral-soft);
+}
+
+.error-dismiss-btn:hover svg {
+  transform: rotate(90deg);
+}
+
+.error-dismiss-btn:active {
+  transform: scale(0.95);
+}
+
+.error-progress-track {
+  width: 100%;
+  height: 3px;
+  background-color: transparent;
+}
+
+.error-progress-fill {
+  height: 100%;
+  width: 100%;
+  background-color: var(--accent-coral);
+  opacity: 0.55;
+  transform-origin: left center;
+}
+
+/* --------------------------------------------------------------------------

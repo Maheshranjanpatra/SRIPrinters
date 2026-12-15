@@ -1,0 +1,152 @@
+   7. STRUCTURAL WIREFRAME SKELETON LOADING SCREEN
+   -------------------------------------------------------------------------- */
+.skeleton-screen {
+  position: fixed;
+  top: var(--navbar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 800;
+  background-color: var(--color-bg);
+  padding-block: var(--space-lg);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.5s var(--ease-smooth);
+}
+
+.skeleton-screen.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skeleton-screen[hidden] {
+  display: none;
+}
+
+.sk-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--sk-base);
+}
+
+.sk-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sk-sheen) 50%,
+    transparent 100%
+  );
+  animation: skCalmSweep 2.1s var(--ease-smooth) infinite;
+  animation-delay: var(--sk-delay, 0s);
+}
+
+@keyframes skCalmSweep {
+  0% { transform: translateX(-100%); }
+  65%, 100% { transform: translateX(100%); }
+}
+
+.sk-pill {
+  width: 190px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+}
+
+.sk-headline-1 {
+  width: 88%;
+  height: 38px;
+}
+
+.sk-headline-2 {
+  width: 68%;
+  height: 38px;
+}
+
+.sk-sub {
+  width: 92%;
+  height: 18px;
+}
+
+.sk-btn-row {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.sk-btn {
+  width: 148px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.sk-trust {
+  width: 74%;
+  height: 24px;
+  margin-top: var(--space-sm);
+}
+
+.sk-hero-visual {
+  width: 100%;
+  aspect-ratio: 1.618 / 1;
+  border-radius: var(--radius-xl);
+}
+
+.sk-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sk-services-grid {
+  display: grid;
+  grid-template-columns: 1.618fr 1fr;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.sk-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sk-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.sk-card-title {
+  width: 56%;
+  height: 22px;
+}
+
+.sk-card-line-1 {
+  width: 90%;
+  height: 14px;
+}
+
+.sk-card-line-2 {
+  width: 70%;
+  height: 14px;
+}
+
+.sk-footer-zone {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: 1.618fr 1fr;
+  gap: var(--space-xl);
+  opacity: 0.72;
+}
+
+/* --------------------------------------------------------------------------

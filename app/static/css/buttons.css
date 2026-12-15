@@ -1,0 +1,162 @@
+   4. SHARED BUTTONS, SHEEN SWEEPS, ARROW NUDGES & RADIAL CLICK RIPPLES
+   -------------------------------------------------------------------------- */
+.btn-primary,
+.btn-secondary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: 0.8rem 1.6rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .btn-primary {
+  color: #0B1220;
+  box-shadow: var(--neon-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  box-shadow: var(--shadow-md), var(--neon-primary);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Diagonal Light Sheen Passing Left-to-Right on Hover */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 52%;
+  height: 200%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  animation: btnDiagonalSheen 0.64s var(--ease-out) forwards;
+}
+
+@keyframes btnDiagonalSheen {
+  to {
+    left: 150%;
+  }
+}
+
+.btn-primary .btn-arrow,
+.action-link .link-arrow {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+
+.btn-primary:hover:not(:disabled) .btn-arrow,
+.action-link:hover .link-arrow {
+  transform: translateX(4px);
+}
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-soft-blue);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  box-shadow: var(--neon-primary);
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.quiet-pill-btn {
+  padding: 0.38rem 0.88rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: all var(--dur-fast) ease;
+}
+
+.quiet-pill-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-soft-blue);
+}
+
+/* Water-Drop Radial Click Ripple */
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: radialWaterRipple 0.62s var(--ease-out) forwards;
+}
+
+.click-ripple--blue {
+  background-color: rgba(49, 92, 235, 0.24);
+}
+
+[data-theme="dark"] .click-ripple--blue {
+  background-color: rgba(129, 140, 248, 0.30);
+}
+
+.click-ripple--white {
+  background-color: rgba(255, 255, 255, 0.38);
+}
+
+@keyframes radialWaterRipple {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------

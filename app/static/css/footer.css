@@ -1,0 +1,394 @@
+   6. BALANCED 61.8% / 38.2% GOLDEN RATIO FOOTER
+   -------------------------------------------------------------------------- */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2xl);
+  padding-bottom: var(--space-lg);
+  margin-top: auto;
+}
+
+/* Low-Opacity Decorative Golden Ratio Arcs */
+.footer-arc {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-primary);
+  opacity: 0.09;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .footer-arc {
+  opacity: 0.16;
+}
+
+.footer-arc--top-right {
+  width: 420px;
+  height: 420px;
+  top: -210px;
+  right: -130px;
+}
+
+.footer-arc--bottom-left {
+  width: 260px;
+  height: 260px;
+  bottom: -130px;
+  left: -80px;
+}
+
+.footer-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Top Band: 61.8% Brand Left / 38.2% Direct Contact Stack Right */
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.618fr 1fr;
+  gap: var(--space-2xl);
+  padding-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.footer-tagline {
+  color: var(--color-text-secondary);
+  font-size: 0.98rem;
+  max-width: 48ch;
+  line-height: 1.65;
+}
+
+.footer-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+
+.trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52rem;
+  padding: 0.45rem 0.88rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+}
+
+.trust-pill-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trust-pill-icon--blue {
+  background-color: var(--color-soft-blue);
+  color: var(--color-primary);
+}
+
+.trust-pill-icon--mint {
+  background-color: var(--color-mint-soft);
+  color: var(--color-mint-deep);
+}
+
+.trust-pill-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Right Contact Stack (5 Direct Options) */
+.footer-contact-heading {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+.footer-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.footer-contact-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.56rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition:
+    transform 0.28s var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.footer-contact-item:hover {
+  transform: translateX(3px);
+  background-color: var(--color-soft-blue);
+  border-color: var(--color-border);
+}
+
+.contact-tile {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease-spring);
+}
+
+.footer-contact-item:hover .contact-tile {
+  transform: scale(1.12);
+}
+
+.contact-tile svg {
+  width: 17px;
+  height: 17px;
+  position: relative;
+  z-index: 1;
+}
+
+.contact-tile--whatsapp {
+  background-color: var(--accent-whatsapp-soft);
+  color: var(--accent-whatsapp);
+}
+
+.contact-tile--blue {
+  background-color: var(--color-soft-blue);
+  color: var(--color-primary);
+}
+
+.contact-tile--pink {
+  background-color: var(--accent-pink-soft);
+  color: var(--accent-pink);
+}
+
+.contact-tile--maps {
+  background-color: var(--color-soft-blue);
+}
+
+[data-theme="dark"] .contact-tile--maps {
+  background-image:
+    linear-gradient(to right, rgba(129, 140, 248, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(129, 140, 248, 0.2) 1px, transparent 1px);
+}
+
+.contact-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-meta-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.contact-meta-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--dur-fast) ease;
+}
+
+.footer-contact-item:hover .contact-meta-label {
+  color: var(--color-primary);
+  opacity: 0.82;
+}
+
+.footer-contact-item:hover .contact-meta-value {
+  color: var(--color-primary);
+}
+
+.contact-row-arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+  transition: transform 0.28s var(--ease-out), color var(--dur-fast) ease;
+}
+
+.footer-contact-item:hover .contact-row-arrow {
+  transform: translateX(5px);
+  color: var(--color-primary);
+}
+
+/* Footer Bottom Band */
+.footer-bottom {
+  padding-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.footer-page-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.15rem;
+}
+
+.footer-link {
+  position: relative;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding-bottom: 2px;
+}
+
+.footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1.5px;
+  background-color: var(--color-primary);
+  transition: width 0.26s var(--ease-out);
+}
+
+.footer-link:hover {
+  color: var(--color-primary);
+}
+
+.footer-link:hover::after {
+  width: 100%;
+}
+
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.social-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.28s var(--ease-spring),
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+
+.social-circle-btn svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.social-circle-btn:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary);
+  background-color: var(--color-soft-blue);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .social-circle-btn:hover {
+  box-shadow: var(--neon-primary);
+}
+
+.social-circle-btn:hover svg {
+  transform: scale(1.12);
+}
+
+.footer-copy {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.copy-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+/* Back to Top Floating Button */
+.back-to-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 850;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s var(--ease-spring),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top-btn:hover {
+  background-color: var(--color-soft-blue);
+  border-color: var(--color-primary);
+  transform: translateY(-3px);
+}
+
+[data-theme="dark"] .back-to-top-btn:hover {
+  box-shadow: var(--neon-primary);
+}
+
+.back-to-top-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* --------------------------------------------------------------------------

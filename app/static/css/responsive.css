@@ -1,0 +1,157 @@
+   14. RESPONSIVE MEDIA QUERIES & REDUCED-MOTION ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .mobile-nav-drawer {
+    display: flex;
+  }
+}
+
+@media (max-width: 920px) {
+  .phi-grid-major-minor,
+  .phi-grid-minor-major,
+  .services-row--major-first,
+  .services-row--minor-first,
+  .service-card--with-panel,
+  .cta-banner,
+  .footer-top,
+  .sk-services-grid,
+  .sk-footer-zone,
+  .service-detail-card,
+  .service-detail-card:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .service-detail-card:nth-child(even) .service-detail-main,
+  .service-detail-card:nth-child(even) .service-detail-aside {
+    order: initial;
+  }
+
+  .order-summary-card {
+    position: static;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-banner {
+    padding: var(--space-lg);
+  }
+
+  .cta-banner-action {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .shop-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .product-card {
+    padding: 0.75rem;
+  }
+
+  .product-visual-box {
+    height: 106px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: var(--space-md);
+  }
+
+  .page-shell {
+    padding-top: calc(var(--navbar-height) + var(--space-md));
+    padding-bottom: var(--space-xl);
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  .back-to-top-btn {
+    width: 36px;
+    height: 36px;
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .contact-form-card,
+  .contact-info-sidebar {
+    padding: var(--space-lg);
+  }
+
+  .inquiry-type-btn {
+    padding: 0.65rem 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .golden-showcase {
+    aspect-ratio: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .option-toggle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .navbar-inner {
+    padding-inline: var(--space-md);
+  }
+
+  .nav-controls .phi-toggle-desktop {
+    display: none;
+  }
+
+  .nav-cta-btn {
+    padding: 0.5rem 0.92rem;
+    font-size: 0.84rem;
+  }
+
+  .error-toast {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

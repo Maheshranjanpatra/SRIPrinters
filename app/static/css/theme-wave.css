@@ -1,0 +1,45 @@
+   2. EXPANDING CIRCULAR THEME WAVE TRANSITION (LIGHT <-> DARK FROM BUTTON)
+   -------------------------------------------------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: themeCircleExpand 0.62s var(--ease-smooth) forwards;
+}
+
+@keyframes themeCircleExpand {
+  from {
+    clip-path: circle(0px at var(--wave-x) var(--wave-y));
+  }
+  to {
+    clip-path: circle(var(--wave-radius) at var(--wave-x) var(--wave-y));
+  }
+}
+
+/* Fallback Ripple Wave Layer for Browsers Without View Transitions API */
+.theme-wave-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  clip-path: circle(0px at var(--wave-x) var(--wave-y));
+  transition: clip-path 0.6s var(--ease-smooth), opacity 0.25s ease;
+}
+
+.theme-wave-fallback.is-expanding {
+  clip-path: circle(var(--wave-radius) at var(--wave-x) var(--wave-y));
+}
+
+.theme-wave-fallback.is-fading {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------

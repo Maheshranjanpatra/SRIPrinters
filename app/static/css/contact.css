@@ -1,0 +1,322 @@
+   13. CONTACT PAGE (61.8%/38.2% SPLIT & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH)
+   -------------------------------------------------------------------------- */
+.contact-form-card {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.inquiry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.inquiry-type-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.78rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-soft-blue);
+  border: 1px solid var(--color-border);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: all 0.24s var(--ease-spring);
+}
+
+.inquiry-type-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.inquiry-type-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.inquiry-type-btn.is-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .inquiry-type-btn.is-active {
+  color: #0B1220;
+  box-shadow: var(--neon-primary);
+}
+
+.form-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-field-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.82rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.form-textarea {
+  min-height: 138px;
+  resize: vertical;
+  line-height: 1.58;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 3px rgba(49, 92, 235, 0.14);
+}
+
+[data-theme="dark"] .form-input:focus,
+[data-theme="dark"] .form-textarea:focus {
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.22);
+}
+
+/* Forward-Zoom Mailbox Submit Button */
+.whatsapp-launch-btn {
+  position: relative;
+  overflow: visible;
+  width: 100%;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.3s ease,
+    transform 0.24s var(--ease-spring),
+    box-shadow 0.24s ease;
+}
+
+[data-theme="dark"] .whatsapp-launch-btn:not(.is-launching) {
+  color: #0B1220;
+  box-shadow: var(--neon-primary);
+}
+
+.whatsapp-launch-btn:hover:not(.is-launching) {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.whatsapp-launch-btn.is-launching {
+  background-color: var(--color-soft-blue);
+  color: var(--color-primary);
+  cursor: default;
+}
+
+.launch-idle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: opacity 0.22s ease;
+}
+
+.whatsapp-launch-btn.is-launching .launch-idle-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.launch-idle-row svg {
+  width: 19px;
+  height: 19px;
+  transition: transform 0.24s var(--ease-spring);
+}
+
+.whatsapp-launch-btn:hover:not(.is-launching) .launch-idle-row svg {
+  transform: translateX(3px);
+}
+
+/* Three Bouncing Dots Wave */
+.launch-dots {
+  position: absolute;
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.whatsapp-launch-btn.is-dots .launch-dots {
+  display: inline-flex;
+}
+
+.launch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  animation: dotCalmBreath 0.8s ease-in-out infinite;
+}
+
+.launch-dot:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.launch-dot:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+/* Standalone Mailbox: Glide to Center -> Rapid Forward Zoom Toward Viewer */
+.flying-mailbox {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(58px, -50%) scale(1);
+}
+
+.flying-mailbox.is-gliding {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.12);
+  transition: transform 0.34s var(--ease-smooth), opacity 0.18s ease;
+}
+
+.flying-mailbox.is-zooming {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(4.8);
+  transition: transform 0.54s cubic-bezier(0.2, 0.88, 0.32, 1), opacity 0.48s ease;
+}
+
+/* Right 38.2% Info Sidebar */
+.contact-info-sidebar {
+  background-color: var(--color-soft-blue);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+[data-theme="dark"] .contact-info-sidebar {
+  box-shadow: var(--neon-primary);
+}
+
+.sidebar-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.sidebar-chat-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-chat-badge svg {
+  width: 19px;
+  height: 19px;
+}
+
+.sidebar-heading {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+}
+
+.sidebar-copy {
+  font-size: 0.92rem;
+  color: var(--color-text-secondary);
+  line-height: 1.62;
+}
+
+.sidebar-whatsapp-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  transition:
+    transform 0.28s var(--ease-spring),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.sidebar-whatsapp-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-whatsapp);
+  box-shadow: var(--shadow-md);
+}
+
+.sidebar-wa-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--accent-whatsapp-soft);
+  color: var(--accent-whatsapp);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-wa-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sidebar-wa-text {
+  flex: 1;
+}
+
+.sidebar-wa-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.sidebar-wa-sub {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.sidebar-divider {
+  height: 1px;
+  background-color: var(--color-border);
+  margin-block: var(--space-xs);
+}
+
+.sidebar-response-note {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
