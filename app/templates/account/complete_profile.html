@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Complete Your Profile — SRI Printers{% endblock %}
@@ -8,7 +7,9 @@
 <section class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem;">
   <div class="surface-card" style="padding: 2rem;">
     <div class="eyebrow-label">ONE LAST STEP</div>
+
     <h1 class="section-title">Complete your profile.</h1>
+
     <p class="hero-subtitle">
       Add your contact and delivery details before placing your first stationery order.
     </p>
@@ -31,14 +32,24 @@
 
       <div class="form-group">
         <label for="phone">Mobile number</label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          placeholder="+91 98765 43210"
-          autocomplete="tel"
-          required
-        >
+
+        <div class="phone-input-wrapper">
+          <span class="phone-prefix">+91</span>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="98765 43210"
+            maxlength="10"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            required
+          >
+        </div>
+
+        <small id="phone-error" class="phone-error" aria-live="polite">
+          Enter a valid 10-digit phone number.
+        </small>
       </div>
 
       <div class="form-group">
@@ -51,17 +62,88 @@
           autocomplete="street-address"
           placeholder="House number, street, area, city and PIN code"
           required
-        ></textarea>
+        >{{ current_user.delivery_address or '' }}</textarea>
       </div>
 
       <p style="font-size: 0.85rem; margin: 1rem 0;">
         Signed in as {{ current_user.email }}
       </p>
 
-      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+      <button
+        type="submit"
+        class="btn-primary"
+        style="width: 100%; justify-content: center;"
+      >
         Save and Continue
       </button>
     </form>
   </div>
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const phoneInput = document.getElementById("phone");
+    const phoneError = document.getElementById("phone-error");
+    const form = phoneInput.closest("form");
+
+    let hasStartedTyping = false;
+
+    function showPhoneError() {
+        phoneInput.classList.add("invalid");
+        phoneError.classList.add("visible");
+    }
+
+    function hidePhoneError() {
+        phoneInput.classList.remove("invalid");
+        phoneError.classList.remove("visible");
+    }
+
+    function showToast(message) {
+        const toast = document.createElement("div");
+
+        toast.className = "phone-error-toast";
+        toast.textContent = message;
+
+        document.body.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.classList.add("show");
+        });
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    phoneInput.addEventListener("input", () => {
+        hasStartedTyping = true;
+
+        // Allow digits only.
+        phoneInput.value = phoneInput.value
+            .replace(/\D/g, "")
+            .slice(0, 10);
+
+        if (phoneInput.value.length === 10) {
+            hidePhoneError();
+        } else {
+            showPhoneError();
+        }
+    });
+
+    form.addEventListener("submit", (event) => {
+        if (phoneInput.value.length !== 10) {
+            event.preventDefault();
+
+            showPhoneError();
+            showToast("Enter a valid 10-digit phone number.");
+
+            phoneInput.focus();
+            return;
+        }
+
+        hidePhoneError();
+    });
+});
+</script>
 {% endblock %}

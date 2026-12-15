@@ -12,6 +12,7 @@ from flask import (
 )
 from flask_login import current_user, login_user, logout_user, login_required
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db, oauth
 from app.models.customer import Customer
@@ -21,10 +22,73 @@ account_bp = Blueprint("account", __name__, url_prefix="/account")
 
 
 def get_google_client():
-    if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get("GOOGLE_CLIENT_SECRET"):
+    if (
+        not current_app.config.get("GOOGLE_CLIENT_ID")
+        or not current_app.config.get("GOOGLE_CLIENT_SECRET")
+    ):
         return None
 
     return oauth.create_client("google")
+
+
+def normalize_indian_mobile(phone):
+    """
+    Accepts:
+    9876543210
+    919876543210
+    +919876543210
+    +91 98765 43210
+    98765-43210
+
+    Returns normalized +91XXXXXXXXXX or None.
+    """
+
+    phone = (phone or "").strip()
+
+    if not phone or len(phone) > 20:
+        return None
+
+    # Only allow phone-number formatting characters.
+    if not re.fullmatch(r"\+?[\d\s()-]+", phone):
+        return None
+
+    # A plus sign is only allowed at the beginning.
+    if "+" in phone[1:]:
+        return None
+
+    digits = re.sub(r"\D", "", phone)
+
+    # Remove Indian country code when present.
+    if phone.startswith("+91"):
+        if len(digits) != 12:
+            return None
+        digits = digits[2:]
+
+    elif len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+
+    if not re.fullmatch(r"[6-9]\d{9}", digits):
+        return None
+
+    return f"+91{digits}"
+
+
+def has_complete_profile(customer):
+    """Check both the completion flag and required profile fields."""
+
+    if not customer.profile_completed:
+        return False
+
+    if not (customer.name or "").strip():
+        return False
+
+    if not (customer.delivery_address or "").strip():
+        return False
+
+    if not normalize_indian_mobile(customer.phone):
+        return False
+
+    return True
 
 
 @account_bp.get("/login")
@@ -33,7 +97,7 @@ def login():
         if getattr(current_user, "is_admin", False):
             return redirect(url_for("main.home"))
 
-        if not current_user.profile_completed:
+        if not has_complete_profile(current_user):
             return redirect(url_for("account.complete_profile"))
 
         return redirect(url_for("account.profile"))
@@ -74,7 +138,7 @@ def google_callback():
             response.raise_for_status()
             user_info = response.json()
 
-    except (OAuthError, Exception):
+    except Exception:
         current_app.logger.exception("Google OAuth failed")
         flash("Google sign-in failed. Please try again.", "error")
         return redirect(url_for("account.login"))
@@ -113,7 +177,16 @@ def google_callback():
             db.session.add(customer)
 
     customer.email = email
-    db.session.commit()
+
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Failed to save customer after Google authentication"
+        )
+        flash("Unable to complete sign-in. Please try again.", "error")
+        return redirect(url_for("account.login"))
 
     if not customer.is_active:
         flash("This account is currently unavailable.", "error")
@@ -121,7 +194,7 @@ def google_callback():
 
     login_user(customer, remember=True, fresh=True)
 
-    if not customer.profile_completed:
+    if not has_complete_profile(customer):
         return redirect(url_for("account.complete_profile"))
 
     return redirect(url_for("main.home"))
@@ -133,7 +206,7 @@ def complete_profile():
     if getattr(current_user, "is_admin", False):
         return redirect(url_for("main.home"))
 
-    if current_user.profile_completed:
+    if has_complete_profile(current_user):
         return redirect(url_for("account.profile"))
 
     if request.method == "POST":
@@ -141,34 +214,43 @@ def complete_profile():
         phone = request.form.get("phone", "").strip()
         address = request.form.get("delivery_address", "").strip()
 
-        digits = re.sub(r"\D", "", phone)
-
-        if phone.startswith("+91"):
-            digits = phone[3:]
-            digits = re.sub(r"\D", "", digits)
-
-        elif len(digits) == 12 and digits.startswith("91"):
-            digits = digits[2:]
+        normalized_phone = normalize_indian_mobile(phone)
 
         if not name:
-            flash("Please enter your name.", "error")
+            flash("Please enter your full name.", "error")
 
-        elif not re.fullmatch(r"[6-9]\d{9}", digits):
+        elif len(name) > 150:
+            flash("Your name cannot exceed 150 characters.", "error")
+
+        elif not normalized_phone:
             flash("Enter a valid 10-digit Indian mobile number.", "error")
 
         elif not address:
             flash("Please enter your delivery address.", "error")
 
+        elif len(address) > 1000:
+            flash("Your delivery address cannot exceed 1000 characters.", "error")
+
         else:
             current_user.name = name
-            current_user.phone = f"+91{digits}"
+            current_user.phone = normalized_phone
             current_user.delivery_address = address
             current_user.profile_completed = True
 
-            db.session.commit()
-
-            flash("Your profile has been saved.", "success")
-            return redirect(url_for("main.home"))
+            try:
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                current_app.logger.exception(
+                    "Failed to save customer profile"
+                )
+                flash(
+                    "We couldn't save your profile. Please try again.",
+                    "error"
+                )
+            else:
+                flash("Your profile has been saved.", "success")
+                return redirect(url_for("main.home"))
 
     return render_template("account/complete_profile.html")
 
@@ -179,33 +261,39 @@ def profile():
     if getattr(current_user, "is_admin", False):
         return redirect(url_for("main.home"))
 
-    if not current_user.profile_completed:
+    if not has_complete_profile(current_user):
         return redirect(url_for("account.complete_profile"))
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         phone = request.form.get("phone", "").strip()
 
-        digits = re.sub(r"\D", "", phone)
-
-        if phone.startswith("+91"):
-            digits = re.sub(r"\D", "", phone[3:])
-        elif len(digits) == 12 and digits.startswith("91"):
-            digits = digits[2:]
+        normalized_phone = normalize_indian_mobile(phone)
 
         if not name:
             flash("Name cannot be empty.", "error")
 
-        elif not re.fullmatch(r"[6-9]\d{9}", digits):
+        elif len(name) > 150:
+            flash("Your name cannot exceed 150 characters.", "error")
+
+        elif not normalized_phone:
             flash("Enter a valid 10-digit Indian mobile number.", "error")
 
         else:
             current_user.name = name
-            current_user.phone = f"+91{digits}"
-            db.session.commit()
+            current_user.phone = normalized_phone
 
-            flash("Profile updated successfully.", "success")
-            return redirect(url_for("account.profile"))
+            try:
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                current_app.logger.exception(
+                    "Failed to update customer profile"
+                )
+                flash("Unable to update your profile. Please try again.", "error")
+            else:
+                flash("Profile updated successfully.", "success")
+                return redirect(url_for("account.profile"))
 
     return render_template("account/profile.html")
 

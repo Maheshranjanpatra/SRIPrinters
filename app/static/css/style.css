@@ -4557,3 +4557,61 @@ button {
     transform: none;
   }
 }
+
+
+.phone-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.phone-prefix {
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.phone-input-wrapper input {
+    flex: 1;
+    min-width: 0;
+}
+
+.phone-error {
+    display: none;
+    color: #dc2626;
+    font-size: 0.82rem;
+    margin-top: 6px;
+}
+
+.phone-error.visible {
+    display: block;
+}
+
+.phone-input-wrapper input.invalid {
+    border-color: #dc2626;
+}
+
+.phone-error-toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: #dc2626;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 9999;
+    text-align: center;
+    max-width: calc(100% - 32px);
+}
+
+.phone-error-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
