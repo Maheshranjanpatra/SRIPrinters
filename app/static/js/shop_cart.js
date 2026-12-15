@@ -107,9 +107,12 @@
     return products.map((product) => ({
       id: Number(product.id),
       name: product.name || product.title || "Product",
+      title: product.title || product.name || "Product",
       description: product.description || "",
       price: Number(product.price),
-      category: product.category_name || product.category?.name || "Stationery",
+      category: product.category || "other",
+      categoryLabel: product.categoryLabel || "OTHER",
+      icon: product.icon || "document",
       image: product.image_url || product.image_path || ""
     })).filter((product) =>
       Number.isInteger(product.id) &&
@@ -161,11 +164,13 @@
     const empty = document.getElementById("cart-empty");
     const content = document.getElementById("cart-content");
     const list = document.getElementById("cart-items-list");
+    const error = document.getElementById("cart-error");
 
     function showEmpty() {
       loading.hidden = true;
       content.hidden = true;
       empty.hidden = false;
+      if (error) error.hidden = true;
     }
 
     function render(items) {
@@ -178,6 +183,7 @@
 
       empty.hidden = true;
       content.hidden = false;
+      if (error) error.hidden = true;
 
       list.innerHTML = items.map((item) => `
         <article class="cart-item-row" data-product-id="${item.product_id}">
@@ -243,10 +249,19 @@
       });
 
       refresh();
-    } catch (error) {
-      loading.textContent = error.message;
+    } catch (err) {
+      console.error("Cart loading failed:", err);
+      loading.hidden = true;
+      empty.hidden = true;
+      content.hidden = true;
+
+      if (error) {
+        error.hidden = false;
+      } else {
+        loading.textContent = err.message;
+        loading.hidden = false;
+      }
     }
   }
-
   document.addEventListener("DOMContentLoaded", initCartPage);
 })();

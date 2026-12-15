@@ -1089,224 +1089,299 @@
   /* ------------------------------------------------------------------------
      10. STATIONERY SHOP PAGE (SKELETON, 61.8/38.2 SEARCH/SORT & CART)
      ------------------------------------------------------------------------ */
-  function initShopPage() {
-    if (document.body.getAttribute("data-page") !== "shop") return;
 
-    const sCfg = CFG.shop;
-    document.getElementById("shop-eyebrow").textContent = sCfg.eyebrow;
-    document.getElementById("shop-title").textContent = sCfg.title;
+     function initShopPage() {
+       if (document.body.getAttribute("data-page") !== "shop") return;
 
-    const searchInput = document.getElementById("shop-search-input");
-    const sortSelect = document.getElementById("shop-sort-select");
-    const tabsRow = document.getElementById("shop-category-tabs");
-    const grid = document.getElementById("shop-products-grid");
-    const cartBar = document.getElementById("shop-cart-bar");
-    const cartSummary = document.getElementById("shop-cart-summary");
-    const headerCartCount = document.getElementById("shop-header-cart-count");
+       const sCfg = CFG.shop;
 
-    searchInput.setAttribute("placeholder", sCfg.searchPlaceholder);
-    sortSelect.innerHTML = sCfg.sortOptions
-      .map((opt) => `<option value="${opt.id}">${opt.label}</option>`)
-      .join("");
+       const eyebrow = document.getElementById("shop-eyebrow");
+       const title = document.getElementById("shop-title");
+       const searchInput = document.getElementById("shop-search-input");
+       const sortSelect = document.getElementById("shop-sort-select");
+       const tabsRow = document.getElementById("shop-category-tabs");
+       const grid = document.getElementById("shop-products-grid");
+       const cartBar = document.getElementById("shop-cart-bar");
+       const cartSummary = document.getElementById("shop-cart-summary");
+       const headerCartCount = document.getElementById("shop-header-cart-count");
 
-    const shopState = {
-      loaded: false,
-      category: "all",
-      query: "",
-      sort: "featured",
-      cart: {}
-    };
+       eyebrow.textContent = sCfg.eyebrow;
+       title.textContent = sCfg.title;
 
-    /* Render 8 Skeleton Cards Initially */
-    function renderProductSkeletons() {
-      let html = "";
-      for (let i = 0; i < 8; i++) {
-        const delay = (i * 0.1).toFixed(2);
-        html += `
-          <div class="product-sk-card">
-            <div class="sk-block product-sk-img" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-cat" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-title" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-desc-1" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-desc-2" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-price" style="--sk-delay: ${delay}s;"></div>
-            <div class="sk-block product-sk-btn" style="--sk-delay: ${delay}s;"></div>
-          </div>
-        `;
-      }
-      grid.innerHTML = html;
-    }
+       searchInput.placeholder = sCfg.searchPlaceholder;
 
-    function renderCategoryTabs() {
-      tabsRow.innerHTML = sCfg.categories
-        .map(
-          (cat) => `
-          <button
-            type="button"
-            class="category-tab ${shopState.category === cat.id ? "is-active" : ""}"
-            data-cat-id="${cat.id}"
-            role="tab"
-          >
-            ${cat.label}
-          </button>
-        `
-        )
-        .join("");
+       sortSelect.innerHTML = sCfg.sortOptions
+         .map(opt => `<option value="${opt.id}">${opt.label}</option>`)
+         .join("");
 
-      tabsRow.querySelectorAll(".category-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          shopState.category = btn.getAttribute("data-cat-id");
-          renderCategoryTabs();
-          renderProducts();
-        });
-      });
-    }
+       const state = {
+         products: [],
+         categories: [],
+         category: "all",
+         query: "",
+         sort: "featured"
+       };
 
-    function updateCartBar() {
-      let count = 0;
-      let total = 0;
+       function escapeHTML(value) {
+         return String(value).replace(/[&<>"']/g, char => ({
+           "&": "&amp;",
+           "<": "&lt;",
+           ">": "&gt;",
+           '"': "&quot;",
+           "'": "&#39;"
+         })[char]);
+       }
 
-      Object.entries(shopState.cart).forEach(([id, qty]) => {
-        const prod = sCfg.products.find((p) => p.id === id);
+       function renderSkeletons() {
+         let html = "";
 
-        if (prod && qty > 0) {
-          count += qty;
-          total += prod.price * qty;
-        }
-      });
+         for (let i = 0; i < 8; i++) {
+           html += `
+             <div class="product-sk-card">
+               <div class="sk-block product-sk-img"></div>
+               <div class="sk-block product-sk-cat"></div>
+               <div class="sk-block product-sk-title"></div>
+               <div class="sk-block product-sk-desc-1"></div>
+               <div class="sk-block product-sk-desc-2"></div>
+               <div class="sk-block product-sk-price"></div>
+               <div class="sk-block product-sk-btn"></div>
+             </div>
+           `;
+         }
 
-      // Update the cart icon counter.
-      if (headerCartCount) {
-        headerCartCount.textContent = count;
-        headerCartCount.classList.toggle("has-items", count > 0);
-      }
+         grid.innerHTML = html;
+       }
 
-      // Update the floating cart summary.
-      if (count > 0) {
-        cartSummary.innerHTML =
-          `${count} ${count === 1 ? "item" : "items"} &middot; ` +
-          `<span>${sCfg.currencySymbol}${total}</span>`;
+       function updateCartBar() {
+         const items = window.SriCart.getCartItems(state.products);
 
-        cartBar.classList.add("is-visible");
-      } else {
-        cartBar.classList.remove("is-visible");
-      }
-    }
+         const count = items.reduce(
+           (sum, item) => sum + item.quantity,
+           0
+         );
 
-    function renderProducts() {
-      if (!shopState.loaded) return;
+         const total = items.reduce(
+           (sum, item) => sum + item.line_total,
+           0
+         );
 
-      let list = [...sCfg.products];
+         if (headerCartCount) {
+           headerCartCount.textContent = count;
+           headerCartCount.classList.toggle("has-items", count > 0);
+         }
 
-      if (shopState.category !== "all") {
-        list = list.filter((p) => p.category === shopState.category);
-      }
+         if (count > 0) {
+           cartSummary.innerHTML = `
+             ${count} ${count === 1 ? "item" : "items"} ·
+             <span>${window.SriCart.formatMoney(total)}</span>
+           `;
 
-      if (shopState.query.trim() !== "") {
-        const q = shopState.query.trim().toLowerCase();
-        list = list.filter(
-          (p) =>
-            p.title.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q) ||
-            p.categoryLabel.toLowerCase().includes(q)
-        );
-      }
+           cartBar.classList.add("is-visible");
+         } else {
+           cartBar.classList.remove("is-visible");
+         }
+       }
 
-      if (shopState.sort === "price-asc") {
-        list.sort((a, b) => a.price - b.price);
-      } else if (shopState.sort === "price-desc") {
-        list.sort((a, b) => b.price - a.price);
-      } else if (shopState.sort === "name-asc") {
-        list.sort((a, b) => a.title.localeCompare(b.title));
-      }
+       function renderCategoryTabs() {
+         const categories = [
+           { id: "all", label: "All Items" },
+           ...state.categories
+         ];
 
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="empty-shop-state">No products found matching your search.</div>`;
-        return;
-      }
+         tabsRow.innerHTML = categories.map(cat => `
+           <button
+             type="button"
+             class="category-tab ${
+               state.category === cat.id ? "is-active" : ""
+             }"
+             data-cat-id="${escapeHTML(cat.id)}"
+             role="tab"
+           >
+             ${escapeHTML(cat.label)}
+           </button>
+         `).join("");
+       }
 
-      grid.innerHTML = list
-        .map((prod) => {
-          const qty = shopState.cart[prod.id] || 0;
-          const actionControl =
-            qty === 0
-              ? `<button type="button" class="add-to-cart-btn" data-add-id="${prod.id}">
-                   ${ICONS.plus}
-                   <span>Add to cart</span>
-                 </button>`
-              : `<div class="cart-qty-pill">
-                   <button type="button" class="cart-qty-btn" data-dec-id="${prod.id}" aria-label="Decrease quantity">-</button>
-                   <span class="cart-qty-count">${qty}</span>
-                   <button type="button" class="cart-qty-btn" data-inc-id="${prod.id}" aria-label="Increase quantity">+</button>
-                 </div>`;
+       function renderProducts() {
+         const cart = window.SriCart.getCart();
 
-          return `
-            <article class="product-card">
-              <div>
-                <div class="product-visual-box">${ICONS[prod.icon] || ICONS.document}</div>
-                <div style="margin-top: 0.75rem;">
-                  <div class="product-cat-label">${prod.categoryLabel}</div>
-                  <h2 class="product-title" style="margin-top: 0.22rem;">${prod.title}</h2>
-                  <p class="product-desc" style="margin-top: 0.3rem;">${prod.description}</p>
-                </div>
-              </div>
-              <div>
-                <div class="product-price" style="margin-bottom: 0.6rem;">${sCfg.currencySymbol}${prod.price}</div>
-                ${actionControl}
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+         let products = [...state.products];
 
-      grid.querySelectorAll("[data-add-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-add-id");
-          shopState.cart[id] = 1;
-          renderProducts();
-          updateCartBar();
-        });
-      });
+         if (state.category !== "all") {
+           products = products.filter(
+             product => product.category === state.category
+           );
+         }
 
-      grid.querySelectorAll("[data-inc-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-inc-id");
-          shopState.cart[id] = (shopState.cart[id] || 0) + 1;
-          renderProducts();
-          updateCartBar();
-        });
-      });
+         if (state.query.trim()) {
+           const query = state.query.trim().toLowerCase();
 
-      grid.querySelectorAll("[data-dec-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-dec-id");
-          const next = (shopState.cart[id] || 0) - 1;
-          if (next <= 0) delete shopState.cart[id];
-          else shopState.cart[id] = next;
-          renderProducts();
-          updateCartBar();
-        });
-      });
-    }
+           products = products.filter(product =>
+             product.title.toLowerCase().includes(query) ||
+             product.description.toLowerCase().includes(query) ||
+             product.categoryLabel.toLowerCase().includes(query)
+           );
+         }
 
-    renderCategoryTabs();
-    renderProductSkeletons();
+         if (state.sort === "price-asc") {
+           products.sort((a, b) => a.price - b.price);
+         } else if (state.sort === "price-desc") {
+           products.sort((a, b) => b.price - a.price);
+         } else if (state.sort === "name-asc") {
+           products.sort((a, b) => a.title.localeCompare(b.title));
+         }
 
-    setTimeout(() => {
-      shopState.loaded = true;
-      renderProducts();
-    }, 1350);
+         if (!products.length) {
+           grid.innerHTML = `
+             <div class="empty-shop-state">
+               No products found matching your search.
+             </div>
+           `;
+           return;
+         }
 
-    searchInput.addEventListener("input", (e) => {
-      shopState.query = e.target.value;
-      renderProducts();
-    });
+         grid.innerHTML = products.map(product => {
+           const qty = Number(cart[String(product.id)]) || 0;
 
-    sortSelect.addEventListener("change", (e) => {
-      shopState.sort = e.target.value;
-      renderProducts();
-    });
-  }
+           const controls = qty === 0
+             ? `
+               <button
+                 type="button"
+                 class="add-to-cart-btn"
+                 data-add-id="${product.id}"
+               >
+                 ${ICONS.plus}
+                 <span>Add to cart</span>
+               </button>
+             `
+             : `
+               <div class="cart-qty-pill">
+                 <button
+                   type="button"
+                   class="cart-qty-btn"
+                   data-dec-id="${product.id}"
+                   aria-label="Decrease quantity"
+                 >-</button>
+
+                 <span class="cart-qty-count">${qty}</span>
+
+                 <button
+                   type="button"
+                   class="cart-qty-btn"
+                   data-inc-id="${product.id}"
+                   aria-label="Increase quantity"
+                 >+</button>
+               </div>
+             `;
+
+           return `
+             <article class="product-card">
+               <div>
+                 <div class="product-visual-box">
+                   ${ICONS[product.icon] || ICONS.document}
+                 </div>
+
+                 <div style="margin-top: 0.75rem;">
+                   <div class="product-cat-label">
+                     ${escapeHTML(product.categoryLabel)}
+                   </div>
+
+                   <h2 class="product-title" style="margin-top: 0.22rem;">
+                     ${escapeHTML(product.title)}
+                   </h2>
+
+                   <p class="product-desc" style="margin-top: 0.3rem;">
+                     ${escapeHTML(product.description)}
+                   </p>
+                 </div>
+               </div>
+
+               <div>
+                 <div class="product-price" style="margin-bottom: 0.6rem;">
+                   ${window.SriCart.formatMoney(product.price)}
+                 </div>
+
+                 ${controls}
+               </div>
+             </article>
+           `;
+         }).join("");
+
+         updateCartBar();
+       }
+
+       // One delegated listener handles all product quantity controls.
+       grid.addEventListener("click", event => {
+         const add = event.target.closest("[data-add-id]");
+         const increase = event.target.closest("[data-inc-id]");
+         const decrease = event.target.closest("[data-dec-id]");
+
+         if (add) {
+           window.SriCart.setQuantity(add.dataset.addId, 1);
+         } else if (increase) {
+           window.SriCart.changeQuantity(increase.dataset.incId, 1);
+         } else if (decrease) {
+           window.SriCart.changeQuantity(decrease.dataset.decId, -1);
+         } else {
+           return;
+         }
+
+         renderProducts();
+       });
+
+       tabsRow.addEventListener("click", event => {
+         const button = event.target.closest("[data-cat-id]");
+         if (!button) return;
+
+         state.category = button.dataset.catId;
+         renderCategoryTabs();
+         renderProducts();
+       });
+
+       searchInput.addEventListener("input", event => {
+         state.query = event.target.value;
+         renderProducts();
+       });
+
+       sortSelect.addEventListener("change", event => {
+         state.sort = event.target.value;
+         renderProducts();
+       });
+
+       renderSkeletons();
+
+       // Load the actual database products, not the old hardcoded catalogue.
+       window.SriCart.getProducts()
+         .then(products => {
+           state.products = products;
+
+           const categoryMap = new Map();
+
+           products.forEach(product => {
+             if (!categoryMap.has(product.category)) {
+               categoryMap.set(product.category, product.categoryLabel);
+             }
+           });
+
+           state.categories = Array.from(categoryMap.entries()).map(
+             ([id, label]) => ({ id, label })
+           );
+
+           renderCategoryTabs();
+           renderProducts();
+         })
+         .catch(error => {
+           console.error("Unable to load stationery catalogue:", error);
+
+           grid.innerHTML = `
+             <div class="empty-shop-state">
+               Unable to load products. Please refresh the page.
+             </div>
+           `;
+         });
+     }
+
+
 
   /* ------------------------------------------------------------------------
      11. SERVICES CATALOG PAGE HYDRATION
