@@ -175,9 +175,18 @@ class Config:
     # Shop information
     SHOP_NAME = os.getenv("SHOP_NAME", "SRI Printers")
     SHOP_TAGLINE = os.getenv("SHOP_TAGLINE", "")
+
     SHOP_PHONE = os.getenv("SHOP_PHONE", "")
+    SHOP_PHONE_RAW = os.getenv("SHOP_PHONE_RAW", "")
+
     SHOP_WHATSAPP_NUMBER = os.getenv("SHOP_WHATSAPP_NUMBER", "")
+    SHOP_WHATSAPP_DISPLAY = os.getenv("SHOP_WHATSAPP_DISPLAY", "")
+
     SHOP_EMAIL = os.getenv("SHOP_EMAIL", "")
+
+    SHOP_INSTAGRAM_HANDLE = os.getenv("SHOP_INSTAGRAM_HANDLE", "")
+    SHOP_INSTAGRAM_URL = os.getenv("SHOP_INSTAGRAM_URL", "")
+
     SHOP_ADDRESS = os.getenv("SHOP_ADDRESS", "")
     SHOP_MAP_URL = os.getenv("SHOP_MAP_URL", "")
 

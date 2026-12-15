@@ -21,15 +21,7 @@ window.SITE_CONFIG = {
   },
 
   contact: {
-    phoneDisplay: "+91 98765 43210",
-    phoneRaw: "+919876543210",
-    whatsappDisplay: "+91 98765 43210",
-    whatsappNumber: "919876543210",
-    email: "hello@sriprinters.in",
-    instagramHandle: "@sriprinters",
-    instagramUrl: "https://instagram.com",
-    address: "14 Anna Salai, Heritage Town, Puducherry 605001",
-    mapsUrl: "https://maps.google.com/?q=14+Anna+Salai+Puducherry",
+    ...window.PUBLIC_CONTACT_CONFIG,
     responseTimeNote:
       "Typical response time is under 15 minutes during business hours (Mon - Sat, 8:30 AM - 9:00 PM)."
   },

@@ -43,9 +43,22 @@
   </main>
 
   {% include "partials/footer.html" %}
+  <script>
+    window.PUBLIC_CONTACT_CONFIG = {{ {
+      "phoneDisplay": config.get("SHOP_PHONE", ""),
+      "phoneRaw": config.get("SHOP_PHONE_RAW", ""),
+      "whatsappDisplay": config.get("SHOP_WHATSAPP_DISPLAY", ""),
+      "whatsappNumber": config.get("SHOP_WHATSAPP_NUMBER", ""),
+      "email": config.get("SHOP_EMAIL", ""),
+      "instagramHandle": config.get("SHOP_INSTAGRAM_HANDLE", ""),
+      "instagramUrl": config.get("SHOP_INSTAGRAM_URL", ""),
+      "address": config.get("SHOP_ADDRESS", ""),
+      "mapsUrl": config.get("SHOP_MAP_URL", "")
+    } | tojson }};
+  </script>
 
-  <script src="{{ url_for('static', filename='js/config.js') if url_for is defined else '../static/js/config.js' }}"></script>
-  <script src="{{ url_for('static', filename='js/main.js') if url_for is defined else '../static/js/main.js' }}"></script>
+  <script src="{{ url_for('static', filename='js/config.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
