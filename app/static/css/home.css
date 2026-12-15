@@ -1,5 +1,3 @@
-   9. HOME PAGE (38.2%/61.8% HERO, ALTERNATING SERVICES & CTA BANNER)
-   -------------------------------------------------------------------------- */
 .hero-section {
   padding-block: var(--space-lg) var(--space-2xl);
 }
@@ -530,5 +528,3 @@
 .btn-white-pill:hover svg {
   transform: translateX(4px);
 }
-
-/* --------------------------------------------------------------------------

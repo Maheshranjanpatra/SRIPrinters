@@ -1,5 +1,3 @@
-   2. EXPANDING CIRCULAR THEME WAVE TRANSITION (LIGHT <-> DARK FROM BUTTON)
-   -------------------------------------------------------------------------- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -41,5 +39,3 @@
 .theme-wave-fallback.is-fading {
   opacity: 0;
 }
-
-/* --------------------------------------------------------------------------

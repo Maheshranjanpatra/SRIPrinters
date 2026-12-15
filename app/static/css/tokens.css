@@ -1,12 +1,3 @@
-/* ==========================================================================
-   SRI Printers - Unified Master Stylesheet
-   Architecture: Golden Ratio (phi = 1.618 | 61.8% Major / 38.2% Minor)
-   Rule: Zero emojis anywhere, pure geometric SVG icons & smooth spring motion
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. DESIGN TOKENS, LIGHT/DARK PALETTES & DARK-MODE NEON ACCENTS
-   -------------------------------------------------------------------------- */
 :root {
   /* Golden Ratio Proportions */
   --phi: 1.618;
@@ -142,5 +133,3 @@
   --sk-base: #18233C;
   --sk-sheen: rgba(129, 140, 248, 0.15);
 }
-
-/* --------------------------------------------------------------------------

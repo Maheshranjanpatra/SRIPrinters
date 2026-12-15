@@ -1,5 +1,3 @@
-   14. RESPONSIVE MEDIA QUERIES & REDUCED-MOTION ACCESSIBILITY
-   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
   .products-grid {
     grid-template-columns: repeat(3, 1fr);

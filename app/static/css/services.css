@@ -1,5 +1,3 @@
-   12. SERVICES CATALOG PAGE (61.8% / 38.2% ALTERNATING CARDS)
-   -------------------------------------------------------------------------- */
 .services-catalog-stack {
   display: flex;
   flex-direction: column;
@@ -129,5 +127,3 @@
   letter-spacing: 0.04em;
   color: var(--color-text-secondary);
 }
-
-/* --------------------------------------------------------------------------

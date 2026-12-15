@@ -1,5 +1,3 @@
-   3. RESET, BASE TYPOGRAPHY, RUBBER-BAND SCROLL & GOLDEN RATIO LAYOUTS
-   -------------------------------------------------------------------------- */
 *,
 *::before,
 *::after {
@@ -231,5 +229,3 @@ button {
 [data-theme="dark"] .phi-badge-pill {
   box-shadow: var(--neon-primary);
 }
-
-/* --------------------------------------------------------------------------

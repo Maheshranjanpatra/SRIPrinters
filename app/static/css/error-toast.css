@@ -1,5 +1,3 @@
-   8. SLIDE-FROM-LEFT GLOBAL ERROR NOTIFICATION & SELF-DRAWING SAD FACE
-   -------------------------------------------------------------------------- */
 .error-toast {
   position: fixed;
   top: calc(var(--navbar-height) + 16px);
@@ -181,5 +179,3 @@
   opacity: 0.55;
   transform-origin: left center;
 }
-
-/* --------------------------------------------------------------------------

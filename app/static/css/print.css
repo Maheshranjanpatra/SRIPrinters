@@ -1,5 +1,3 @@
-   10. PRINT STUDIO PAGE (UPLOAD PROGRESS, COLLAPSIBLE OPTIONS & MORPHING PAY)
-   -------------------------------------------------------------------------- */
 .print-workspace-left {
   display: flex;
   flex-direction: column;
@@ -914,5 +912,3 @@
   font-size: 0.88rem;
   color: var(--color-text-secondary);
 }
-
-/* --------------------------------------------------------------------------
