@@ -8,12 +8,12 @@ from flask import (
     redirect,
     render_template,
     request,
+    session,
     url_for
 )
 from flask_login import current_user, login_user, logout_user, login_required
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
-from flask import session
 
 from app.extensions import db, oauth
 from app.models.customer import Customer
@@ -339,5 +339,9 @@ def profile():
 @login_required
 def logout():
     logout_user()
+
+    # Do not keep the authenticated session's permanent lifetime.
+    session.permanent = False
+
     flash("You have been signed out.", "success")
     return redirect(url_for("main.home"))
