@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Demo Payment Gateway — SRI Printers{% endblock %}
+{% block page_id %}demo-gateway{% endblock %}
+
+{% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
+{% block content %}
+<section class="container demo-payment-page">
+  <div class="demo-payment-card demo-gateway-card">
+    <div class="demo-payment-label">SRI PRINTERS · DEMO GATEWAY</div>
+
+    <h1>Complete your payment</h1>
+
+    <p class="demo-payment-description">
+      This is a payment simulation for testing the order workflow.
+      No actual money will be transferred.
+    </p>
+
+    <div class="demo-payment-warning">
+      Demo mode is active. Choose a test outcome below.
+      A successful simulation marks the order as paid in the database.
+      It does not verify a real bank or UPI transaction.
+    </div>
+
+    <div class="demo-payment-details">
+      <div>
+        <span>Payment reference</span>
+        <strong>{{ payment.payment_number }}</strong>
+      </div>
+
+      <div>
+        <span>Order number</span>
+        <strong>{{ order.order_number }}</strong>
+      </div>
+
+      <div>
+        <span>Order type</span>
+        <strong>{{ "Stationery" if order_type == "shop" else "Document printing" }}</strong>
+      </div>
+
+      <div>
+        <span>Customer</span>
+        <strong>{{ order.customer_name }}</strong>
+      </div>
+
+      <div>
+        <span>Amount payable</span>
+        <strong class="demo-payment-amount">
+          ₹{{ "%.2f"|format(payment.amount) }}
+        </strong>
+      </div>
+
+      <div>
+        <span>Payment status</span>
+        <strong>{{ payment.payment_status|title }}</strong>
+      </div>
+    </div>
+
+    {% if payment.payment_status == "pending" %}
+      <div class="demo-gateway-actions">
+        <form method="POST"
+              action="{{ url_for('demo_payment.gateway_complete', payment_number=payment.payment_number, result='success') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="demo-gateway-success">
+            <span>Complete successful payment</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <form method="POST"
+              action="{{ url_for('demo_payment.gateway_complete', payment_number=payment.payment_number, result='failed') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="demo-gateway-failure">
+            Simulate payment failure
+          </button>
+        </form>
+      </div>
+    {% elif payment.payment_status == "failed" %}
+      <div class="demo-gateway-failed">
+        <strong>Payment was unsuccessful.</strong>
+        <p>Your order is still recorded, but payment is not complete.</p>
+      </div>
+
+      <form method="POST"
+            action="{{ url_for('demo_payment.gateway_retry', payment_number=payment.payment_number) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="demo-gateway-success">
+          Try payment again
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    {% else %}
+      <div class="demo-payment-final-status">
+        This payment has already been processed.
+        Current status: <strong>{{ payment.payment_status|title }}</strong>
+      </div>
+    {% endif %}
+
+    <a class="demo-payment-back"
+       href="{{ url_for('shop.stationery') if order_type == 'shop' else url_for('print.print_page') }}">
+      Return to {{ "stationery" if order_type == "shop" else "printing" }}
+    </a>
+
+    <div id="demo-gateway-result"
+         data-result="{{ result }}"
+         hidden></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/demo_payment.js') }}"></script>
+{% endblock %}

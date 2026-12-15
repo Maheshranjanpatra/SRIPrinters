@@ -49,7 +49,7 @@
     {% if payment.payment_status == "pending" %}
       <div class="demo-payment-actions">
         <form method="POST"
-              action="{{ url_for('demo_payment.received', payment_number=payment.payment_number) }}"
+              action="{{ url_for('demo_payment.payment_received', payment_number=payment.payment_number) }}"
               data-demo-confirm="yes">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="demo-payment-yes">
@@ -58,7 +58,7 @@
         </form>
 
         <form method="POST"
-              action="{{ url_for('demo_payment.not_received', payment_number=payment.payment_number) }}"
+              action="{{ url_for('demo_payment.payment_not_received', payment_number=payment.payment_number) }}"
               data-demo-confirm="no">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="demo-payment-no">

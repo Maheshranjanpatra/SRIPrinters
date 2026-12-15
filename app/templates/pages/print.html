@@ -3,6 +3,10 @@
 {% block title %}Print Studio — SRI Printers{% endblock %}
 {% block page_id %}print{% endblock %}
 
+{% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
+
 {% block content %}
 <div class="container">
   <header class="page-header reveal-up">
@@ -65,11 +69,6 @@
           <span class="up-arrow-icon" data-icon="arrowUp" aria-hidden="true"></span>
           <span>Start upload</span>
         </button>
-
-        <div class="up-reset-row">
-          <button type="button" class="quiet-pill-btn" id="reset-upload-flow-btn">Reset progress</button>
-          <button type="button" class="quiet-pill-btn" id="simulate-upload-fail-btn">Simulate upload error</button>
-        </div>
       </div>
 
       <!-- Uploaded Document Preview & Page Selection -->
@@ -200,11 +199,6 @@
         </button>
 
         <div class="pay-status-caption" id="pay-status-caption" aria-live="polite"></div>
-
-        <div class="pay-helper-controls" id="pay-helper-controls" hidden>
-          <button type="button" class="quiet-pill-btn" id="pay-test-fail-btn">Simulate payment failure</button>
-          <button type="button" class="quiet-pill-btn" id="pay-instant-reset-btn">Reset button</button>
-        </div>
       </div>
     </aside>
   </div>

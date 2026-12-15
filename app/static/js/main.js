@@ -702,8 +702,7 @@
       colorMode: "bw",
       sides: "single",
       copies: 1,
-      uploadInterval: null,
-      payTimers: []
+      paymentSubmitting: false
     };
 
     const uploadZone = document.getElementById("upload-zone-card");
@@ -718,8 +717,6 @@
     const progressFill = document.getElementById("up-progress-fill");
     const warningStrip = document.getElementById("up-warning-strip");
     const startUploadBtn = document.getElementById("start-upload-btn");
-    const resetUploadFlowBtn = document.getElementById("reset-upload-flow-btn");
-    const simUploadFailBtn = document.getElementById("simulate-upload-fail-btn");
 
     const previewCard = document.getElementById("doc-preview-card");
     const previewName = document.getElementById("preview-doc-name");
@@ -739,11 +736,7 @@
     const sumTotal = document.getElementById("sum-total-price");
 
     const payBtn = document.getElementById("proceed-pay-btn");
-    const payFaceWrap = document.getElementById("pay-face-wrap");
     const payCaption = document.getElementById("pay-status-caption");
-    const payHelpers = document.getElementById("pay-helper-controls");
-    const payInstantResetBtn = document.getElementById("pay-instant-reset-btn");
-    const payTestFailBtn = document.getElementById("pay-test-fail-btn");
 
     fileInput.setAttribute(
       "accept",
@@ -756,18 +749,7 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    function estimatePageCount(file) {
-      const ext = file.name.split(".").pop().toLowerCase();
-      if (["jpg", "jpeg", "png"].includes(ext)) return 1;
-      const kb = Math.max(1, Math.round(file.size / 1024));
-      return Math.min(12, Math.max(2, Math.ceil(kb / 65)));
-    }
-
     function resetUploadProgressUI() {
-      if (state.uploadInterval) {
-        clearInterval(state.uploadInterval);
-        state.uploadInterval = null;
-      }
       statusText.textContent = "Ready to upload";
       percentText.textContent = "0%";
       progressFill.style.width = "0%";
@@ -775,120 +757,187 @@
       warningStrip.classList.remove("is-collapsed");
       startUploadBtn.disabled = false;
       startUploadBtn.className = "up-action-btn";
-      startUploadBtn.innerHTML = `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
+      startUploadBtn.innerHTML =
+        `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
     }
 
     function handleIncomingFile(file) {
       if (!file) return;
+
       const ext = file.name.split(".").pop().toLowerCase();
       const sizeMB = file.size / (1024 * 1024);
 
-      if (!pCfg.acceptedExtensions.includes(ext) || sizeMB > pCfg.maxFileSizeMB) {
+      if (
+        !pCfg.acceptedExtensions.includes(ext) ||
+        sizeMB > pCfg.maxFileSizeMB
+      ) {
         window.showErrorToast("upload");
         return;
       }
 
-      const pages = estimatePageCount(file);
       state.pendingFile = {
+        file,
         name: file.name,
-        sizeText: formatSize(file.size),
-        pages
+        sizeText: formatSize(file.size)
       };
 
+      state.uploadedDoc = null;
+      state.selectedPage = "all";
+
+      previewCard.hidden = true;
+      optionsWrapper.classList.remove("is-expanded");
+      sumEmpty.hidden = false;
+      sumDetails.hidden = true;
+      payBtn.disabled = true;
+
       progFilename.textContent = file.name;
-      progStats.textContent = `${state.pendingFile.sizeText} \u00B7 ${pages} ${pages === 1 ? "page" : "pages"}`;
+      progStats.textContent = `${state.pendingFile.sizeText} · Waiting to upload`;
+
       resetUploadProgressUI();
       progCard.hidden = false;
       progCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function runSimulatedUpload(shouldFail = false) {
-      if (!state.pendingFile) return;
+    function runRealUpload() {
+      if (!state.pendingFile || startUploadBtn.disabled) return;
+
       resetUploadProgressUI();
 
       startUploadBtn.disabled = true;
       startUploadBtn.classList.add("is-uploading");
-      startUploadBtn.innerHTML = "";
+      startUploadBtn.innerHTML = "Uploading document...";
+
+      statusText.textContent = "Uploading";
       progressFill.classList.add("is-active");
 
-      let pct = 0;
-      state.uploadInterval = setInterval(() => {
-        pct += Math.floor(Math.random() * 14) + 8;
-        if (shouldFail && pct >= 62) {
-          clearInterval(state.uploadInterval);
-          state.uploadInterval = null;
-          percentText.textContent = "62%";
-          progressFill.style.width = "62%";
-          progressFill.classList.remove("is-active");
-          progressFill.classList.add("is-failed");
-          warningStrip.classList.add("is-collapsed");
+      const formData = new FormData();
+      formData.append("document", state.pendingFile.file);
 
-          startUploadBtn.classList.remove("is-uploading");
-          startUploadBtn.classList.add("is-failed");
-          startUploadBtn.innerHTML = `
-            <svg class="up-draw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M18 6L6 18M6 6l12 12"></path>
-            </svg>
-            <span>Upload failed</span>
-          `;
-          window.showErrorToast("upload");
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("POST", "/print/api/upload");
+      xhr.setRequestHeader(
+        "X-CSRFToken",
+        document.querySelector('meta[name="csrf-token"]')?.content || ""
+      );
+
+      xhr.upload.addEventListener("progress", (event) => {
+        if (!event.lengthComputable) return;
+
+        const percent = Math.min(
+          95,
+          Math.round((event.loaded / event.total) * 100)
+        );
+
+        percentText.textContent = `${percent}%`;
+        progressFill.style.width = `${percent}%`;
+
+        if (percent < 35) statusText.textContent = "Uploading";
+        else if (percent < 75) statusText.textContent = "Transferring";
+        else statusText.textContent = "Processing document";
+      });
+
+      xhr.addEventListener("load", () => {
+        let data;
+
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          handleUploadError("The server returned an invalid response.");
           return;
         }
 
-        if (pct >= 100) {
-          pct = 100;
-          clearInterval(state.uploadInterval);
-          state.uploadInterval = null;
-
-          statusText.textContent = "Finishing";
-          percentText.textContent = "100%";
-          progressFill.style.width = "100%";
-          progressFill.classList.remove("is-active");
-          progressFill.classList.add("is-success");
-          warningStrip.classList.add("is-collapsed");
-
-          startUploadBtn.classList.remove("is-uploading");
-          startUploadBtn.classList.add("is-success");
-          startUploadBtn.innerHTML = `
-            <svg class="up-draw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span>Upload complete</span>
-          `;
-
-          setTimeout(() => finalizeUploadedDocument(), 480);
+        if (data.redirect) {
+          window.location.assign(data.redirect);
           return;
         }
 
-        if (pct < 35) statusText.textContent = "Uploading";
-        else if (pct < 70) statusText.textContent = "Processing";
-        else statusText.textContent = "Almost done";
+        if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
+          handleUploadError(
+            data.message || "Unable to upload your document."
+          );
+          return;
+        }
 
-        percentText.textContent = `${pct}%`;
-        progressFill.style.width = `${pct}%`;
-      }, 160);
+        percentText.textContent = "100%";
+        progressFill.style.width = "100%";
+        progressFill.classList.remove("is-active");
+        progressFill.classList.add("is-success");
+        warningStrip.classList.add("is-collapsed");
+
+        startUploadBtn.classList.remove("is-uploading");
+        startUploadBtn.classList.add("is-success");
+        startUploadBtn.innerHTML = `
+          <svg class="up-draw-icon" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span>Upload complete</span>
+        `;
+
+        finalizeUploadedDocument(data);
+      });
+
+      xhr.addEventListener("error", () => {
+        handleUploadError("Network error while uploading your document.");
+      });
+
+      xhr.send(formData);
     }
 
-    function finalizeUploadedDocument() {
-      state.uploadedDoc = { ...state.pendingFile };
+    function handleUploadError(message) {
+      resetUploadProgressUI();
+      statusText.textContent = "Upload failed";
+      progressFill.classList.add("is-failed");
+      window.showErrorToast("Upload failed", message);
+    }
+
+    function finalizeUploadedDocument(uploadData) {
+      state.uploadedDoc = {
+        name: uploadData.filename,
+        sizeText: formatSize(uploadData.file_size),
+        pages: Number(uploadData.page_count),
+        uploadToken: uploadData.upload_token
+      };
+
       state.selectedPage = "all";
 
       previewName.textContent = state.uploadedDoc.name;
-      previewMeta.textContent = `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} \u00B7 ${state.uploadedDoc.sizeText}`;
+      previewMeta.textContent =
+        `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} · ${state.uploadedDoc.sizeText}`;
 
       if (state.uploadedDoc.pages > 1) {
         pageSelectArea.hidden = false;
-        let chipsHtml = `<button type="button" class="page-chip is-active" data-page-chip="all">All pages</button>`;
+
+        let chipsHtml = `
+          <button type="button"
+                  class="page-chip is-active"
+                  data-page-chip="all">
+            All pages
+          </button>
+        `;
+
         for (let i = 1; i <= state.uploadedDoc.pages; i++) {
-          chipsHtml += `<button type="button" class="page-chip" data-page-chip="${i}">Page ${i}</button>`;
+          chipsHtml += `
+            <button type="button"
+                    class="page-chip"
+                    data-page-chip="${i}">
+              Page ${i}
+            </button>
+          `;
         }
+
         pageChipsRow.innerHTML = chipsHtml;
 
         pageChipsRow.querySelectorAll(".page-chip").forEach((chip) => {
           chip.addEventListener("click", () => {
-            pageChipsRow.querySelectorAll(".page-chip").forEach((c) => c.classList.remove("is-active"));
+            pageChipsRow.querySelectorAll(".page-chip").forEach((item) => {
+              item.classList.remove("is-active");
+            });
+
             chip.classList.add("is-active");
-            state.selectedPage = chip.getAttribute("data-page-chip");
+            state.selectedPage = chip.dataset.pageChip;
             updateOrderSummary();
           });
         });
@@ -899,23 +948,42 @@
       previewCard.hidden = false;
       optionsWrapper.classList.add("is-expanded");
       payBtn.disabled = false;
-      payHelpers.hidden = false;
+
       updateOrderSummary();
     }
 
     function clearUploadedDocument() {
+      const uploadToken = state.uploadedDoc?.uploadToken;
+
+      if (uploadToken) {
+        fetch("/print/api/upload/cancel", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken":
+              document.querySelector('meta[name="csrf-token"]')?.content || ""
+          },
+          body: JSON.stringify({ upload_token: uploadToken })
+        }).catch(() => {});
+      }
+
       state.pendingFile = null;
       state.uploadedDoc = null;
       state.selectedPage = "all";
+
       fileInput.value = "";
       progCard.hidden = true;
       previewCard.hidden = true;
       optionsWrapper.classList.remove("is-expanded");
+
+      pageSelectArea.hidden = true;
+      pageChipsRow.innerHTML = "";
+
       sumEmpty.hidden = false;
       sumDetails.hidden = true;
       payBtn.disabled = true;
-      payHelpers.hidden = true;
-      resetPayButtonInstant();
+      payCaption.textContent = "";
     }
 
     function updateOrderSummary() {
@@ -942,7 +1010,8 @@
       sumSides.textContent =
         state.sides === "double" ? "Double-sided" : "Single-sided";
       sumCopies.textContent = String(state.copies);
-      sumTotal.textContent = `${pCfg.pricing.currencySymbol}${total}`;
+      sumTotal.textContent =
+        `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`;
     }
 
     /* Drag & Drop + File Picker Events */
@@ -972,9 +1041,7 @@
       if (file) handleIncomingFile(file);
     });
 
-    startUploadBtn.addEventListener("click", () => runSimulatedUpload(false));
-    resetUploadFlowBtn.addEventListener("click", resetUploadProgressUI);
-    simUploadFailBtn.addEventListener("click", () => runSimulatedUpload(true));
+    startUploadBtn.addEventListener("click", runRealUpload);
     removeDocBtn.addEventListener("click", clearUploadedDocument);
 
     /* Option Toggles & Copies Stepper */
@@ -1022,68 +1089,123 @@
     });
 
     /* Morphing Proceed to Pay Button Sequence */
-    function clearPayTimers() {
-      state.payTimers.forEach((id) => clearTimeout(id));
-      state.payTimers = [];
-    }
 
-    function resetPayButtonInstant() {
-      clearPayTimers();
-      payBtn.className = "morph-pay-btn";
-      payFaceWrap.innerHTML = "";
-      payCaption.textContent = "";
-      payCaption.className = "pay-status-caption";
-      payBtn.disabled = !state.uploadedDoc;
-    }
+    /* Morphing Proceed to Pay Button Sequence */
+
+    const payFaceWrap = payBtn.querySelector(".pay-face-wrap");
 
     function buildOutcomeFaceSvg(isSuccess) {
       const mouthPath = isSuccess
         ? "M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"
         : "M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2";
+
       return `
-        <svg class="pay-face-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle class="pay-face-head" cx="12" cy="12" r="10" transform="rotate(-90 12 12)"></circle>
-          <circle class="pay-face-eye" cx="9" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
-          <circle class="pay-face-eye" cx="15" cy="9.5" r="1.1" fill="currentColor" stroke="none"></circle>
+        <svg class="pay-face-svg" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle class="pay-face-head" cx="12" cy="12" r="10"
+                  transform="rotate(-90 12 12)"></circle>
+          <circle class="pay-face-eye" cx="9" cy="9.5" r="1.1"
+                  fill="currentColor" stroke="none"></circle>
+          <circle class="pay-face-eye" cx="15" cy="9.5" r="1.1"
+                  fill="currentColor" stroke="none"></circle>
           <path class="pay-face-mouth" d="${mouthPath}"></path>
         </svg>
       `;
     }
 
-    function runPaymentSequence(simulateFailure = false) {
-      if (!state.uploadedDoc || payBtn.classList.contains("is-circle")) return;
-
-      clearPayTimers();
+    function resetPayButton() {
+      payBtn.className = "morph-pay-btn";
+      payFaceWrap.innerHTML = "";
+      payCaption.textContent = "";
       payCaption.className = "pay-status-caption";
-      payBtn.classList.add("is-circle", "is-loading");
-
-      const t1 = setTimeout(() => {
-        payBtn.classList.remove("is-loading");
-        if (!simulateFailure) {
-          payBtn.classList.add("is-success");
-          payFaceWrap.innerHTML = buildOutcomeFaceSvg(true);
-          payCaption.textContent = "Payment successful";
-          payCaption.classList.add("is-visible");
-        } else {
-          payBtn.classList.add("is-failed");
-          payFaceWrap.innerHTML = buildOutcomeFaceSvg(false);
-          payCaption.textContent = "Payment failed, try again";
-          payCaption.classList.add("is-visible", "is-error");
-          window.showErrorToast("payment");
-        }
-
-        const t2 = setTimeout(() => {
-          resetPayButtonInstant();
-        }, 2400);
-        state.payTimers.push(t2);
-      }, 1550);
-
-      state.payTimers.push(t1);
+      payBtn.disabled = !state.uploadedDoc;
+      state.paymentSubmitting = false;
     }
 
-    payBtn.addEventListener("click", () => runPaymentSequence(false));
-    payTestFailBtn.addEventListener("click", () => runPaymentSequence(true));
-    payInstantResetBtn.addEventListener("click", resetPayButtonInstant);
+    async function startPrintPayment() {
+      if (
+        !state.uploadedDoc ||
+        !state.uploadedDoc.uploadToken ||
+        state.paymentSubmitting
+      ) {
+        return;
+      }
+
+      state.paymentSubmitting = true;
+      payBtn.disabled = true;
+
+      payBtn.className = "morph-pay-btn is-circle is-loading";
+      payFaceWrap.innerHTML = "";
+      payCaption.textContent = "Creating your print order...";
+      payCaption.className = "pay-status-caption is-visible";
+
+      try {
+        const csrfToken = document.querySelector(
+          'meta[name="csrf-token"]'
+        )?.content || "";
+
+        const response = await fetch("/print/api/orders", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken
+          },
+          body: JSON.stringify({
+            upload_token: state.uploadedDoc.uploadToken,
+            selected_page: state.selectedPage,
+            print_type: state.colorMode,
+            sides: state.sides,
+            copies: state.copies
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.redirect) {
+          window.location.assign(data.redirect);
+          return;
+        }
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || data.error || "Unable to create your print order."
+          );
+        }
+
+        if (!data.payment_url) {
+          throw new Error("Payment page URL was not returned.");
+        }
+
+        payBtn.className = "morph-pay-btn is-circle is-success";
+        payFaceWrap.innerHTML = buildOutcomeFaceSvg(true);
+
+        payCaption.textContent = "Order created. Redirecting to payment...";
+        payCaption.className = "pay-status-caption is-visible";
+
+        window.setTimeout(() => {
+          window.location.assign(data.payment_url);
+        }, 650);
+
+      } catch (error) {
+        console.error("Print order error:", error);
+
+        payBtn.className = "morph-pay-btn is-circle is-failed";
+        payFaceWrap.innerHTML = buildOutcomeFaceSvg(false);
+
+        payCaption.textContent =
+          error.message || "Order failed. Please try again.";
+
+        payCaption.className =
+          "pay-status-caption is-visible is-error";
+
+        window.showErrorToast("payment");
+
+        window.setTimeout(resetPayButton, 2200);
+      }
+    }
+
+    payBtn.addEventListener("click", startPrintPayment);
   }
 
   /* ------------------------------------------------------------------------

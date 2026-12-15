@@ -18,7 +18,13 @@
     <div class="eyebrow-label">ORDER CREATED</div>
     <h1>Your order has been placed</h1>
     <p class="checkout-subtitle">
-      Your order is recorded. Payment is currently awaiting verification.
+      {% if payment and payment.payment_status == "paid" %}
+        Your demo payment was successful and your order is confirmed.
+      {% elif payment and payment.payment_status == "failed" %}
+        Your payment failed. Your order is recorded, but payment is incomplete.
+      {% else %}
+        Your order is recorded and payment is awaiting completion.
+      {% endif %}
     </p>
 
     <div class="confirmation-details">
@@ -36,13 +42,13 @@
       </div>
       <div class="summary-line">
         <span>Payment status</span>
-        <strong class="status-pending">{{ payment.payment_status|title }}</strong>
+        <strong>{{ payment.payment_status|title if payment else "Pending" }}</strong>
       </div>
     </div>
 
     <p class="summary-hint">
-      Keep your payment reference. The shop operator will verify the payment.
-      This page does not itself confirm that money has been received.
+      This order used the demo payment gateway. A successful simulation does not
+      represent a real bank or UPI transaction.
     </p>
 
     <a href="{{ url_for('shop.stationery') }}" class="btn-primary">
@@ -50,4 +56,11 @@
     </a>
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.cookie =
+    "sri_stationery_cart_v1=; Max-Age=0; Path=/; SameSite=Lax";
+</script>
 {% endblock %}

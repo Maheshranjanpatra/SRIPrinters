@@ -4,9 +4,10 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     if (document.body.dataset.page !== "shop-checkout") return;
-    if (!document.getElementById("checkout-form")) return;
 
     const form = document.getElementById("checkout-form");
+    if (!form || !window.SriCart) return;
+
     const addressInput = document.getElementById("checkout-address");
     const submitButton = document.getElementById("checkout-submit");
     const submitLabel = document.getElementById("checkout-submit-label");
@@ -15,6 +16,7 @@
     let products = [];
     let cartItems = [];
     let latestQuote = null;
+    let quotedAddress = "";
     let quoteRequestNumber = 0;
     let quoteTimer = null;
 
@@ -23,11 +25,16 @@
     function showError(message) {
       errorBox.textContent = message;
       errorBox.hidden = false;
+      window.showErrorToast?.("Payment or checkout error", message);
     }
 
     function clearError() {
       errorBox.textContent = "";
       errorBox.hidden = true;
+    }
+
+    function setSummary(id, value) {
+      document.getElementById(id).textContent = value;
     }
 
     function renderItems() {
@@ -40,8 +47,12 @@
         </div>
       `).join("");
 
-      const subtotal = cartItems.reduce((sum, item) => sum + item.line_total, 0);
-      document.getElementById("checkout-subtotal").textContent = money(subtotal);
+      const subtotal = cartItems.reduce(
+        (sum, item) => sum + item.line_total,
+        0
+      );
+
+      setSummary("checkout-subtotal", money(subtotal));
     }
 
     function escapeHTML(value) {
@@ -56,120 +67,178 @@
 
     async function refreshQuote() {
       const address = addressInput.value.trim();
-
-      latestQuote = null;
-      document.getElementById("checkout-distance").textContent = "Calculating...";
-      document.getElementById("checkout-delivery").textContent = "Calculating...";
-      document.getElementById("checkout-total").textContent = "Calculating...";
-
-      if (!address) {
-        document.getElementById("checkout-distance").textContent = "Enter address";
-        document.getElementById("checkout-delivery").textContent = "—";
-        document.getElementById("checkout-total").textContent = "—";
-        return;
-      }
-
       const requestNumber = ++quoteRequestNumber;
 
-      try {
-        const response = await fetch("/stationery/api/quote", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "X-CSRFToken": window.SriCart.getCsrfToken()
-          },
-          body: JSON.stringify({
-            items: cartItems.map((item) => ({
-              product_id: item.product_id,
-              quantity: item.quantity
-            })),
-            address
-          })
-        });
+      latestQuote = null;
+      quotedAddress = "";
 
-        const data = await response.json();
-
-        if (requestNumber !== quoteRequestNumber) return;
-        if (!response.ok) {
-          throw new Error(data.error || data.message || "Could not calculate delivery charges.");
-        }
-
-        latestQuote = data;
-
-        const distance = Number(data.distance_km);
-        const delivery = Number(data.delivery_charge);
-        const subtotal = Number(data.subtotal);
-        const total = Number(data.total_amount);
-
-        document.getElementById("checkout-distance").textContent =
-          Number.isFinite(distance) ? `${distance.toFixed(2)} km` : "Calculated";
-
-        document.getElementById("checkout-delivery").textContent =
-          money(delivery);
-
-        document.getElementById("checkout-total").textContent =
-          money(total || (subtotal + delivery));
-      } catch (error) {
-        if (requestNumber !== quoteRequestNumber) return;
-        latestQuote = null;
-        document.getElementById("checkout-distance").textContent = "Unavailable";
-        document.getElementById("checkout-delivery").textContent = "—";
-        document.getElementById("checkout-total").textContent = "—";
-        showError(error.message);
+      if (!address) {
+        setSummary("checkout-distance", "Enter address");
+        setSummary("checkout-delivery", "—");
+        setSummary("checkout-total", "—");
+        return null;
       }
+
+      setSummary("checkout-distance", "Calculating...");
+      setSummary("checkout-delivery", "Calculating...");
+      setSummary("checkout-total", "Calculating...");
+
+      const response = await fetch("/stationery/api/quote", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-CSRFToken": window.SriCart.getCsrfToken()
+        },
+        body: JSON.stringify({
+          items: cartItems.map((item) => ({
+            id: item.product_id,
+            quantity: item.quantity
+          })),
+          address
+        })
+      });
+
+      const data = await response.json();
+
+      if (requestNumber !== quoteRequestNumber) return null;
+
+      if (!response.ok || !data.success || !data.quote) {
+        throw new Error(
+          data.message || "Unable to calculate delivery charges."
+        );
+      }
+
+      const quote = data.quote;
+
+      latestQuote = quote;
+      quotedAddress = address;
+
+      setSummary(
+        "checkout-distance",
+        `${Number(quote.distance_km).toFixed(2)} km`
+      );
+
+      setSummary(
+        "checkout-delivery",
+        money(quote.delivery_charge)
+      );
+
+      setSummary(
+        "checkout-total",
+        money(quote.total)
+      );
+
+      return quote;
     }
 
-    try {
+    function validateCustomerDetails() {
+      const name = document.getElementById("checkout-name").value.trim();
+      const phone = document.getElementById("checkout-phone").value.trim();
+      const address = addressInput.value.trim();
+
+      if (!name) throw new Error("Please enter your full name.");
+      if (!phone) throw new Error("Please enter your phone number.");
+      if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
+        throw new Error("Please enter a valid phone number.");
+      }
+      if (!address) throw new Error("Please enter your delivery address.");
+
+      return { name, phone, address };
+    }
+
+    async function loadCheckout() {
       products = await window.SriCart.getProducts();
       cartItems = window.SriCart.getCartItems(products);
 
       if (!cartItems.length) {
         window.location.replace("/stationery/cart");
-        return;
+        return false;
       }
 
       renderItems();
-      await refreshQuote();
 
-      addressInput.addEventListener("input", () => {
-        clearTimeout(quoteTimer);
-        quoteTimer = setTimeout(refreshQuote, 700);
-      });
+      try {
+        await refreshQuote();
+      } catch (error) {
+        setSummary("checkout-distance", "Unavailable");
+        setSummary("checkout-delivery", "—");
+        setSummary("checkout-total", "—");
+        showError(error.message);
+      }
 
-      addressInput.addEventListener("blur", refreshQuote);
+      return true;
+    }
+
+    try {
+      const ready = await loadCheckout();
+      if (!ready) return;
     } catch (error) {
       showError(error.message);
       submitButton.disabled = true;
       return;
     }
 
+    addressInput.addEventListener("input", () => {
+      clearError();
+      clearTimeout(quoteTimer);
+
+      quoteTimer = setTimeout(async () => {
+        try {
+          await refreshQuote();
+        } catch (error) {
+          latestQuote = null;
+          showError(error.message);
+        }
+      }, 650);
+    });
+
+    addressInput.addEventListener("blur", async () => {
+      clearTimeout(quoteTimer);
+
+      try {
+        await refreshQuote();
+      } catch (error) {
+        latestQuote = null;
+        showError(error.message);
+      }
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearError();
 
-      if (!cartItems.length) {
-        showError("Your cart is empty.");
-        return;
-      }
+      if (submitButton.disabled) return;
 
-      if (!addressInput.value.trim()) {
-        showError("Please enter your delivery address.");
-        addressInput.focus();
+      let customer;
+
+      try {
+        customer = validateCustomerDetails();
+
+        if (!latestQuote || quotedAddress !== customer.address) {
+          await refreshQuote();
+        }
+
+        if (!latestQuote || quotedAddress !== customer.address) {
+          throw new Error("Please wait for the delivery charge to be calculated.");
+        }
+      } catch (error) {
+        showError(error.message);
         return;
       }
 
       submitButton.disabled = true;
-      submitLabel.textContent = "Creating your order...";
+      submitButton.classList.add("is-processing");
+      submitLabel.textContent = "Preparing payment...";
 
       const payload = {
-        customer_name: document.getElementById("checkout-name").value.trim(),
-        customer_phone: document.getElementById("checkout-phone").value.trim(),
-        delivery_address: addressInput.value.trim(),
-        customer_note: document.getElementById("checkout-note").value.trim(),
+        customer_name: customer.name,
+        customer_phone: customer.phone,
+        address: customer.address,
+        note: document.getElementById("checkout-note").value.trim(),
         items: cartItems.map((item) => ({
-          product_id: item.product_id,
+          id: item.product_id,
           quantity: item.quantity
         }))
       };
@@ -188,32 +257,27 @@
 
         const data = await response.json();
 
-        if (!response.ok) {
-          if (data.login_url) {
-            window.location.href = data.login_url;
+        if (!response.ok || !data.success) {
+          if (data.redirect) {
+            window.location.assign(data.redirect);
             return;
           }
-          throw new Error(data.error || data.message || "Unable to place your order.");
+
+          throw new Error(
+            data.message || "Unable to prepare your order."
+          );
         }
 
-        window.SriCart.clearCart();
-
-        const destination =
-          data.order_url ||
-          data.redirect_url ||
-          (data.order_number
-            ? `/stationery/order/${encodeURIComponent(data.order_number)}`
-            : null);
-
-        if (!destination) {
-          throw new Error("The order was created, but the confirmation URL was not returned. Contact the shop with your order details.");
+        if (!data.payment_url) {
+          throw new Error("The demo payment gateway URL was not returned.");
         }
 
-        window.location.assign(destination);
+        window.location.assign(data.payment_url);
       } catch (error) {
         showError(error.message);
         submitButton.disabled = false;
-        submitLabel.textContent = "Place order";
+        submitButton.classList.remove("is-processing");
+        submitLabel.textContent = "Proceed to pay";
       }
     });
   });

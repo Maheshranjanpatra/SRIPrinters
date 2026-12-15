@@ -4,6 +4,7 @@
 
   const COOKIE_NAME = "sri_stationery_cart_v1";
   const PRODUCTS_URL = "/stationery/api/products";
+  const QUOTE_URL = "/stationery/api/quote";
 
   function readCookie() {
     const entry = document.cookie
@@ -45,10 +46,8 @@
   }
 
   function writeCookie(cart) {
-    const value = encodeURIComponent(JSON.stringify(cart));
-
     document.cookie =
-      `${COOKIE_NAME}=${value}; Max-Age=${60 * 60 * 24 * 30}; Path=/; SameSite=Lax`;
+      `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(cart))}; Max-Age=${60 * 60 * 24 * 30}; Path=/; SameSite=Lax`;
   }
 
   function getCart() {
@@ -74,8 +73,7 @@
   function changeQuantity(productId, difference) {
     const cart = readCookie();
     const id = String(Number(productId));
-    const next = (Number(cart[id]) || 0) + Number(difference);
-    setQuantity(id, next);
+    setQuantity(id, (Number(cart[id]) || 0) + Number(difference));
   }
 
   function clearCart() {
@@ -117,7 +115,8 @@
     })).filter((product) =>
       Number.isInteger(product.id) &&
       product.id > 0 &&
-      Number.isFinite(product.price)
+      Number.isFinite(product.price) &&
+      product.price >= 0
     );
   }
 
@@ -157,50 +156,99 @@
     formatMoney
   };
 
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  async function requestQuote(items, address) {
+    const response = await fetch(QUOTE_URL, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "X-CSRFToken": getCsrfToken()
+      },
+      body: JSON.stringify({
+        items: items.map((item) => ({
+          id: item.product_id,
+          quantity: item.quantity
+        })),
+        address
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.quote) {
+      throw new Error(
+        data.message || "Unable to calculate delivery charges."
+      );
+    }
+
+    return data.quote;
+  }
+
   async function initCartPage() {
     if (document.body.dataset.page !== "shop-cart") return;
 
+    const page = document.getElementById("cart-page");
     const loading = document.getElementById("cart-loading");
     const empty = document.getElementById("cart-empty");
     const content = document.getElementById("cart-content");
     const list = document.getElementById("cart-items-list");
     const error = document.getElementById("cart-error");
+    const errorMessage = document.getElementById("cart-error-message");
 
-    function showEmpty() {
-      loading.hidden = true;
-      content.hidden = true;
-      empty.hidden = false;
-      if (error) error.hidden = true;
+    let products = [];
+
+    function showState(state) {
+      loading.hidden = state !== "loading";
+      empty.hidden = state !== "empty";
+      content.hidden = state !== "content";
+      error.hidden = state !== "error";
     }
 
-    function render(items) {
-      loading.hidden = true;
-
+    function renderItems(items) {
       if (!items.length) {
-        showEmpty();
+        showState("empty");
         return;
       }
 
-      empty.hidden = true;
-      content.hidden = false;
-      if (error) error.hidden = true;
+      showState("content");
 
       list.innerHTML = items.map((item) => `
         <article class="cart-item-row" data-product-id="${item.product_id}">
           <div class="cart-item-main">
             <h3>${escapeHTML(item.product.name)}</h3>
-            <p>${escapeHTML(item.product.category)}</p>
+            <p>${escapeHTML(item.product.categoryLabel)}</p>
             <span>${formatMoney(item.product.price)} each</span>
           </div>
 
           <div class="cart-item-controls">
             <div class="cart-quantity-control">
-              <button type="button" data-cart-decrease="${item.product_id}" aria-label="Decrease quantity">−</button>
+              <button type="button"
+                      data-cart-decrease="${item.product_id}"
+                      aria-label="Decrease quantity">−</button>
               <span>${item.quantity}</span>
-              <button type="button" data-cart-increase="${item.product_id}" aria-label="Increase quantity">+</button>
+              <button type="button"
+                      data-cart-increase="${item.product_id}"
+                      aria-label="Increase quantity">+</button>
             </div>
-            <strong>${formatMoney(item.line_total)}</strong>
-            <button type="button" class="text-button" data-cart-remove="${item.product_id}">
+
+            <strong class="cart-item-total">
+              ${formatMoney(item.line_total)}
+            </strong>
+
+            <button type="button"
+                    class="text-button"
+                    data-cart-remove="${item.product_id}">
               Remove
             </button>
           </div>
@@ -212,56 +260,86 @@
 
       document.getElementById("cart-item-count").textContent = count;
       document.getElementById("cart-subtotal").textContent = formatMoney(subtotal);
+      document.getElementById("cart-items-caption").textContent =
+        `${count} ${count === 1 ? "item" : "items"} in your cart`;
     }
 
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
+    async function updateDelivery(items) {
+      const deliveryElement = document.getElementById("cart-delivery");
+      const totalElement = document.getElementById("cart-total");
+      const noteElement = document.getElementById("cart-delivery-note");
+      const address = page.dataset.deliveryAddress.trim();
 
-    try {
-      const products = await getProducts();
+      const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
 
-      function refresh() {
-        render(getCartItems(products));
+      if (!address) {
+        deliveryElement.textContent = "At checkout";
+        totalElement.textContent = "—";
+        noteElement.textContent =
+          "Enter your delivery address at checkout to calculate the exact delivery charge.";
+        return;
       }
 
-      list.addEventListener("click", (event) => {
-        const decrease = event.target.closest("[data-cart-decrease]");
-        const increase = event.target.closest("[data-cart-increase]");
-        const remove = event.target.closest("[data-cart-remove]");
+      deliveryElement.textContent = "Calculating...";
+      totalElement.textContent = "Calculating...";
+      noteElement.textContent = "Calculating the road distance from the shop.";
 
-        if (decrease) changeQuantity(decrease.dataset.cartDecrease, -1);
-        if (increase) changeQuantity(increase.dataset.cartIncrease, 1);
-        if (remove) setQuantity(remove.dataset.cartRemove, 0);
+      try {
+        const quote = await requestQuote(items, address);
+        deliveryElement.textContent = formatMoney(quote.delivery_charge);
+        totalElement.textContent = formatMoney(quote.total);
+        noteElement.textContent =
+          `Delivery distance: ${Number(quote.distance_km).toFixed(2)} km`;
+      } catch (err) {
+        deliveryElement.textContent = "Unavailable";
+        totalElement.textContent = "—";
+        noteElement.textContent =
+          "Delivery could not be calculated. You can retry at checkout.";
+      }
+    }
 
-        if (decrease || increase || remove) refresh();
-      });
+    function refresh() {
+      const items = getCartItems(products);
+      renderItems(items);
 
-      document.getElementById("cart-clear-btn").addEventListener("click", () => {
-        clearCart();
+      if (items.length) {
+        updateDelivery(items);
+      }
+    }
+
+    async function loadCart() {
+      showState("loading");
+
+      try {
+        products = await getProducts();
         refresh();
-      });
-
-      refresh();
-    } catch (err) {
-      console.error("Cart loading failed:", err);
-      loading.hidden = true;
-      empty.hidden = true;
-      content.hidden = true;
-
-      if (error) {
-        error.hidden = false;
-      } else {
-        loading.textContent = err.message;
-        loading.hidden = false;
+      } catch (err) {
+        errorMessage.textContent = err.message;
+        showState("error");
       }
     }
+
+    list.addEventListener("click", (event) => {
+      const decrease = event.target.closest("[data-cart-decrease]");
+      const increase = event.target.closest("[data-cart-increase]");
+      const remove = event.target.closest("[data-cart-remove]");
+
+      if (decrease) changeQuantity(decrease.dataset.cartDecrease, -1);
+      if (increase) changeQuantity(increase.dataset.cartIncrease, 1);
+      if (remove) setQuantity(remove.dataset.cartRemove, 0);
+
+      if (decrease || increase || remove) refresh();
+    });
+
+    document.getElementById("cart-clear-btn").addEventListener("click", () => {
+      clearCart();
+      refresh();
+    });
+
+    document.getElementById("cart-retry-btn").addEventListener("click", loadCart);
+
+    await loadCart();
   }
+
   document.addEventListener("DOMContentLoaded", initCartPage);
 })();

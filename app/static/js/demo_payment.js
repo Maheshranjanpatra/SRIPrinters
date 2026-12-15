@@ -13,4 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  const result = document.getElementById("demo-gateway-result");
+
+  if (result?.dataset.result === "failed") {
+    window.showErrorToast?.("payment");
+  }
 });

@@ -183,7 +183,15 @@ def stationery():
 
 @shop_bp.get("/cart")
 def cart():
-    return render_template("pages/cart.html")
+    saved_address = ""
+
+    if current_user.is_authenticated:
+        saved_address = current_user.delivery_address or ""
+
+    return render_template(
+        "pages/cart.html",
+        saved_address=saved_address
+    )
 
 
 @shop_bp.get("/checkout")
@@ -230,23 +238,36 @@ def product_catalogue():
 @shop_bp.post("/api/quote")
 def cart_quote():
     data = request.get_json(silent=True) or {}
+    address = str(data.get("address", "")).strip()
+
+    if not address:
+        return jsonify({
+            "success": False,
+            "message": "Enter your delivery address."
+        }), 400
 
     try:
         quote = build_quote(
             data.get("items"),
-            str(data.get("address", "")).strip()
+            address
         )
 
-        if not data.get("address", "").strip():
-            raise ValueError("Enter your delivery address.")
-
-        return jsonify({"success": True, "quote": quote})
+        return jsonify({
+            "success": True,
+            "quote": quote
+        })
 
     except ValueError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 400
+        return jsonify({
+            "success": False,
+            "message": str(exc)
+        }), 400
 
     except RuntimeError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 503
+        return jsonify({
+            "success": False,
+            "message": str(exc)
+        }), 503
 
 
 @shop_bp.post("/api/place-order")
@@ -256,7 +277,7 @@ def place_order():
     ):
         return jsonify({
             "success": False,
-            "login_required": True,
+            "message": "Please sign in to place your order.",
             "redirect": url_for(
                 "account.login",
                 next=url_for("shop.checkout")
@@ -266,13 +287,34 @@ def place_order():
     if not getattr(current_user, "profile_completed", False):
         return jsonify({
             "success": False,
+            "message": "Complete your profile before placing an order.",
             "redirect": url_for("account.complete_profile")
         }), 403
 
     data = request.get_json(silent=True) or {}
 
-    address = str(data.get("address", "")).strip()
-    note = str(data.get("note", "")).strip()
+    customer_name = str(
+        data.get("customer_name") or current_user.name or ""
+    ).strip()
+
+    customer_phone = str(
+        data.get("customer_phone") or current_user.phone or ""
+    ).strip()
+
+    address = str(data.get("address") or "").strip()
+    note = str(data.get("note") or "").strip()
+
+    if not customer_name or len(customer_name) > 150:
+        return jsonify({
+            "success": False,
+            "message": "Enter a valid customer name."
+        }), 400
+
+    if not customer_phone or len(customer_phone) > 20:
+        return jsonify({
+            "success": False,
+            "message": "Enter a valid phone number."
+        }), 400
 
     if not address:
         return jsonify({
@@ -283,8 +325,10 @@ def place_order():
     try:
         quantities = parse_cart(data.get("items"))
 
-        # Recalculate distance and delivery charge on the server.
-        quote = build_quote(data.get("items"), address)
+        quote = build_quote(
+            data.get("items"),
+            address
+        )
 
         order_items = [
             {
@@ -295,8 +339,8 @@ def place_order():
         ]
 
         order = create_shop_order(
-            customer_name=current_user.name,
-            customer_phone=current_user.phone,
+            customer_name=customer_name,
+            customer_phone=customer_phone,
             customer_email=current_user.email,
             delivery_address=address,
             customer_note=note or None,
@@ -319,27 +363,38 @@ def place_order():
             "success": True,
             "order_number": order.order_number,
             "payment_number": payment.payment_number,
-            "redirect": url_for(
+            "payment_url": url_for(
+                "demo_payment.gateway_page",
+                payment_number=payment.payment_number
+            ),
+            "order_url": url_for(
                 "shop.order_confirmation",
                 order_number=order.order_number
             )
         })
 
     except ValueError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 400
+        return jsonify({
+            "success": False,
+            "message": str(exc)
+        }), 400
 
     except RuntimeError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 503
+        return jsonify({
+            "success": False,
+            "message": str(exc)
+        }), 503
 
     except Exception:
         db.session.rollback()
-        current_app.logger.exception("Stationery order creation failed")
+        current_app.logger.exception(
+            "Stationery order creation failed"
+        )
 
         return jsonify({
             "success": False,
             "message": "Unable to place your order right now."
         }), 500
-
 
 @shop_bp.get("/order/<string:order_number>")
 def order_confirmation(order_number):

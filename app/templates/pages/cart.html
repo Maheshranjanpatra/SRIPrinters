@@ -9,32 +9,32 @@
 {% endblock %}
 
 {% block content %}
-<section class="container checkout-page cart-page">
-
-  <div id="cart-loading" class="cart-loading-state">
+<section
+  class="container cart-page"
+  id="cart-page"
+  data-delivery-address="{{ saved_address|default('', true)|e }}"
+>
+  <div id="cart-loading" class="cart-loading-state" aria-label="Loading cart">
     <div class="cart-loading-card"></div>
     <div class="cart-loading-card"></div>
     <div class="cart-loading-card"></div>
   </div>
 
-  <!-- EMPTY CART -->
   <div id="cart-empty" class="cart-empty-state" hidden>
     <div class="cart-empty-art">
-      <svg viewBox="0 0 240 190" role="img"
-           aria-label="Empty shopping cart">
+      <svg viewBox="0 0 240 190" role="img" aria-label="Sad empty shopping cart">
         <path d="M31 32h22l19 94h112l23-70H63"
-              fill="none" stroke="currentColor"
-              stroke-width="7" stroke-linecap="round"
-              stroke-linejoin="round"/>
-        <path d="M78 145h104" fill="none"
-              stroke="currentColor" stroke-width="7"
-              stroke-linecap="round"/>
+              fill="none" stroke="currentColor" stroke-width="7"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M78 145h104" fill="none" stroke="currentColor"
+              stroke-width="7" stroke-linecap="round"/>
         <circle cx="91" cy="158" r="9" fill="currentColor"/>
         <circle cx="166" cy="158" r="9" fill="currentColor"/>
-        <path d="M105 70h49M129 46v49"
-              fill="none" stroke="currentColor"
-              stroke-width="5" stroke-linecap="round"
-              opacity=".4"/>
+        <circle cx="111" cy="83" r="3.5" fill="currentColor"/>
+        <circle cx="145" cy="83" r="3.5" fill="currentColor"/>
+        <path d="M111 105c5-8 12-11 17-11s12 3 17 11"
+              fill="none" stroke="currentColor" stroke-width="4"
+              stroke-linecap="round"/>
         <path d="M193 27l5 10 11 5-11 5-5 10-5-10-11-5 11-5z"
               fill="currentColor" opacity=".35"/>
       </svg>
@@ -43,8 +43,8 @@
     <span class="cart-empty-eyebrow">NOTHING HERE YET</span>
     <h1>Your cart is empty</h1>
     <p>
-      Looks like you haven't added anything to your cart.
-      Explore our stationery collection and find what you need.
+      Your shopping cart is waiting for something.
+      Explore our stationery collection and add what you need.
     </p>
 
     <a href="{{ url_for('shop.stationery') }}"
@@ -52,41 +52,40 @@
       Browse stationery
       <span aria-hidden="true">→</span>
     </a>
-
-    <a href="{{ url_for('shop.stationery') }}"
-       class="cart-empty-back">
-      Back to shop
-    </a>
   </div>
 
-  <!-- NON-EMPTY CART -->
   <div id="cart-content" hidden>
-    <div class="checkout-heading cart-heading">
+    <header class="cart-heading">
       <a href="{{ url_for('shop.stationery') }}" class="back-link">
         <span aria-hidden="true">←</span> Continue shopping
       </a>
       <div class="eyebrow-label">YOUR SELECTION</div>
       <h1 class="page-title">Shopping cart</h1>
       <p class="checkout-subtitle">
-        Review your stationery items before checkout.
+        Review your items and check your order total.
       </p>
-    </div>
+    </header>
 
     <div class="cart-layout">
-      <div class="cart-items-panel">
+      <section class="cart-items-panel">
         <div class="cart-panel-heading">
-          <h2>Your items</h2>
-          <button type="button" class="text-button"
-                  id="cart-clear-btn">
+          <div>
+            <h2>Your items</h2>
+            <p id="cart-items-caption">Your selected stationery</p>
+          </div>
+          <button type="button" class="text-button" id="cart-clear-btn">
             Clear cart
           </button>
         </div>
 
-        <div id="cart-items-list"></div>
-      </div>
+        <div id="cart-items-list" class="cart-items-list"></div>
+      </section>
 
       <aside class="cart-summary-panel">
-        <h2>Order summary</h2>
+        <div class="cart-summary-heading">
+          <span class="eyebrow-label">SUMMARY</span>
+          <h2>Order summary</h2>
+        </div>
 
         <div class="summary-line">
           <span>Items</span>
@@ -98,29 +97,41 @@
           <strong id="cart-subtotal">₹0.00</strong>
         </div>
 
-        <p class="summary-hint">
-          Delivery charges will be calculated at checkout
-          based on your delivery address.
-        </p>
+        <div class="summary-line">
+          <span>Delivery charge</span>
+          <strong id="cart-delivery">Calculating...</strong>
+        </div>
+
+        <div class="cart-delivery-note" id="cart-delivery-note" aria-live="polite">
+          Delivery is calculated using the road distance from the shop.
+        </div>
+
+        <div class="cart-total-line">
+          <span>Total</span>
+          <strong id="cart-total">—</strong>
+        </div>
 
         <a href="{{ url_for('shop.checkout') }}"
-           class="btn-primary checkout-action">
+           class="btn-primary checkout-action"
+           id="cart-checkout-btn">
           Proceed to checkout
           <span aria-hidden="true">→</span>
         </a>
+
+        <p class="cart-secure-note">
+          Your final delivery charge is confirmed before payment.
+        </p>
       </aside>
     </div>
   </div>
 
   <div id="cart-error" class="cart-error-state" hidden>
     <h2>Unable to load your cart</h2>
-    <p>Please check your connection and try again.</p>
-    <button type="button" class="btn-secondary"
-            onclick="window.location.reload()">
+    <p id="cart-error-message">Please check your connection and try again.</p>
+    <button type="button" class="btn-secondary" id="cart-retry-btn">
       Try again
     </button>
   </div>
-
 </section>
 {% endblock %}
 

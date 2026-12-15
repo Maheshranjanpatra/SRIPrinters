@@ -7,6 +7,8 @@ from flask import (
     flash,
     redirect,
     render_template,
+    request,
+    session,
     url_for
 )
 from flask_login import current_user
@@ -105,6 +107,128 @@ def payment_not_received(payment_number):
     return redirect(
         url_for(
             "demo_payment.payment_page",
+            payment_number=payment_number
+        )
+    )
+
+
+def get_customer_payment(payment_number):
+    if not current_user.is_authenticated:
+        abort(404)
+
+    payment = db.session.scalar(
+        select(Payment).where(
+            Payment.payment_number == payment_number,
+            Payment.payment_method == "other"
+        )
+    )
+
+    if payment is None:
+        abort(404)
+
+    order = payment.shop_order or payment.print_order
+
+    if order is None:
+        abort(404)
+
+    customer_email = (order.customer_email or "").strip().lower()
+    signed_in_email = (current_user.email or "").strip().lower()
+
+    if not customer_email or customer_email != signed_in_email:
+        abort(404)
+
+    return payment, order
+
+
+@demo_payment_bp.get("/gateway/<string:payment_number>")
+def gateway_page(payment_number):
+    payment, order = get_customer_payment(payment_number)
+
+    return render_template(
+        "demo_gateway.html",
+        payment=payment,
+        order=order,
+        order_type="shop" if payment.shop_order else "print",
+        result=request.args.get("result", "")
+    )
+
+
+@demo_payment_bp.post("/gateway/<string:payment_number>/complete/<string:result>")
+def gateway_complete(payment_number, result):
+    if result not in {"success", "failed"}:
+        abort(404)
+
+    payment, order = get_customer_payment(payment_number)
+
+    if payment.payment_status != "pending":
+        abort(409)
+
+    now = datetime.now(timezone.utc)
+
+    if result == "success":
+        payment.payment_status = "paid"
+        payment.paid_at = now
+        payment.verification_note = (
+            "Payment completed using the demo gateway simulation."
+        )
+        order.payment_status = "paid"
+
+    else:
+        payment.payment_status = "failed"
+        payment.verification_note = (
+            "Payment failed using the demo gateway simulation."
+        )
+        order.payment_status = "failed"
+
+    payment.verified_at = now
+
+    db.session.commit()
+
+    if result == "failed":
+        return redirect(
+            url_for(
+                "demo_payment.gateway_page",
+                payment_number=payment_number,
+                result="failed"
+            )
+        )
+
+    if payment.shop_order:
+        session["last_shop_order"] = order.order_number
+
+        return redirect(
+            url_for(
+                "shop.order_confirmation",
+                order_number=order.order_number
+            )
+        )
+
+    return redirect(
+        url_for(
+            "print.order_confirmation",
+            order_number=order.order_number
+        )
+    )
+
+
+@demo_payment_bp.post("/gateway/<string:payment_number>/retry")
+def gateway_retry(payment_number):
+    payment, order = get_customer_payment(payment_number)
+
+    if payment.payment_status != "failed":
+        abort(409)
+
+    payment.payment_status = "pending"
+    payment.verification_note = None
+    payment.verified_at = None
+    payment.paid_at = None
+    order.payment_status = "pending"
+
+    db.session.commit()
+
+    return redirect(
+        url_for(
+            "demo_payment.gateway_page",
             payment_number=payment_number
         )
     )
