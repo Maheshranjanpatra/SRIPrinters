@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}My Profile — SRI Printers{% endblock %}
@@ -14,10 +13,11 @@
       <div>
         <div class="eyebrow-label">YOUR ACCOUNT</div>
         <h1 class="section-title" style="margin: 0;">My Profile</h1>
+        <p class="hero-subtitle" style="margin: 0.3rem 0 0;">Manage your contact and delivery details.</p>
       </div>
     </div>
 
-    <form method="POST">
+    <form method="POST" id="profile-form" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <div class="form-group">
@@ -26,7 +26,7 @@
           type="text"
           id="name"
           name="name"
-          value="{{ current_user.name or '' }}"
+          value="{{ form_data.name }}"
           maxlength="150"
           autocomplete="name"
           required
@@ -35,29 +35,54 @@
 
       <div class="form-group">
         <label for="phone">Mobile number</label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          value="{{ current_user.phone or '' }}"
-          autocomplete="tel"
-          required
-        >
+        <div class="phone-input-wrapper">
+          <span class="phone-prefix" aria-hidden="true">+91</span>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            value="{{ form_data.phone }}"
+            placeholder="98765 43210"
+            maxlength="10"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            pattern="[6-9][0-9]{9}"
+            aria-describedby="phone-error"
+            required
+          >
+        </div>
+        <small id="phone-error" class="phone-error" aria-live="polite">
+          Enter a valid 10-digit phone number.
+        </small>
       </div>
 
       <div class="form-group">
-        <label>Email address</label>
-        <input type="email" value="{{ current_user.email }}" disabled>
+        <label for="email">Email address</label>
+        <input
+          type="email"
+          id="email"
+          value="{{ current_user.email }}"
+          autocomplete="email"
+          disabled
+        >
         <p style="font-size: 0.8rem; margin-top: 0.35rem;">
-          Email changes will be available through a verification process.
+          Your Google account email cannot be changed here.
         </p>
       </div>
 
       <div class="form-group">
-        <label>Delivery address</label>
-        <textarea rows="4" disabled>{{ current_user.delivery_address or '' }}</textarea>
+        <label for="delivery_address">Delivery address</label>
+        <textarea
+          id="delivery_address"
+          name="delivery_address"
+          rows="4"
+          maxlength="1000"
+          autocomplete="street-address"
+          placeholder="House number, street, area, city and PIN code"
+          required
+        >{{ form_data.delivery_address }}</textarea>
         <p style="font-size: 0.8rem; margin-top: 0.35rem;">
-          Address and map location management will be added to the checkout/profile location feature.
+          This address will be used as your default delivery address for future orders. Existing orders keep the address saved when they were placed.
         </p>
       </div>
 
@@ -74,4 +99,60 @@
     </form>
   </div>
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const phoneInput = document.getElementById("phone");
+    const phoneError = document.getElementById("phone-error");
+    const form = document.getElementById("profile-form");
+
+    function showPhoneError() {
+        phoneInput.classList.add("invalid");
+        phoneError.classList.add("visible");
+        phoneInput.setAttribute("aria-invalid", "true");
+    }
+
+    function hidePhoneError() {
+        phoneInput.classList.remove("invalid");
+        phoneError.classList.remove("visible");
+        phoneInput.removeAttribute("aria-invalid");
+    }
+
+    function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "phone-error-toast";
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.add("show"));
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    phoneInput.addEventListener("input", () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+
+        if (/^[6-9]\d{9}$/.test(phoneInput.value)) {
+            hidePhoneError();
+        } else {
+            showPhoneError();
+        }
+    });
+
+    form.addEventListener("submit", (event) => {
+        if (!/^[6-9]\d{9}$/.test(phoneInput.value)) {
+            event.preventDefault();
+            showPhoneError();
+            showToast("Enter a valid 10-digit phone number.");
+            phoneInput.focus();
+            return;
+        }
+
+        hidePhoneError();
+    });
+});
+</script>
 {% endblock %}
