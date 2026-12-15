@@ -13,6 +13,7 @@ from flask import (
 from flask_login import current_user, login_user, logout_user, login_required
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from flask import session
 
 from app.extensions import db, oauth
 from app.models.customer import Customer
@@ -192,7 +193,15 @@ def google_callback():
         flash("This account is currently unavailable.", "error")
         return redirect(url_for("account.login"))
 
-    login_user(customer, remember=True, fresh=True)
+    session.clear()
+
+    login_user(
+        customer,
+        remember=False,
+        fresh=True
+    )
+
+    session.permanent = True
 
     if not has_complete_profile(customer):
         return redirect(url_for("account.complete_profile"))

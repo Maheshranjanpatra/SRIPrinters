@@ -1,7 +1,7 @@
 from urllib.parse import urlparse
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_user, logout_user, current_user
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import select
 
 from app.extensions import db
@@ -24,7 +24,15 @@ def login():
         )
 
         if admin and admin.is_active and admin.check_password(password):
-            login_user(admin, remember=remember)
+            session.clear()
+
+            login_user(
+                admin,
+                remember=remember,
+                fresh=True
+            )
+
+            session.permanent = True
             flash("Login successful.", "success")
 
             next_url = request.args.get("next", "")
@@ -40,7 +48,13 @@ def login():
     return render_template("admin/login.html")
 
 @auth_bp.post("/logout")
+@login_required
 def logout():
+    if not getattr(current_user, "is_admin", False):
+        return redirect(url_for("main.home"))
+
     logout_user()
+    session.clear()
+
     flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
