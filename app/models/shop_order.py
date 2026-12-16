@@ -1,6 +1,14 @@
 from datetime import datetime, timezone
 from decimal import Decimal
-from sqlalchemy import String, Text, DateTime, Numeric, ForeignKey, CheckConstraint
+from sqlalchemy import (
+    String,
+    Text,
+    DateTime,
+    Numeric,
+    ForeignKey,
+    CheckConstraint,
+    Integer
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..extensions import db
 
@@ -18,6 +26,25 @@ class ShopOrder(db.Model):
     customer_phone: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     customer_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     delivery_address: Mapped[str] = mapped_column(Text, nullable=False)
+    delivery_latitude: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 7),
+        nullable=True
+    )
+
+    delivery_longitude: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 7),
+        nullable=True
+    )
+
+    road_distance_km: Mapped[Decimal | None] = mapped_column(
+        Numeric(8, 2),
+        nullable=True
+    )
+
+    estimated_duration_seconds: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
     customer_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
     delivery_charge: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))

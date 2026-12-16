@@ -62,7 +62,11 @@ def create_shop_order(
     items,
     customer_email=None,
     customer_note=None,
-    delivery_charge=Decimal("0.00")
+    delivery_charge=Decimal("0.00"),
+    delivery_latitude=None,
+    delivery_longitude=None,
+    road_distance_km=None,
+    estimated_duration_seconds=None
 ):
     customer_name = str(customer_name).strip()
     customer_phone = str(customer_phone).strip()
@@ -99,6 +103,47 @@ def create_shop_order(
         delivery_charge,
         "Delivery charge"
     )
+
+    route_values = (
+        delivery_latitude,
+        delivery_longitude,
+        road_distance_km,
+        estimated_duration_seconds
+    )
+
+    if any(value is not None for value in route_values):
+        if not all(value is not None for value in route_values):
+            raise ValueError("Incomplete delivery route information.")
+
+        try:
+            delivery_latitude = Decimal(str(delivery_latitude))
+            delivery_longitude = Decimal(str(delivery_longitude))
+        except (InvalidOperation, TypeError, ValueError):
+            raise ValueError("Invalid delivery coordinates.")
+
+        if (
+            not delivery_latitude.is_finite()
+            or not Decimal("-90") <= delivery_latitude <= Decimal("90")
+        ):
+            raise ValueError("Invalid delivery latitude.")
+
+        if (
+            not delivery_longitude.is_finite()
+            or not Decimal("-180") <= delivery_longitude <= Decimal("180")
+        ):
+            raise ValueError("Invalid delivery longitude.")
+
+        road_distance_km = _to_decimal(
+            road_distance_km,
+            "Road distance"
+        )
+
+        if (
+            isinstance(estimated_duration_seconds, bool)
+            or not isinstance(estimated_duration_seconds, int)
+            or not 0 <= estimated_duration_seconds <= 86400
+        ):
+            raise ValueError("Invalid estimated delivery duration.")
 
     requested_quantities = {}
 
@@ -189,7 +234,11 @@ def create_shop_order(
         subtotal=subtotal,
         delivery_charge=delivery_charge,
         total_amount=total_amount,
-        items=order_items
+        items=order_items,
+        delivery_latitude=delivery_latitude,
+        delivery_longitude=delivery_longitude,
+        road_distance_km=road_distance_km,
+        estimated_duration_seconds=estimated_duration_seconds,
     )
 
     return _save_order(order)

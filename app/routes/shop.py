@@ -1,7 +1,5 @@
-import json
 import secrets
-import urllib.error
-import urllib.request
+
 from decimal import Decimal, ROUND_HALF_UP
 
 from flask import (
@@ -23,7 +21,7 @@ from app.models.shop_order import ShopOrder
 from app.models.payment import Payment
 from app.services.order import create_shop_order
 from app.services.payment import create_payment
-
+from app.services.delivery import calculate_road_route
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
 
@@ -77,71 +75,13 @@ def get_cart_products(quantities):
 
     return product_map
 
-
-def calculate_road_distance(destination):
-    api_key = current_app.config.get("GOOGLE_MAPS_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("Google Maps Routes API is not configured.")
-
-    origin = {
-        "location": {
-            "latLng": {
-                "latitude": float(current_app.config["SHOP_LATITUDE"]),
-                "longitude": float(current_app.config["SHOP_LONGITUDE"])
-            }
-        }
-    }
-
-    payload = {
-        "origin": origin,
-        "destination": {
-            "address": destination
-        },
-        "travelMode": "DRIVE",
-        "routingPreference": "TRAFFIC_UNAWARE"
-    }
-
-    data = json.dumps(payload).encode("utf-8")
-
-    req = urllib.request.Request(
-        "https://routes.googleapis.com/directions/v2:computeRoutes",
-        data=data,
-        headers={
-            "Content-Type": "application/json",
-            "X-Goog-Api-Key": api_key,
-            "X-Goog-FieldMask": "routes.distanceMeters"
-        },
-        method="POST"
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=15) as response:
-            result = json.loads(response.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError) as exc:
-        current_app.logger.exception("Road distance request failed")
-        raise RuntimeError("Unable to calculate delivery distance.") from exc
-
-    routes = result.get("routes") or []
-
-    if not routes or "distanceMeters" not in routes[0]:
-        raise RuntimeError("No driving route was found for this address.")
-
-    distance_km = Decimal(
-        str(routes[0]["distanceMeters"])
-    ) / Decimal("1000")
-
-    return distance_km.quantize(Decimal("0.01"))
-
-
 def calculate_delivery_charge(distance_km):
     base = Decimal(str(current_app.config["DELIVERY_BASE_PRICE"]))
     per_km = Decimal(str(current_app.config["DELIVERY_PRICE_PER_KM"]))
 
     return money(base + distance_km * per_km)
 
-
-def build_quote(items, address):
+def build_quote(items, latitude, longitude):
     quantities = parse_cart(items)
     products = get_cart_products(quantities)
 
@@ -163,18 +103,23 @@ def build_quote(items, address):
         })
 
     subtotal = money(subtotal)
-    distance = calculate_road_distance(address)
-    delivery_charge = calculate_delivery_charge(distance)
+
+    route = calculate_road_route(latitude, longitude)
+    delivery_charge = calculate_delivery_charge(
+        route["distance_km"]
+    )
+
     total = money(subtotal + delivery_charge)
 
     return {
         "items": quote_items,
         "subtotal": float(subtotal),
-        "distance_km": float(distance),
+        "distance_km": float(route["distance_km"]),
+        "duration_seconds": route["duration_seconds"],
         "delivery_charge": float(delivery_charge),
-        "total": float(total)
+        "total": float(total),
+        "encoded_polyline": route["encoded_polyline"]
     }
-
 
 @shop_bp.get("/")
 def stationery():
@@ -234,22 +179,15 @@ def product_catalogue():
 
     return jsonify({"success": True, "products": result})
 
-
 @shop_bp.post("/api/quote")
 def cart_quote():
     data = request.get_json(silent=True) or {}
-    address = str(data.get("address", "")).strip()
-
-    if not address:
-        return jsonify({
-            "success": False,
-            "message": "Enter your delivery address."
-        }), 400
 
     try:
         quote = build_quote(
             data.get("items"),
-            address
+            data.get("latitude"),
+            data.get("longitude")
         )
 
         return jsonify({
@@ -268,7 +206,6 @@ def cart_quote():
             "success": False,
             "message": str(exc)
         }), 503
-
 
 @shop_bp.post("/api/place-order")
 def place_order():
@@ -304,6 +241,9 @@ def place_order():
     address = str(data.get("address") or "").strip()
     note = str(data.get("note") or "").strip()
 
+    latitude = data.get("latitude")
+    longitude = data.get("longitude")
+
     if not customer_name or len(customer_name) > 150:
         return jsonify({
             "success": False,
@@ -327,7 +267,8 @@ def place_order():
 
         quote = build_quote(
             data.get("items"),
-            address
+            latitude,
+            longitude
         )
 
         order_items = [
@@ -345,6 +286,10 @@ def place_order():
             delivery_address=address,
             customer_note=note or None,
             items=order_items,
+            delivery_latitude=Decimal(str(latitude)),
+            delivery_longitude=Decimal(str(longitude)),
+            road_distance_km=Decimal(str(quote["distance_km"])),
+            estimated_duration_seconds=quote["duration_seconds"],
             delivery_charge=Decimal(
                 str(quote["delivery_charge"])
             )
