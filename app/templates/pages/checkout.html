@@ -6,6 +6,7 @@
 
 {% block head_extra %}
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
 
 {% block content %}
@@ -49,6 +50,27 @@
           <textarea id="checkout-address" name="delivery_address"
                     rows="4" maxlength="1000" required>{{ current_user.delivery_address or '' }}</textarea>
 
+          <section class="delivery-location-card">
+            <div class="delivery-location-heading">
+              <div>
+                <h3>Pin exact delivery location</h3>
+                <p>Pin the building entrance or exact delivery point.</p>
+              </div>
+              <button type="button" class="btn-secondary" id="use-current-location">
+                Use my location
+              </button>
+            </div>
+            <div id="delivery-map"
+                 data-shop-lat="{{ shop_latitude }}"
+                 data-shop-lng="{{ shop_longitude }}"
+                 aria-label="Map for selecting the delivery location"></div>
+            <p id="delivery-location-status" class="delivery-location-status" aria-live="polite">
+              Click the map or drag the marker to select your location.
+            </p>
+            <input type="hidden" id="checkout-latitude" name="latitude">
+            <input type="hidden" id="checkout-longitude" name="longitude">
+          </section>
+
           <label for="checkout-note">Additional instructions <span>(optional)</span></label>
           <textarea id="checkout-note" name="customer_note"
                     rows="2" maxlength="1000"
@@ -77,6 +99,10 @@
           <strong id="checkout-distance">Enter address</strong>
         </div>
         <div class="summary-line">
+          <span>Estimated duration</span>
+          <strong id="checkout-duration">—</strong>
+        </div>
+        <div class="summary-line">
           <span>Delivery fee</span>
           <strong id="checkout-delivery">—</strong>
         </div>
@@ -93,5 +119,6 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/shop_cart.js') }}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='js/shop_checkout.js') }}"></script>
 {% endblock %}

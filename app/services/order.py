@@ -66,7 +66,8 @@ def create_shop_order(
     delivery_latitude=None,
     delivery_longitude=None,
     road_distance_km=None,
-    estimated_duration_seconds=None
+    estimated_duration_seconds=None,
+    routing_provider=None
 ):
     customer_name = str(customer_name).strip()
     customer_phone = str(customer_phone).strip()
@@ -144,6 +145,11 @@ def create_shop_order(
             or not 0 <= estimated_duration_seconds <= 86400
         ):
             raise ValueError("Invalid estimated delivery duration.")
+
+    if routing_provider is not None:
+        routing_provider = str(routing_provider).strip().lower()
+        if routing_provider not in {"local", "google"}:
+            raise ValueError("Invalid routing provider.")
 
     requested_quantities = {}
 
@@ -239,6 +245,7 @@ def create_shop_order(
         delivery_longitude=delivery_longitude,
         road_distance_km=road_distance_km,
         estimated_duration_seconds=estimated_duration_seconds,
+        routing_provider=routing_provider,
     )
 
     return _save_order(order)

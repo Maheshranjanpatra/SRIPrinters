@@ -26,7 +26,12 @@ def env_int(name, default):
     if value is None or not value.strip():
         return default
 
-    return int(value.strip())
+    try:
+        parsed = int(value.strip())
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be a valid integer.") from exc
+
+    return parsed
 
 
 def env_float(name, default):
@@ -35,7 +40,15 @@ def env_float(name, default):
     if value is None or not value.strip():
         return default
 
-    return float(value.strip())
+    try:
+        parsed = float(value.strip())
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be a valid number.") from exc
+
+    if parsed != parsed or parsed in (float("inf"), float("-inf")):
+        raise RuntimeError(f"{name} must be a finite number.")
+
+    return parsed
 
 
 def env_list(name, default):
@@ -198,7 +211,18 @@ class Config:
     DELIVERY_PRICE_PER_KM = env_float("DELIVERY_PRICE_PER_KM", 5.0)
     DELIVERY_MAX_DISTANCE_KM = env_float("DELIVERY_MAX_DISTANCE_KM", 30.0)
     DELIVERY_ROUTING_TIMEOUT = env_int("DELIVERY_ROUTING_TIMEOUT", 15)
-
+    DELIVERY_ROUTING_PROVIDER = os.getenv(
+        "DELIVERY_ROUTING_PROVIDER",
+        "local"
+    ).strip().lower()
+    DELIVERY_LOCAL_ROAD_FACTOR = env_float(
+        "DELIVERY_LOCAL_ROAD_FACTOR",
+        1.25
+    )
+    DELIVERY_LOCAL_AVERAGE_SPEED_KMH = env_float(
+        "DELIVERY_LOCAL_AVERAGE_SPEED_KMH",
+        25.0
+    )
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
 
     # Telegram notifications

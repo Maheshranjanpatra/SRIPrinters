@@ -23,6 +23,29 @@ def create_app(config=None):
             "SECRET_KEY is missing. Configure it in your .env file."
         )
 
+    provider = str(app.config.get("DELIVERY_ROUTING_PROVIDER", "local")).strip().lower()
+    if provider not in {"local", "google"}:
+        raise RuntimeError(
+            "DELIVERY_ROUTING_PROVIDER must be 'local' or 'google'."
+        )
+
+    numeric_delivery_settings = (
+        ("DELIVERY_MAX_DISTANCE_KM", 0),
+        ("DELIVERY_ROUTING_TIMEOUT", 0),
+        ("DELIVERY_LOCAL_ROAD_FACTOR", 0),
+        ("DELIVERY_LOCAL_AVERAGE_SPEED_KMH", 0),
+        ("DELIVERY_BASE_PRICE", -1),
+        ("DELIVERY_PRICE_PER_KM", -1),
+    )
+    for setting_name, minimum in numeric_delivery_settings:
+        value = app.config.get(setting_name)
+        if not isinstance(value, (int, float)):
+            raise RuntimeError(f"{setting_name} must be a number.")
+        if value != value or value in (float("inf"), float("-inf")):
+            raise RuntimeError(f"{setting_name} must be finite.")
+        if value <= minimum:
+            raise RuntimeError(f"{setting_name} must be greater than {minimum}.")
+
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
     storage_directories = (

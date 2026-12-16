@@ -4,7 +4,6 @@
 
   const COOKIE_NAME = "sri_stationery_cart_v1";
   const PRODUCTS_URL = "/stationery/api/products";
-  const QUOTE_URL = "/stationery/api/quote";
 
   function readCookie() {
     const entry = document.cookie
@@ -166,35 +165,6 @@
     })[char]);
   }
 
-  async function requestQuote(items, address) {
-    const response = await fetch(QUOTE_URL, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "X-CSRFToken": getCsrfToken()
-      },
-      body: JSON.stringify({
-        items: items.map((item) => ({
-          id: item.product_id,
-          quantity: item.quantity
-        })),
-        address
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.quote) {
-      throw new Error(
-        data.message || "Unable to calculate delivery charges."
-      );
-    }
-
-    return data.quote;
-  }
-
   async function initCartPage() {
     if (document.body.dataset.page !== "shop-cart") return;
 
@@ -268,34 +238,11 @@
       const deliveryElement = document.getElementById("cart-delivery");
       const totalElement = document.getElementById("cart-total");
       const noteElement = document.getElementById("cart-delivery-note");
-      const address = page.dataset.deliveryAddress.trim();
-
       const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
-
-      if (!address) {
-        deliveryElement.textContent = "At checkout";
-        totalElement.textContent = "—";
-        noteElement.textContent =
-          "Enter your delivery address at checkout to calculate the exact delivery charge.";
-        return;
-      }
-
-      deliveryElement.textContent = "Calculating...";
-      totalElement.textContent = "Calculating...";
-      noteElement.textContent = "Calculating the road distance from the shop.";
-
-      try {
-        const quote = await requestQuote(items, address);
-        deliveryElement.textContent = formatMoney(quote.delivery_charge);
-        totalElement.textContent = formatMoney(quote.total);
-        noteElement.textContent =
-          `Delivery distance: ${Number(quote.distance_km).toFixed(2)} km`;
-      } catch (err) {
-        deliveryElement.textContent = "Unavailable";
-        totalElement.textContent = "—";
-        noteElement.textContent =
-          "Delivery could not be calculated. You can retry at checkout.";
-      }
+      deliveryElement.textContent = "At checkout";
+      totalElement.textContent = formatMoney(subtotal);
+      noteElement.textContent =
+        "Pin your exact delivery location on the checkout map to calculate distance and delivery charge.";
     }
 
     function refresh() {

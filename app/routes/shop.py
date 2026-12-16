@@ -118,6 +118,8 @@ def build_quote(items, latitude, longitude):
         "duration_seconds": route["duration_seconds"],
         "delivery_charge": float(delivery_charge),
         "total": float(total),
+        "provider": route["provider"],
+        "is_estimate": route["is_estimate"],
         "encoded_polyline": route["encoded_polyline"]
     }
 
@@ -150,7 +152,9 @@ def checkout():
 
     return render_template(
         "pages/checkout.html",
-        customer=current_user
+        customer=current_user,
+        shop_latitude=current_app.config["SHOP_LATITUDE"],
+        shop_longitude=current_app.config["SHOP_LONGITUDE"]
     )
 
 
@@ -290,6 +294,7 @@ def place_order():
             delivery_longitude=Decimal(str(longitude)),
             road_distance_km=Decimal(str(quote["distance_km"])),
             estimated_duration_seconds=quote["duration_seconds"],
+            routing_provider=quote["provider"],
             delivery_charge=Decimal(
                 str(quote["delivery_charge"])
             )

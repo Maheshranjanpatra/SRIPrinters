@@ -45,6 +45,10 @@ class ShopOrder(db.Model):
         Integer,
         nullable=True
     )
+    routing_provider: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True
+    )
     customer_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
     delivery_charge: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
