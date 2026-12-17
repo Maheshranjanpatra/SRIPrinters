@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}Products | SRI Printers{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <h2>Add or edit product</h2>
+  <form method="post" action="{{ url_for('admin_products.save_product') }}" enctype="multipart/form-data" class="admin-form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="product_id" id="product-id">
+    <div class="admin-field"><label for="product-name">Name</label><input name="name" id="product-name" required maxlength="200"></div>
+    <div class="admin-field"><label for="product-sku">SKU</label><input name="sku" id="product-sku"></div>
+    <div class="admin-field"><label for="product-category">Category</label><select name="category_id" id="product-category" required>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></div>
+    <div class="admin-field"><label for="product-image">Product image</label><input type="file" name="image" id="product-image" accept="image/jpeg,image/png,image/webp"><img id="product-image-preview" class="admin-image-preview" alt="Product image preview"></div>
+    <div class="admin-field"><label for="product-price">Selling price</label><input name="price" id="product-price" type="number" min="0" step=".01" required></div>
+    <div class="admin-field"><label for="product-original">Original price</label><input name="original_price" id="product-original" type="number" min="0" step=".01"></div>
+    <div class="admin-field"><label for="product-stock">Stock quantity</label><input name="stock" id="product-stock" type="number" min="0" value="0"></div>
+    <div class="admin-field"><label for="product-reorder">Reorder level</label><input name="reorder_level" id="product-reorder" type="number" min="0" value="5"></div>
+    <div class="admin-field full"><label for="product-description">Description</label><textarea name="description" id="product-description"></textarea></div>
+    <div class="admin-field"><label><input type="checkbox" name="is_active" id="product-active" checked> Available</label></div>
+    <div class="admin-field"><label><input type="checkbox" name="is_featured" id="product-featured"> Featured</label></div>
+    <div class="admin-field full"><button class="admin-btn" type="submit">Save product</button></div>
+  </form>
+</section>
+
+<section class="admin-panel">
+  <h2>Product catalogue</h2>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for product in products %}
+  <tr><td><div class="admin-product-name">{% if product.image_path %}<img src="{{ product.image_path }}" alt="{{ product.name }}">{% endif %}<span>{{ product.name }}</span></div></td><td>{{ product.category.name }}</td><td>Rs. {{ "%.2f"|format(product.price) }}</td><td>{{ product.inventory_record.quantity if product.inventory_record else 0 }}</td><td>{{ 'Active' if product.is_active else 'Archived' }}</td><td><button type="button" class="admin-btn secondary" data-edit='{{ {"id":product.id,"name":product.name,"sku":product.sku or "", "category":product.category_id,"price":product.price|string,"original":(product.original_price|string if product.original_price else ""), "stock":(product.inventory_record.quantity if product.inventory_record else 0),"reorder":(product.inventory_record.reorder_level if product.inventory_record else 5),"description":product.description or "", "active":product.is_active, "featured":product.is_featured, "image":product.image_path or ""}|tojson|e }}'>Edit</button>
+  {% if product.is_active %}<form method="post" action="{{ url_for('admin_products.delete_product',product_id=product.id)}}" class="admin-inline-form" onsubmit="return confirm('Archive this product?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-btn danger" type="submit">Archive</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6">No products found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="admin-panel">
+  <h2>Categories</h2>
+  <form method="post" action="{{ url_for('admin_products.save_category') }}" class="admin-form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="category_id" id="category-id">
+    <div class="admin-field"><label for="category-name">Name</label><input name="name" id="category-name" required></div>
+    <div class="admin-field"><label for="category-order">Sort order</label><input name="sort_order" id="category-order" type="number" value="0"></div>
+    <div class="admin-field full"><label for="category-description">Description</label><textarea name="description" id="category-description"></textarea></div>
+    <div class="admin-field"><label><input type="checkbox" name="is_active" id="category-active" checked> Active</label></div>
+    <div class="admin-field full"><button class="admin-btn" type="submit">Save category</button></div>
+  </form>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Sort order</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for category in categories %}<tr><td>{{ category.name }}</td><td>{{ category.sort_order }}</td><td>{{ 'Active' if category.is_active else 'Inactive' }}</td><td><button type="button" class="admin-btn secondary" data-category='{{ {"id":category.id,"name":category.name,"description":category.description or "", "order":category.sort_order,"active":category.is_active}|tojson|e }}'>Edit</button></td></tr>{% else %}<tr><td colspan="4">No categories.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<script>
+const imagePreview=document.getElementById('product-image-preview');
+document.getElementById('product-image').addEventListener('change',function(){if(!this.files[0])return;imagePreview.src=URL.createObjectURL(this.files[0]);});
+document.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>{
+ const p=JSON.parse(button.getAttribute('data-edit'));
+ document.getElementById('product-id').value=p.id;
+ document.getElementById('product-name').value=p.name;
+ document.getElementById('product-sku').value=p.sku;
+ document.getElementById('product-category').value=p.category;
+ document.getElementById('product-price').value=p.price;
+ document.getElementById('product-original').value=p.original;
+ document.getElementById('product-stock').value=p.stock;
+ document.getElementById('product-reorder').value=p.reorder;
+ document.getElementById('product-description').value=p.description;
+ document.getElementById('product-active').checked=p.active;
+ document.getElementById('product-featured').checked=p.featured;
+ imagePreview.src=p.image||'';
+ document.querySelector('.admin-panel').scrollIntoView({behavior:'smooth'});
+}));
+document.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{
+ const c=JSON.parse(button.getAttribute('data-category'));
+ document.getElementById('category-id').value=c.id;
+ document.getElementById('category-name').value=c.name;
+ document.getElementById('category-description').value=c.description;
+ document.getElementById('category-order').value=c.order;
+ document.getElementById('category-active').checked=c.active;
+}));
+</script>
+{% endblock %}

@@ -22,6 +22,7 @@ from app.models.payment import Payment
 from app.services.order import create_shop_order
 from app.services.payment import create_payment
 from app.services.delivery import calculate_road_route
+from app.services.settings import get_numeric_setting
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
 
@@ -76,8 +77,14 @@ def get_cart_products(quantities):
     return product_map
 
 def calculate_delivery_charge(distance_km):
-    base = Decimal(str(current_app.config["DELIVERY_BASE_PRICE"]))
-    per_km = Decimal(str(current_app.config["DELIVERY_PRICE_PER_KM"]))
+    base = get_numeric_setting(
+        "delivery_base_price",
+        current_app.config["DELIVERY_BASE_PRICE"]
+    )
+    per_km = get_numeric_setting(
+        "delivery_price_per_km",
+        current_app.config["DELIVERY_PRICE_PER_KM"]
+    )
 
     return money(base + distance_km * per_km)
 
@@ -178,7 +185,8 @@ def product_catalogue():
             "price": float(product.price),
             "category": category.slug if category else "other",
             "categoryLabel": category.name if category else "OTHER",
-            "icon": "document"
+            "icon": "document",
+            "image_url": product.image_path or ""
         })
 
     return jsonify({"success": True, "products": result})

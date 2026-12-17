@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administrator Login | SRI Printers</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+  <main class="admin-login-page">
+    <form class="admin-login-card" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="admin-brand" style="color:#172033;padding-left:0"><span class="admin-brand-mark">S</span>SRI Printers</div>
+      <div class="eyebrow-label">ADMINISTRATOR</div>
+      <h1>Sign in</h1>
+      {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}
+        <div class="admin-flash {{ category }}">{{ message }}</div>
+      {% endfor %}{% endwith %}
+      <div class="admin-field"><label for="email">Username</label><input id="email" name="email" autocomplete="username" required></div>
+      <div class="admin-field" style="margin-top:12px"><label for="password">Password</label><div class="password-row"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="admin-btn secondary" id="toggle-password">Show</button></div></div>
+      <label style="display:block;margin:12px 0"><input type="checkbox" name="remember"> Keep me signed in</label>
+      <button class="admin-btn" type="submit" style="width:100%">Sign in</button>
+    </form>
+  </main>
+  <script>
+    document.getElementById('toggle-password').addEventListener('click',function(){const p=document.getElementById('password');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'Show':'Hide';});
+  </script>
+</body>
+</html>

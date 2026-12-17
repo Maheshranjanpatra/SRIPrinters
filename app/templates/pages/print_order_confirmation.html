@@ -33,7 +33,13 @@
       <div class="summary-line">
         <span>Document</span>
         <strong>
-          {{ order.files[0].original_filename if order.files else "Document" }}
+          {% if order.files %}
+          <a href="{{ url_for('print.download_print_file', file_id=order.files[0].id) }}">
+            {{ order.files[0].original_filename }}
+          </a>
+          {% else %}
+          Document
+          {% endif %}
         </strong>
       </div>
 

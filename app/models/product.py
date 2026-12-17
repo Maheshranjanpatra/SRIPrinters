@@ -50,6 +50,15 @@ class Product(db.Model):
         Numeric(10, 2),
         nullable=False
     )
+    original_price: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2),
+        nullable=True
+    )
+    is_featured: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
     image_path: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True

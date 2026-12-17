@@ -5,7 +5,7 @@
 
 window.SITE_CONFIG = {
   brand: {
-    name: "SRI Printers",
+    name: window.PUBLIC_CONTACT_CONFIG.shopName || "SRI Printers",
     accentDot: ".",
     eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
     tagline:
@@ -179,8 +179,8 @@ window.SITE_CONFIG = {
     deliveryNote: "Same-day delivery available",
     pricing: {
       currencySymbol: "Rs. ",
-      bwPerPage: 3,
-      colorPerPage: 10
+      bwPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printBwPrice) || 3,
+      colorPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printColorPrice) || 10
     },
     steps: [
       {

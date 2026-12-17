@@ -1,9 +1,11 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import current_user
 from sqlalchemy import select
 
 from app.extensions import db
 from app.models.shop_order import ShopOrder
 from . import admin_required
+from app.services.admin import audit_action
 
 shop_orders_bp = Blueprint(
     "admin_shop_orders",
@@ -22,5 +24,31 @@ def list_orders():
 
     return render_template(
         "admin/shop_orders.html",
-        orders=orders
+        orders=orders,
+        active_page="shop_orders",
     )
+
+
+@shop_orders_bp.post("/<int:order_id>/status")
+@admin_required
+def update_status(order_id):
+    allowed = {"pending", "confirmed", "processing", "ready", "completed", "cancelled"}
+    status = request.form.get("order_status", "").strip().lower()
+    order = db.session.get(ShopOrder, order_id)
+    if order is None:
+        flash("Order not found.", "error")
+    elif status not in allowed:
+        flash("Invalid order status.", "error")
+    else:
+        previous = order.order_status
+        order.order_status = status
+        audit_action(
+            "order_status_changed",
+            "shop_order",
+            order.order_number,
+            f"{previous} -> {status}",
+            getattr(current_user, "id", None),
+        )
+        db.session.commit()
+        flash("Order status updated.", "success")
+    return redirect(url_for("admin_shop_orders.list_orders"))

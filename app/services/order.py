@@ -30,7 +30,7 @@ def _save_order(order):
         raise
 
 
-def create_print_order(**order_data):
+def create_print_order(commit=True, **order_data):
     order_number = _generate_order_number()
 
     prepared_data = prepare_print_order_data(
@@ -40,7 +40,12 @@ def create_print_order(**order_data):
 
     order = PrintOrder(**prepared_data)
 
-    return _save_order(order)
+    if commit:
+        return _save_order(order)
+
+    db.session.add(order)
+    db.session.flush()
+    return order
 
 
 def _to_decimal(value, field_name):

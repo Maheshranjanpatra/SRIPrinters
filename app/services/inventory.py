@@ -49,7 +49,8 @@ def adjust_stock(
     quantity_change,
     movement_type="adjustment",
     reference=None,
-    note=None
+    note=None,
+    commit=True
 ):
     if isinstance(product_id, bool) or not isinstance(product_id, int) or product_id < 1:
         raise ValueError("Invalid product ID.")
@@ -104,7 +105,10 @@ def adjust_stock(
 
     try:
         db.session.add(movement)
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
         return inventory
     except Exception:
         db.session.rollback()

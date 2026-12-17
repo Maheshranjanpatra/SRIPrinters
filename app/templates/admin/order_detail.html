@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block title %}Order {{ order.order_number }} | SRI Printers{% endblock %}
+{% block page_title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <div class="admin-form-grid">
+    <div><strong>Customer</strong><p>{{ order.customer_name }}<br>{{ order.customer_phone }}<br>{{ order.customer_email or '-' }}</p></div>
+    <div><strong>Order date</strong><p>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p></div>
+    <div><strong>Order status</strong><p>{{ order.order_status }}</p></div>
+    <div><strong>Payment status</strong><p>{{ order.payment_status }}</p></div>
+    <div><strong>Subtotal</strong><p>Rs. {{ "%.2f"|format(order.subtotal) }}</p></div>
+    <div><strong>Total</strong><p>Rs. {{ "%.2f"|format(order.total_amount) }}</p></div>
+  </div>
+  <form method="post" action="{{ url_for('admin_dashboard.update_order_status',order_type=order_type,order_id=order.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="order_status">{% for value in ['pending','confirmed','processing','ready','completed','cancelled'] %}<option value="{{ value }}" {{ 'selected' if order.order_status==value }}>{{ value|title }}</option>{% endfor %}</select>
+    <button class="admin-btn" type="submit">Update status</button>
+  </form>
+</section>
+{% if order_type == 'print' %}
+<section class="admin-panel"><h2>Print specifications</h2><p>{{ order.print_type }} / {{ order.sides }} / {{ order.paper_size }} / {{ order.copies }} copies / {{ order.page_count }} pages</p><p>{{ order.instructions or 'No instructions.' }}</p><h3>Documents</h3>{% for file in files %}<a class="admin-btn secondary" href="{{ url_for('print.download_print_file',file_id=file.id) }}">{{ file.original_filename }}</a>{% else %}<p>No documents.</p>{% endfor %}</section>
+{% else %}
+<section class="admin-panel"><h2>Stationery items</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>{% else %}<tr><td colspan="4">No items.</td></tr>{% endfor %}</tbody></table></div><p><strong>Delivery:</strong> {{ order.delivery_address }}</p><p><strong>Delivery charge:</strong> Rs. {{ "%.2f"|format(order.delivery_charge) }}</p>{% if order.delivery_latitude %}<p><strong>Coordinates:</strong> {{ order.delivery_latitude }}, {{ order.delivery_longitude }}</p><p><strong>Route:</strong> {{ order.road_distance_km }} km / {{ order.estimated_duration_seconds }} seconds / {{ order.routing_provider }}</p>{% endif %}</section>
+{% endif %}
+{% if payment %}<section class="admin-panel"><h2>Payment</h2><p>{{ payment.payment_number }} / {{ payment.payment_method }} / {{ payment.payment_status }} / Rs. {{ "%.2f"|format(payment.amount) }}</p>{% if payment.transaction_id %}<p>Transaction: {{ payment.transaction_id }}</p>{% endif %}</section>{% endif %}
+{% endblock %}

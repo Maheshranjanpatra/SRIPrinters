@@ -4,6 +4,16 @@
 {% block page_id %}home{% endblock %}
 
 {% block content %}
+{% if announcements %}
+<section class="container home-announcements" aria-label="Announcements">
+  {% for announcement in announcements %}
+  <article class="home-announcement">
+    {% if announcement.image_path %}<img src="{{ announcement.image_path }}" alt="{{ announcement.title }}">{% endif %}
+    <div><span class="eyebrow-label">{{ announcement.announcement_type|title }}</span><h2>{{ announcement.title }}</h2><p>{{ announcement.content }}</p>{% if announcement.link_url %}<a href="{{ announcement.link_url }}" {% if announcement.link_url.startswith('http') %}rel="noopener noreferrer"{% endif %}>Learn more</a>{% endif %}</div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
 <section class="hero-section">
   <div class="container">
     <div class="phi-grid-minor-major">

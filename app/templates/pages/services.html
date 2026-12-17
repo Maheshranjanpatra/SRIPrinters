@@ -12,5 +12,17 @@
   </header>
 
   <div class="services-catalog-stack" id="services-catalog-stack"></div>
+  {% if managed_services %}
+  <section class="container" style="padding:1.5rem 0">
+    {% for service in managed_services %}
+    <article class="service-managed-card" style="margin-bottom:12px;padding:18px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface)">
+      <h2 style="margin:0 0 6px">{{ service.name }}</h2>
+      {% if service.price_label %}<strong>{{ service.price_label }}</strong>{% endif %}
+      {% if service.description %}<p>{{ service.description }}</p>{% endif %}
+      {% if service.required_documents %}<p><strong>Required documents:</strong> {{ service.required_documents }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

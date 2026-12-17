@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from flask import Flask, request, redirect, url_for
+from flask import Flask, request, redirect, url_for, session, send_file, abort
+from markupsafe import escape
 
 from config import Config
 from .extensions import db, migrate, login_manager, csrf, mail, oauth
@@ -17,6 +18,16 @@ def create_app(config=None):
 
     if config:
         app.config.update(config)
+
+    if not app.config.get("TESTING") and not app.config.get("DEBUG"):
+        if not app.config.get("ADMIN_PASSWORD_HASH") and not app.config.get("ADMIN_PASSWORD"):
+            raise RuntimeError(
+                "Administrator credentials are missing. Configure ADMIN_USERNAME and ADMIN_PASSWORD_HASH or ADMIN_PASSWORD."
+            )
+        if not app.config.get("ADMIN_USERNAME"):
+            raise RuntimeError(
+                "ADMIN_USERNAME is required for administrator authentication."
+            )
 
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError(
@@ -101,5 +112,102 @@ def create_app(config=None):
         )
 
     register_routes(app)
+
+    @app.context_processor
+    def inject_website_config():
+        from app.services.settings import get_website_setting, get_numeric_setting
+
+        website_config = dict(app.config)
+        website_config["SHOP_NAME"] = get_website_setting(
+            "shop_name",
+            app.config["SHOP_NAME"]
+        )
+        website_config["SHOP_PHONE"] = get_website_setting(
+            "shop_phone",
+            app.config["SHOP_PHONE"]
+        )
+        website_config["SHOP_ADDRESS"] = get_website_setting(
+            "shop_address",
+            app.config["SHOP_ADDRESS"]
+        )
+        website_config["PRICE_BW_PER_PAGE"] = float(
+            get_numeric_setting(
+                "price_bw_per_page",
+                app.config["PRICE_BW_PER_PAGE"]
+            )
+        )
+        website_config["PRICE_COLOR_PER_PAGE"] = float(
+            get_numeric_setting(
+                "price_color_per_page",
+                app.config["PRICE_COLOR_PER_PAGE"]
+            )
+        )
+        return {"website_config": website_config}
+
+    @app.get("/product-images/<path:filename>")
+    @app.get("/storage/product_images/<path:filename>")
+    def product_image(filename):
+        from app.utils.file_utils import resolve_storage_path
+
+        try:
+            file_path = resolve_storage_path(
+                app.config["PRODUCT_IMAGES_FOLDER"],
+                filename
+            )
+        except ValueError:
+            abort(404)
+
+        if not file_path.is_file():
+            abort(404)
+
+        return send_file(file_path)
+
+    @app.before_request
+    def enforce_admin_session_idle_timeout():
+        if request.path.startswith("/admin") or request.path.startswith("/static") or request.path.startswith("/storage"):
+            pass
+        else:
+            from app.services.settings import get_website_setting
+
+            maintenance = get_website_setting("maintenance_mode", "false")
+            if str(maintenance).strip().lower() in {"1", "true", "yes", "on"}:
+                if not request.path.startswith("/admin"):
+                    message = get_website_setting(
+                        "maintenance_message",
+                        "The website is temporarily unavailable."
+                    )
+                    return (
+                        "<!doctype html><html><body style='font-family:sans-serif;padding:48px;text-align:center'><h1>Temporarily unavailable</h1><p>"
+                        + str(escape(message))
+                        + "</p></body></html>",
+                        503,
+                    )
+
+        if "admin_last_activity" not in session:
+            return None
+
+        import time
+
+        idle_seconds = int(app.config["ADMIN_SESSION_IDLE_MINUTES"]) * 60
+        last_activity = float(session.get("admin_last_activity") or 0)
+        if last_activity and time.time() - last_activity > idle_seconds:
+            session.clear()
+            return redirect(url_for("auth.login"))
+        session["admin_last_activity"] = time.time()
+        return None
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' data: https:; "
+            "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; "
+            "script-src 'self' 'unsafe-inline' https://unpkg.com; "
+            "font-src 'self' https://fonts.gstatic.com data:"
+        )
+        return response
 
     return app

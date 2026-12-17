@@ -1,6 +1,7 @@
 
 import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from flask import (
     Blueprint,
@@ -10,6 +11,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_file,
     session,
     url_for
 )
@@ -227,8 +229,11 @@ def create_print_payment_order():
         page_range_start = selected_page_number
         page_range_end = selected_page_number
 
+    destination_path = None
+    moved_document = False
     try:
         order = create_print_order(
+            commit=False,
             customer_name=current_user.name,
             customer_phone=current_user.phone,
             customer_email=current_user.email,
@@ -247,6 +252,7 @@ def create_print_payment_order():
         )
 
         temporary_path.replace(destination_path)
+        moved_document = True
 
         now = datetime.now(timezone.utc)
         retention_hours = int(
@@ -290,6 +296,11 @@ def create_print_payment_order():
 
     except (ValueError, RuntimeError) as exc:
         db.session.rollback()
+        if moved_document and destination_path:
+            delete_file(
+                current_app.config["PRINT_FILES_FOLDER"],
+                destination_path.name
+            )
 
         return jsonify({
             "success": False,
@@ -298,6 +309,11 @@ def create_print_payment_order():
 
     except Exception:
         db.session.rollback()
+        if moved_document and destination_path:
+            delete_file(
+                current_app.config["PRINT_FILES_FOLDER"],
+                destination_path.name
+            )
         current_app.logger.exception("Print order creation failed")
 
         return jsonify({
@@ -336,4 +352,38 @@ def order_confirmation(order_number):
         "pages/print_order_confirmation.html",
         order=order,
         payment=payment
+    )
+
+
+@print_bp.get("/files/<int:file_id>/download")
+def download_print_file(file_id):
+    if not current_user.is_authenticated:
+        abort(401)
+
+    print_file = db.session.get(PrintFile, file_id)
+    if print_file is None:
+        abort(404)
+
+    if not getattr(current_user, "is_admin", False):
+        if (
+            not getattr(current_user, "email", None)
+            or print_file.order.customer_email != current_user.email
+        ):
+            abort(403)
+
+    try:
+        storage_directory = Path(
+            current_app.config["PRINT_FILES_FOLDER"]
+        ).resolve()
+        file_path = Path(print_file.storage_path).resolve()
+    except (OSError, TypeError, ValueError):
+        abort(404)
+
+    if not file_path.is_relative_to(storage_directory) or not file_path.is_file():
+        abort(404)
+
+    return send_file(
+        file_path,
+        as_attachment=True,
+        download_name=print_file.original_filename
     )

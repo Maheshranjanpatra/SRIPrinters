@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% block title %}Orders | SRI Printers{% endblock %}
+{% block page_title %}Order management{% endblock %}
+{% block content %}
+<form method="get" class="admin-panel admin-toolbar">
+  <input type="search" name="search" value="{{ search }}" placeholder="Order, customer or phone">
+  <select name="type"><option value="all">All types</option><option value="print" {{ 'selected' if order_type=='print' }}>Print</option><option value="stationery" {{ 'selected' if order_type=='stationery' }}>Stationery</option></select>
+  <select name="status"><option value="all">All statuses</option>{% for value in ['pending','confirmed','processing','ready','completed','cancelled'] %}<option value="{{ value }}" {{ 'selected' if order_status==value }}>{{ value|title }}</option>{% endfor %}</select>
+  <select name="payment"><option value="all">All payments</option>{% for value in ['pending','paid','failed','refunded','partially_refunded'] %}<option value="{{ value }}" {{ 'selected' if payment_status==value }}>{{ value|title }}</option>{% endfor %}</select>
+  <input type="date" name="start" value="{{ start }}">
+  <input type="date" name="end" value="{{ end }}">
+  <button class="admin-btn" type="submit">Filter</button>
+</form>
+<section class="admin-panel">
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order ID</th><th>Type</th><th>Customer</th><th>Phone</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for order in pagination.items %}
+  <tr>
+    <td><a href="{{ url_for('admin_dashboard.order_detail',order_type=order.type,order_id=order.id) }}">{{ order.number }}</a></td>
+    <td>{{ order.type|title }}</td><td>{{ order.customer }}</td><td>{{ order.phone }}</td><td>{{ order.created_at.strftime('%Y-%m-%d') }}</td><td>Rs. {{ "%.2f"|format(order.total) }}</td><td>{{ order.payment }}</td><td>{{ order.status }}</td>
+    <td><form method="post" action="{{ url_for('admin_dashboard.update_order_status',order_type=order.type,order_id=order.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="order_status">{% for value in ['pending','confirmed','processing','ready','completed','cancelled'] %}<option value="{{ value }}" {{ 'selected' if order.status==value }}>{{ value|title }}</option>{% endfor %}</select><button class="admin-btn" type="submit">Update</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="9">No orders match these filters.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if pagination.pages > 1 %}
+  <div class="admin-pagination">
+    {% if pagination.has_prev %}<a class="admin-btn secondary" href="{{ url_for('admin_dashboard.orders',page=pagination.prev_num,search=search,type=order_type,status=order_status,payment=payment_status,start=start,end=end) }}">Previous</a>{% endif %}
+    <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="admin-btn secondary" href="{{ url_for('admin_dashboard.orders',page=pagination.next_num,search=search,type=order_type,status=order_status,payment=payment_status,start=start,end=end) }}">Next</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

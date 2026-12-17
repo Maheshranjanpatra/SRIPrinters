@@ -8,7 +8,7 @@ from .shop_orders import shop_orders_bp
 from .products import products_bp
 from .inventory import inventory_bp
 from .inquiries import inquiries_bp
-from .settings import settings_bp
+from .management import management_bp
 
 
 def register_admin_routes(app):
@@ -20,7 +20,7 @@ def register_admin_routes(app):
         products_bp,
         inventory_bp,
         inquiries_bp,
-        settings_bp
+        management_bp
     )
 
     for blueprint in blueprints:

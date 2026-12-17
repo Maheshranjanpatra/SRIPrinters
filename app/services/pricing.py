@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 from flask import current_app
+from app.services.settings import get_numeric_setting
 
 
 PRINT_TYPES = {"bw", "color"}
@@ -87,12 +88,18 @@ def calculate_print_price(
 
     if print_type == "bw":
         price_per_page = _to_decimal(
-            current_app.config["PRICE_BW_PER_PAGE"],
+            get_numeric_setting(
+                "price_bw_per_page",
+                current_app.config["PRICE_BW_PER_PAGE"]
+            ),
             "black-and-white price"
         )
     else:
         price_per_page = _to_decimal(
-            current_app.config["PRICE_COLOR_PER_PAGE"],
+            get_numeric_setting(
+                "price_color_per_page",
+                current_app.config["PRICE_COLOR_PER_PAGE"]
+            ),
             "colour printing price"
         )
 

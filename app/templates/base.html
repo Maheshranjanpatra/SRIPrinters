@@ -45,15 +45,18 @@
   {% include "partials/footer.html" %}
   <script>
     window.PUBLIC_CONTACT_CONFIG = {{ {
-      "phoneDisplay": config.get("SHOP_PHONE", ""),
-      "phoneRaw": config.get("SHOP_PHONE_RAW", ""),
+      "shopName": website_config.get("SHOP_NAME", ""),
+      "phoneDisplay": website_config.get("SHOP_PHONE", ""),
+      "phoneRaw": website_config.get("SHOP_PHONE", ""),
       "whatsappDisplay": config.get("SHOP_WHATSAPP_DISPLAY", ""),
       "whatsappNumber": config.get("SHOP_WHATSAPP_NUMBER", ""),
       "email": config.get("SHOP_EMAIL", ""),
       "instagramHandle": config.get("SHOP_INSTAGRAM_HANDLE", ""),
       "instagramUrl": config.get("SHOP_INSTAGRAM_URL", ""),
-      "address": config.get("SHOP_ADDRESS", ""),
-      "mapsUrl": config.get("SHOP_MAP_URL", "")
+      "address": website_config.get("SHOP_ADDRESS", ""),
+      "mapsUrl": config.get("SHOP_MAP_URL", ""),
+      "printBwPrice": website_config.get("PRICE_BW_PER_PAGE", 3),
+      "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10)
     } | tojson }};
   </script>
 
