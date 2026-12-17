@@ -1,23 +1,24 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from types import SimpleNamespace
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
-from sqlalchemy import Date, cast, func, literal, or_, select
+from sqlalchemy import func, literal, or_, select
 
 from app.extensions import db
+from app.models.business import Expense, Purchase
+from app.models.inquiry import Inquiry
+from app.models.inventory import Inventory
+from app.models.payment import Payment
+from app.models.print_file import PrintFile
 from app.models.print_order import PrintOrder
+from app.models.product import Product
 from app.models.shop_order import ShopOrder
 from app.models.shop_order_item import ShopOrderItem
-from app.models.product import Product
-from app.models.inquiry import Inquiry
-from app.models.payment import Payment
-from app.models.inventory import Inventory
-from app.models.business import Expense, Purchase
-from app.models.print_file import PrintFile
 from app.services.admin import audit_action
-from . import admin_required
 
+from . import admin_required
 
 dashboard_bp = Blueprint("admin_dashboard", __name__, url_prefix="/admin")
 
@@ -38,13 +39,8 @@ def sum_value(statement):
 def paid_revenue(start=None, end=None):
     paid_at = func.coalesce(Payment.paid_at, Payment.created_at)
     statement = select(
-        func.coalesce(
-            func.sum(Payment.amount - Payment.refunded_amount),
-            0
-        )
-    ).where(
-        Payment.payment_status.in_(("paid", "partially_refunded"))
-    )
+        func.coalesce(func.sum(Payment.amount - Payment.refunded_amount), 0)
+    ).where(Payment.payment_status.in_(("paid", "partially_refunded")))
     if start is not None:
         statement = statement.where(paid_at >= start)
     if end is not None:
@@ -64,11 +60,12 @@ def order_count(model, status=None, start=None, end=None):
 
 
 def status_count(model, status):
-    return db.session.scalar(
-        select(func.count()).select_from(model).where(
-            model.order_status == status
+    return (
+        db.session.scalar(
+            select(func.count()).select_from(model).where(model.order_status == status)
         )
-    ) or 0
+        or 0
+    )
 
 
 @dashboard_bp.get("/")
@@ -93,9 +90,15 @@ def dashboard():
         + status_count(PrintOrder, "confirmed")
         + status_count(ShopOrder, "confirmed")
     )
-    processing = status_count(PrintOrder, "processing") + status_count(ShopOrder, "processing")
-    completed = status_count(PrintOrder, "completed") + status_count(ShopOrder, "completed")
-    cancelled = status_count(PrintOrder, "cancelled") + status_count(ShopOrder, "cancelled")
+    processing = status_count(PrintOrder, "processing") + status_count(
+        ShopOrder, "processing"
+    )
+    completed = status_count(PrintOrder, "completed") + status_count(
+        ShopOrder, "completed"
+    )
+    cancelled = status_count(PrintOrder, "cancelled") + status_count(
+        ShopOrder, "cancelled"
+    )
 
     gross_sales = sum_value(
         select(func.coalesce(func.sum(PrintOrder.total_amount), 0)).where(
@@ -113,8 +116,9 @@ def dashboard():
     refunds = sum_value(
         select(func.coalesce(func.sum(Payment.refunded_amount), 0)).where(
             Payment.refunded_amount > 0,
-            Payment.created_at >= start,
-            Payment.created_at <= end,
+            Payment.refunded_at.is_not(None),
+            Payment.refunded_at >= start,
+            Payment.refunded_at <= end,
         )
     )
     purchases = sum_value(
@@ -130,7 +134,7 @@ def dashboard():
         )
     )
     range_paid = paid_revenue(start, end)
-    estimated_surplus = range_paid - refunds - purchases - expenses
+    estimated_surplus = range_paid - purchases - expenses
 
     statistics = {
         "gross_sales": gross_sales,
@@ -146,22 +150,30 @@ def dashboard():
         "completed_orders": completed,
         "cancelled_orders": cancelled,
         "pending_payments": db.session.scalar(
-            select(func.count()).select_from(Payment).where(Payment.payment_status == "pending")
-        ) or 0,
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.payment_status == "pending")
+        )
+        or 0,
         "verified_payments": db.session.scalar(
-            select(func.count()).select_from(Payment).where(Payment.payment_status == "paid")
-        ) or 0,
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.payment_status == "paid")
+        )
+        or 0,
         "refunded_payments": db.session.scalar(
-            select(func.count()).select_from(Payment).where(
-                Payment.payment_status.in_(("refunded", "partially_refunded"))
-            )
-        ) or 0,
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.payment_status.in_(("refunded", "partially_refunded")))
+        )
+        or 0,
         "products": db.session.scalar(select(func.count()).select_from(Product)) or 0,
         "low_stock": db.session.scalar(
-            select(func.count()).select_from(Inventory).where(
-                Inventory.quantity <= Inventory.reorder_level
-            )
-        ) or 0,
+            select(func.count())
+            .select_from(Inventory)
+            .where(Inventory.quantity <= Inventory.reorder_level)
+        )
+        or 0,
         "inquiries": db.session.scalar(select(func.count()).select_from(Inquiry)) or 0,
         "purchases": purchases,
         "expenses": expenses,
@@ -175,43 +187,63 @@ def dashboard():
     }
     payment_counts = {
         status: db.session.scalar(
-            select(func.count()).select_from(Payment).where(
-                Payment.payment_status == status
-            )
-        ) or 0
+            select(func.count())
+            .select_from(Payment)
+            .where(Payment.payment_status == status)
+        )
+        or 0
         for status in ("pending", "paid", "failed", "refunded", "partially_refunded")
     }
 
     paid_at = func.coalesce(Payment.paid_at, Payment.created_at)
-    day = cast(paid_at, Date).label("day")
+    day = func.date(paid_at).label("day")
+
     revenue_rows = db.session.execute(
-        select(day, func.sum(Payment.amount - Payment.refunded_amount).label("amount"))
+        select(
+            day,
+            func.sum(Payment.amount - Payment.refunded_amount).label("amount"),
+        )
         .where(
             Payment.payment_status.in_(("paid", "partially_refunded")),
             paid_at >= start,
             paid_at <= end,
         )
         .group_by(day)
-    )
-    revenue_by_day = {row.day.isoformat(): Decimal(str(row.amount)) for row in revenue_rows}
+    ).all()
 
-    expense_day = cast(Expense.expense_date, Date).label("day")
+    revenue_by_day = {
+        str(row.day): Decimal(str(row.amount or 0)) for row in revenue_rows
+    }
+
+    expense_day = func.date(Expense.expense_date).label("day")
+
     expense_rows = db.session.execute(
-        select(expense_day, func.sum(Expense.amount).label("amount"))
-        .where(Expense.expense_date >= start, Expense.expense_date <= end)
+        select(
+            expense_day,
+            func.sum(Expense.amount).label("amount"),
+        )
+        .where(
+            Expense.expense_date >= start,
+            Expense.expense_date <= end,
+        )
         .group_by(expense_day)
     ).all()
-    expense_by_day = {row.day.isoformat(): Decimal(str(row.amount)) for row in expense_rows}
+
+    expense_by_day = {
+        str(row.day): Decimal(str(row.amount or 0)) for row in expense_rows
+    }
 
     chart_data = []
     cursor = start.replace(hour=0, minute=0, second=0, microsecond=0)
     while cursor <= end:
         key = cursor.date().isoformat()
-        chart_data.append({
-            "label": cursor.strftime("%d %b"),
-            "revenue": float(revenue_by_day.get(key, 0)),
-            "expense": float(expense_by_day.get(key, 0)),
-        })
+        chart_data.append(
+            {
+                "label": cursor.strftime("%d %b"),
+                "revenue": float(revenue_by_day.get(key, 0)),
+                "expense": float(expense_by_day.get(key, 0)),
+            }
+        )
         cursor += timedelta(days=1)
 
     best_sellers = db.session.execute(
@@ -219,22 +251,55 @@ def dashboard():
             ShopOrderItem.product_name,
             func.sum(ShopOrderItem.quantity).label("quantity"),
         )
+        .join(ShopOrder, ShopOrder.id == ShopOrderItem.order_id)
+        .where(
+            ShopOrder.created_at >= start,
+            ShopOrder.created_at <= end,
+            ShopOrder.order_status != "cancelled",
+        )
         .group_by(ShopOrderItem.product_name)
         .order_by(func.sum(ShopOrderItem.quantity).desc())
         .limit(8)
     ).all()
 
     print_recent = db.session.scalars(
-        select(PrintOrder).order_by(PrintOrder.created_at.desc()).limit(5)
+        select(PrintOrder)
+        .where(
+            PrintOrder.created_at >= start,
+            PrintOrder.created_at <= end,
+        )
+        .order_by(PrintOrder.created_at.desc())
+        .limit(5)
     ).all()
+
     shop_recent = db.session.scalars(
-        select(ShopOrder).order_by(ShopOrder.created_at.desc()).limit(5)
+        select(ShopOrder)
+        .where(
+            ShopOrder.created_at >= start,
+            ShopOrder.created_at <= end,
+        )
+        .order_by(ShopOrder.created_at.desc())
+        .limit(5)
     ).all()
     recent = [
-        {"number": o.order_number, "name": o.customer_name, "type": "Print", "total": o.total_amount, "status": o.order_status, "date": o.created_at}
+        {
+            "number": o.order_number,
+            "name": o.customer_name,
+            "type": "Print",
+            "total": o.total_amount,
+            "status": o.order_status,
+            "date": o.created_at,
+        }
         for o in print_recent
     ] + [
-        {"number": o.order_number, "name": o.customer_name, "type": "Stationery", "total": o.total_amount, "status": o.order_status, "date": o.created_at}
+        {
+            "number": o.order_number,
+            "name": o.customer_name,
+            "type": "Stationery",
+            "total": o.total_amount,
+            "status": o.order_status,
+            "date": o.created_at,
+        }
         for o in shop_recent
     ]
     recent.sort(key=lambda item: item["date"], reverse=True)
@@ -244,7 +309,9 @@ def dashboard():
         statistics=statistics,
         recent=recent[:8],
         chart_data=chart_data,
-        best_sellers=[{"name": row.product_name, "quantity": row.quantity} for row in best_sellers],
+        best_sellers=[
+            {"name": row.product_name, "quantity": row.quantity} for row in best_sellers
+        ],
         type_counts={"print": print_total, "stationery": shop_total},
         status_counts=status_counts,
         payment_counts=payment_counts,
@@ -257,7 +324,7 @@ def dashboard():
 @dashboard_bp.get("/orders")
 @admin_required
 def orders():
-    page = request.args.get("page", 1, type=int)
+    page = max(request.args.get("page", 1, type=int), 1)
     per_page = 25
     search = request.args.get("search", "").strip()
     order_type = request.args.get("type", "all").lower()
@@ -278,6 +345,7 @@ def orders():
         PrintOrder.payment_status.label("payment"),
         PrintOrder.order_status.label("status"),
     )
+
     shop_select = select(
         ShopOrder.id.label("id"),
         literal("stationery").label("type"),
@@ -299,28 +367,62 @@ def orders():
         combined = print_select.union_all(shop_select).subquery()
 
     statement = select(combined.c)
+
     if search:
-        statement = statement.where(or_(
-            combined.c.number.ilike(f"%{search}%"),
-            combined.c.customer.ilike(f"%{search}%"),
-            combined.c.phone.ilike(f"%{search}%"),
-            combined.c.email.ilike(f"%{search}%"),
-        ))
+        statement = statement.where(
+            or_(
+                combined.c.number.ilike(f"%{search}%"),
+                combined.c.customer.ilike(f"%{search}%"),
+                combined.c.phone.ilike(f"%{search}%"),
+                combined.c.email.ilike(f"%{search}%"),
+            )
+        )
+
     if order_status != "all":
         statement = statement.where(combined.c.status == order_status)
+
     if payment_status != "all":
         statement = statement.where(combined.c.payment == payment_status)
+
     if start is not None:
         statement = statement.where(combined.c.created_at >= start)
-    if end is not None:
-        statement = statement.where(combined.c.created_at <= end.replace(hour=23, minute=59, second=59))
 
-    pagination = db.paginate(
-        statement.order_by(combined.c.created_at.desc()),
-        page=page,
-        per_page=per_page,
-        error_out=False,
+    if end is not None:
+        statement = statement.where(
+            combined.c.created_at
+            <= end.replace(
+                hour=23,
+                minute=59,
+                second=59,
+            )
+        )
+
+    total = (
+        db.session.scalar(select(func.count()).select_from(statement.subquery())) or 0
     )
+
+    order_rows = (
+        db.session.execute(
+            statement.order_by(combined.c.created_at.desc())
+            .limit(per_page)
+            .offset((page - 1) * per_page)
+        )
+        .mappings()
+        .all()
+    )
+
+    total_pages = (total + per_page - 1) // per_page
+
+    pagination = SimpleNamespace(
+        items=[dict(row) for row in order_rows],
+        page=page,
+        pages=total_pages,
+        has_prev=page > 1,
+        prev_num=page - 1 if page > 1 else None,
+        has_next=page < total_pages,
+        next_num=page + 1 if page < total_pages else None,
+    )
+
     return render_template(
         "admin/orders.html",
         pagination=pagination,

@@ -18,6 +18,8 @@
      ------------------------------------------------------------------------ */
   const ICONS = {
     brandCheck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8.5 12.5l2.5 2.5 4.8-5.2"></path></svg>`,
+    eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+    eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.3 3.8-.8"></path></svg>`,
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>`,
     printer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg>`,
     store: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 12v8h14v-8"></path></svg>`,
@@ -102,6 +104,32 @@
     });
   }
 
+  function initPasswordToggle() {
+    const input = document.getElementById("password");
+    const button = document.getElementById("toggle-password");
+
+    if (!input || !button) return;
+
+    const updateIcon = () => {
+      const visible = input.type === "text";
+
+      button.innerHTML = visible ? ICONS.eyeOff : ICONS.eye;
+      button.setAttribute(
+        "aria-label",
+        visible ? "Hide password" : "Show password",
+      );
+      button.setAttribute("title", visible ? "Hide password" : "Show password");
+      button.setAttribute("aria-pressed", String(visible));
+    };
+
+    button.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+      updateIcon();
+    });
+
+    updateIcon();
+  }
+
   /* ------------------------------------------------------------------------
      2. UTILITY: WATER-DROP RADIAL RIPPLE & SCROLL REVEAL
      ------------------------------------------------------------------------ */
@@ -113,8 +141,14 @@
     ripple.style.width = `${size}px`;
     ripple.style.height = `${size}px`;
 
-    const clientX = event && typeof event.clientX === "number" ? event.clientX : rect.left + rect.width / 2;
-    const clientY = event && typeof event.clientY === "number" ? event.clientY : rect.top + rect.height / 2;
+    const clientX =
+      event && typeof event.clientX === "number"
+        ? event.clientX
+        : rect.left + rect.width / 2;
+    const clientY =
+      event && typeof event.clientY === "number"
+        ? event.clientY
+        : rect.top + rect.height / 2;
 
     ripple.style.left = `${clientX - rect.left}px`;
     ripple.style.top = `${clientY - rect.top}px`;
@@ -137,7 +171,7 @@
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.08 },
     );
     targets.forEach((el) => observer.observe(el));
   }
@@ -161,15 +195,18 @@
   }
 
   function toggleThemeWithWave(event, triggerBtn) {
-    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const current =
+      document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
 
     const rect = triggerBtn.getBoundingClientRect();
-    const x = event && event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
-    const y = event && event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
+    const x =
+      event && event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
+    const y =
+      event && event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
     const maxRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
+      Math.max(y, window.innerHeight - y),
     );
 
     const root = document.documentElement;
@@ -184,7 +221,9 @@
       wrap.classList.add("is-spinning");
     });
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (document.startViewTransition && !prefersReduced) {
       document.startViewTransition(() => {
         applyTheme(next);
@@ -195,7 +234,8 @@
     /* Fallback circular wave overlay */
     const fallbackWave = document.createElement("div");
     fallbackWave.className = "theme-wave-fallback";
-    fallbackWave.style.backgroundColor = next === "dark" ? "#0B1220" : "#F4F7FC";
+    fallbackWave.style.backgroundColor =
+      next === "dark" ? "#0B1220" : "#F4F7FC";
     document.body.appendChild(fallbackWave);
 
     requestAnimationFrame(() => {
@@ -269,7 +309,9 @@
     document.querySelectorAll(".nav-link").forEach((link) => {
       link.addEventListener("click", (e) => {
         spawnRadialRipple(link, e, "blue");
-        document.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("is-active"));
+        document
+          .querySelectorAll(".nav-link")
+          .forEach((l) => l.classList.remove("is-active"));
         link.classList.add("is-active");
         link.classList.remove("is-popping");
         void link.offsetWidth;
@@ -332,7 +374,7 @@
             <span class="trust-pill-icon trust-pill-icon--${b.tone}" data-icon="${b.icon}"></span>
             <span>${b.label}</span>
           </div>
-        `
+        `,
         )
         .join("");
     }
@@ -343,36 +385,36 @@
         value: CFG.contact.whatsappDisplay,
         href: `https://wa.me/${CFG.contact.whatsappNumber}`,
         icon: "whatsapp",
-        tileClass: "contact-tile--whatsapp"
+        tileClass: "contact-tile--whatsapp",
       },
       {
         label: "Email",
         value: CFG.contact.email,
         href: `mailto:${CFG.contact.email}`,
         icon: "mail",
-        tileClass: "contact-tile--blue"
+        tileClass: "contact-tile--blue",
       },
       {
         label: "Phone",
         value: CFG.contact.phoneDisplay,
         href: `tel:${CFG.contact.phoneRaw}`,
         icon: "phone",
-        tileClass: "contact-tile--blue"
+        tileClass: "contact-tile--blue",
       },
       {
         label: "Instagram",
         value: CFG.contact.instagramHandle,
         href: CFG.contact.instagramUrl,
         icon: "instagram",
-        tileClass: "contact-tile--pink"
+        tileClass: "contact-tile--pink",
       },
       {
         label: "Google Maps",
         value: CFG.contact.address,
         href: CFG.contact.mapsUrl,
         icon: "mapPin",
-        tileClass: "contact-tile--maps"
-      }
+        tileClass: "contact-tile--maps",
+      },
     ];
 
     const contactList = document.getElementById("footer-contact-list");
@@ -388,7 +430,7 @@
             </span>
             <span class="contact-row-arrow" data-icon="arrowRight"></span>
           </a>
-        `
+        `,
         )
         .join("");
 
@@ -401,7 +443,7 @@
     if (pageLinksWrap) {
       const allLinks = [
         ...CFG.navigation.map((n) => ({ label: n.label, href: n.href })),
-        ...CFG.legalLinks
+        ...CFG.legalLinks,
       ];
       pageLinksWrap.innerHTML = allLinks
         .map((l) => `<a href="${l.href}" class="footer-link">${l.label}</a>`)
@@ -416,7 +458,7 @@
           <a href="${s.href}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" aria-label="${s.label}" title="${s.label}">
             <span data-icon="${s.icon}"></span>
           </a>
-        `
+        `,
         )
         .join("");
     }
@@ -472,8 +514,12 @@
     if (!toast || !titleEl || !msgEl) return;
 
     const preset = CFG.errors[typeOrTitle];
-    const title = preset ? preset.title : typeOrTitle || CFG.errors.default.title;
-    const message = preset ? preset.message : customMessage || CFG.errors.default.message;
+    const title = preset
+      ? preset.title
+      : typeOrTitle || CFG.errors.default.title;
+    const message = preset
+      ? preset.message
+      : customMessage || CFG.errors.default.message;
 
     titleEl.textContent = title;
     msgEl.textContent = message;
@@ -553,7 +599,7 @@
             <span class="trust-pill-icon trust-pill-icon--${b.tone}" data-icon="${b.icon}"></span>
             <span>${b.label}</span>
           </div>
-        `
+        `,
         )
         .join("");
     }
@@ -678,7 +724,8 @@
     document.getElementById("print-subtitle").textContent = pCfg.subtitle;
     document.getElementById("accepted-formats-pill").textContent =
       `Accepted formats: ${pCfg.acceptedExtensions.join(", ")}`;
-    document.getElementById("summary-delivery-note").textContent = pCfg.deliveryNote;
+    document.getElementById("summary-delivery-note").textContent =
+      pCfg.deliveryNote;
 
     const stepsGrid = document.getElementById("print-steps-grid");
     if (stepsGrid) {
@@ -690,7 +737,7 @@
             <h3 class="step-card-title">${s.title}</h3>
             <p class="step-card-desc">${s.description}</p>
           </article>
-        `
+        `,
         )
         .join("");
     }
@@ -702,7 +749,7 @@
       colorMode: "bw",
       sides: "single",
       copies: 1,
-      paymentSubmitting: false
+      paymentSubmitting: false,
     };
 
     const uploadZone = document.getElementById("upload-zone-card");
@@ -740,7 +787,7 @@
 
     fileInput.setAttribute(
       "accept",
-      pCfg.acceptedExtensions.map((ext) => `.${ext}`).join(",")
+      pCfg.acceptedExtensions.map((ext) => `.${ext}`).join(","),
     );
 
     function formatSize(bytes) {
@@ -757,8 +804,7 @@
       warningStrip.classList.remove("is-collapsed");
       startUploadBtn.disabled = false;
       startUploadBtn.className = "up-action-btn";
-      startUploadBtn.innerHTML =
-        `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
+      startUploadBtn.innerHTML = `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
     }
 
     function handleIncomingFile(file) {
@@ -778,7 +824,7 @@
       state.pendingFile = {
         file,
         name: file.name,
-        sizeText: formatSize(file.size)
+        sizeText: formatSize(file.size),
       };
 
       state.uploadedDoc = null;
@@ -818,7 +864,7 @@
       xhr.open("POST", "/print/api/upload");
       xhr.setRequestHeader(
         "X-CSRFToken",
-        document.querySelector('meta[name="csrf-token"]')?.content || ""
+        document.querySelector('meta[name="csrf-token"]')?.content || "",
       );
 
       xhr.upload.addEventListener("progress", (event) => {
@@ -826,7 +872,7 @@
 
         const percent = Math.min(
           95,
-          Math.round((event.loaded / event.total) * 100)
+          Math.round((event.loaded / event.total) * 100),
         );
 
         percentText.textContent = `${percent}%`;
@@ -853,9 +899,7 @@
         }
 
         if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
-          handleUploadError(
-            data.message || "Unable to upload your document."
-          );
+          handleUploadError(data.message || "Unable to upload your document.");
           return;
         }
 
@@ -898,14 +942,13 @@
         name: uploadData.filename,
         sizeText: formatSize(uploadData.file_size),
         pages: Number(uploadData.page_count),
-        uploadToken: uploadData.upload_token
+        uploadToken: uploadData.upload_token,
       };
 
       state.selectedPage = "all";
 
       previewName.textContent = state.uploadedDoc.name;
-      previewMeta.textContent =
-        `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} · ${state.uploadedDoc.sizeText}`;
+      previewMeta.textContent = `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} · ${state.uploadedDoc.sizeText}`;
 
       if (state.uploadedDoc.pages > 1) {
         pageSelectArea.hidden = false;
@@ -962,9 +1005,9 @@
           headers: {
             "Content-Type": "application/json",
             "X-CSRFToken":
-              document.querySelector('meta[name="csrf-token"]')?.content || ""
+              document.querySelector('meta[name="csrf-token"]')?.content || "",
           },
-          body: JSON.stringify({ upload_token: uploadToken })
+          body: JSON.stringify({ upload_token: uploadToken }),
         }).catch(() => {});
       }
 
@@ -1010,8 +1053,7 @@
       sumSides.textContent =
         state.sides === "double" ? "Double-sided" : "Single-sided";
       sumCopies.textContent = String(state.copies);
-      sumTotal.textContent =
-        `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`;
+      sumTotal.textContent = `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`;
     }
 
     /* Drag & Drop + File Picker Events */
@@ -1037,7 +1079,8 @@
     });
 
     uploadZone.addEventListener("drop", (e) => {
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      const file =
+        e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) handleIncomingFile(file);
     });
 
@@ -1045,23 +1088,31 @@
     removeDocBtn.addEventListener("click", clearUploadedDocument);
 
     /* Option Toggles & Copies Stepper */
-    document.querySelectorAll("#color-mode-group .option-toggle-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#color-mode-group .option-toggle-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        state.colorMode = btn.getAttribute("data-color");
-        updateOrderSummary();
+    document
+      .querySelectorAll("#color-mode-group .option-toggle-btn")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("#color-mode-group .option-toggle-btn")
+            .forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          state.colorMode = btn.getAttribute("data-color");
+          updateOrderSummary();
+        });
       });
-    });
 
-    document.querySelectorAll("#sides-group .option-toggle-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#sides-group .option-toggle-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        state.sides = btn.getAttribute("data-sides");
-        updateOrderSummary();
+    document
+      .querySelectorAll("#sides-group .option-toggle-btn")
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("#sides-group .option-toggle-btn")
+            .forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          state.sides = btn.getAttribute("data-sides");
+          updateOrderSummary();
+        });
       });
-    });
 
     const copiesMinus = document.getElementById("copies-minus-btn");
     const copiesPlus = document.getElementById("copies-plus-btn");
@@ -1140,24 +1191,23 @@
       payCaption.className = "pay-status-caption is-visible";
 
       try {
-        const csrfToken = document.querySelector(
-          'meta[name="csrf-token"]'
-        )?.content || "";
+        const csrfToken =
+          document.querySelector('meta[name="csrf-token"]')?.content || "";
 
         const response = await fetch("/print/api/orders", {
           method: "POST",
           credentials: "same-origin",
           headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
+            "X-CSRFToken": csrfToken,
           },
           body: JSON.stringify({
             upload_token: state.uploadedDoc.uploadToken,
             selected_page: state.selectedPage,
             print_type: state.colorMode,
             sides: state.sides,
-            copies: state.copies
-          })
+            copies: state.copies,
+          }),
         });
 
         const data = await response.json();
@@ -1169,7 +1219,7 @@
 
         if (!response.ok || !data.success) {
           throw new Error(
-            data.message || data.error || "Unable to create your print order."
+            data.message || data.error || "Unable to create your print order.",
           );
         }
 
@@ -1186,7 +1236,6 @@
         window.setTimeout(() => {
           window.location.assign(data.payment_url);
         }, 650);
-
       } catch (error) {
         console.error("Print order error:", error);
 
@@ -1196,8 +1245,7 @@
         payCaption.textContent =
           error.message || "Order failed. Please try again.";
 
-        payCaption.className =
-          "pay-status-caption is-visible is-error";
+        payCaption.className = "pay-status-caption is-visible is-error";
 
         window.showErrorToast("payment");
 
@@ -1212,53 +1260,57 @@
      10. STATIONERY SHOP PAGE (SKELETON, 61.8/38.2 SEARCH/SORT & CART)
      ------------------------------------------------------------------------ */
 
-     function initShopPage() {
-       if (document.body.getAttribute("data-page") !== "shop") return;
+  function initShopPage() {
+    if (document.body.getAttribute("data-page") !== "shop") return;
 
-       const sCfg = CFG.shop;
+    const sCfg = CFG.shop;
 
-       const eyebrow = document.getElementById("shop-eyebrow");
-       const title = document.getElementById("shop-title");
-       const searchInput = document.getElementById("shop-search-input");
-       const sortSelect = document.getElementById("shop-sort-select");
-       const tabsRow = document.getElementById("shop-category-tabs");
-       const grid = document.getElementById("shop-products-grid");
-       const cartBar = document.getElementById("shop-cart-bar");
-       const cartSummary = document.getElementById("shop-cart-summary");
-       const headerCartCount = document.getElementById("shop-header-cart-count");
+    const eyebrow = document.getElementById("shop-eyebrow");
+    const title = document.getElementById("shop-title");
+    const searchInput = document.getElementById("shop-search-input");
+    const sortSelect = document.getElementById("shop-sort-select");
+    const tabsRow = document.getElementById("shop-category-tabs");
+    const grid = document.getElementById("shop-products-grid");
+    const cartBar = document.getElementById("shop-cart-bar");
+    const cartSummary = document.getElementById("shop-cart-summary");
+    const headerCartCount = document.getElementById("shop-header-cart-count");
 
-       eyebrow.textContent = sCfg.eyebrow;
-       title.textContent = sCfg.title;
+    eyebrow.textContent = sCfg.eyebrow;
+    title.textContent = sCfg.title;
 
-       searchInput.placeholder = sCfg.searchPlaceholder;
+    searchInput.placeholder = sCfg.searchPlaceholder;
 
-       sortSelect.innerHTML = sCfg.sortOptions
-         .map(opt => `<option value="${opt.id}">${opt.label}</option>`)
-         .join("");
+    sortSelect.innerHTML = sCfg.sortOptions
+      .map((opt) => `<option value="${opt.id}">${opt.label}</option>`)
+      .join("");
 
-       const state = {
-         products: [],
-         categories: [],
-         category: "all",
-         query: "",
-         sort: "featured"
-       };
+    const state = {
+      products: [],
+      categories: [],
+      category: "all",
+      query: "",
+      sort: "featured",
+    };
 
-       function escapeHTML(value) {
-         return String(value).replace(/[&<>"']/g, char => ({
-           "&": "&amp;",
-           "<": "&lt;",
-           ">": "&gt;",
-           '"': "&quot;",
-           "'": "&#39;"
-         })[char]);
-       }
+    function escapeHTML(value) {
+      return String(value).replace(
+        /[&<>"']/g,
+        (char) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[char],
+      );
+    }
 
-       function renderSkeletons() {
-         let html = "";
+    function renderSkeletons() {
+      let html = "";
 
-         for (let i = 0; i < 8; i++) {
-           html += `
+      for (let i = 0; i < 8; i++) {
+        html += `
              <div class="product-sk-card">
                <div class="sk-block product-sk-img"></div>
                <div class="sk-block product-sk-cat"></div>
@@ -1269,48 +1321,44 @@
                <div class="sk-block product-sk-btn"></div>
              </div>
            `;
-         }
+      }
 
-         grid.innerHTML = html;
-       }
+      grid.innerHTML = html;
+    }
 
-       function updateCartBar() {
-         const items = window.SriCart.getCartItems(state.products);
+    function updateCartBar() {
+      const items = window.SriCart.getCartItems(state.products);
 
-         const count = items.reduce(
-           (sum, item) => sum + item.quantity,
-           0
-         );
+      const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
-         const total = items.reduce(
-           (sum, item) => sum + item.line_total,
-           0
-         );
+      const total = items.reduce((sum, item) => sum + item.line_total, 0);
 
-         if (headerCartCount) {
-           headerCartCount.textContent = count;
-           headerCartCount.classList.toggle("has-items", count > 0);
-         }
+      if (headerCartCount) {
+        headerCartCount.textContent = count;
+        headerCartCount.classList.toggle("has-items", count > 0);
+      }
 
-         if (count > 0) {
-           cartSummary.innerHTML = `
+      if (count > 0) {
+        cartSummary.innerHTML = `
              ${count} ${count === 1 ? "item" : "items"} ·
              <span>${window.SriCart.formatMoney(total)}</span>
            `;
 
-           cartBar.classList.add("is-visible");
-         } else {
-           cartBar.classList.remove("is-visible");
-         }
-       }
+        cartBar.classList.add("is-visible");
+      } else {
+        cartBar.classList.remove("is-visible");
+      }
+    }
 
-       function renderCategoryTabs() {
-         const categories = [
-           { id: "all", label: "All Items" },
-           ...state.categories
-         ];
+    function renderCategoryTabs() {
+      const categories = [
+        { id: "all", label: "All Items" },
+        ...state.categories,
+      ];
 
-         tabsRow.innerHTML = categories.map(cat => `
+      tabsRow.innerHTML = categories
+        .map(
+          (cat) => `
            <button
              type="button"
              class="category-tab ${
@@ -1321,52 +1369,57 @@
            >
              ${escapeHTML(cat.label)}
            </button>
-         `).join("");
-       }
+         `,
+        )
+        .join("");
+    }
 
-       function renderProducts() {
-         const cart = window.SriCart.getCart();
+    function renderProducts() {
+      const cart = window.SriCart.getCart();
 
-         let products = [...state.products];
+      let products = [...state.products];
 
-         if (state.category !== "all") {
-           products = products.filter(
-             product => product.category === state.category
-           );
-         }
+      if (state.category !== "all") {
+        products = products.filter(
+          (product) => product.category === state.category,
+        );
+      }
 
-         if (state.query.trim()) {
-           const query = state.query.trim().toLowerCase();
+      if (state.query.trim()) {
+        const query = state.query.trim().toLowerCase();
 
-           products = products.filter(product =>
-             product.title.toLowerCase().includes(query) ||
-             product.description.toLowerCase().includes(query) ||
-             product.categoryLabel.toLowerCase().includes(query)
-           );
-         }
+        products = products.filter(
+          (product) =>
+            product.title.toLowerCase().includes(query) ||
+            product.description.toLowerCase().includes(query) ||
+            product.categoryLabel.toLowerCase().includes(query),
+        );
+      }
 
-         if (state.sort === "price-asc") {
-           products.sort((a, b) => a.price - b.price);
-         } else if (state.sort === "price-desc") {
-           products.sort((a, b) => b.price - a.price);
-         } else if (state.sort === "name-asc") {
-           products.sort((a, b) => a.title.localeCompare(b.title));
-         }
+      if (state.sort === "price-asc") {
+        products.sort((a, b) => a.price - b.price);
+      } else if (state.sort === "price-desc") {
+        products.sort((a, b) => b.price - a.price);
+      } else if (state.sort === "name-asc") {
+        products.sort((a, b) => a.title.localeCompare(b.title));
+      }
 
-         if (!products.length) {
-           grid.innerHTML = `
+      if (!products.length) {
+        grid.innerHTML = `
              <div class="empty-shop-state">
                No products found matching your search.
              </div>
            `;
-           return;
-         }
+        return;
+      }
 
-         grid.innerHTML = products.map(product => {
-           const qty = Number(cart[String(product.id)]) || 0;
+      grid.innerHTML = products
+        .map((product) => {
+          const qty = Number(cart[String(product.id)]) || 0;
 
-           const controls = qty === 0
-             ? `
+          const controls =
+            qty === 0
+              ? `
                <button
                  type="button"
                  class="add-to-cart-btn"
@@ -1376,7 +1429,7 @@
                  <span>Add to cart</span>
                </button>
              `
-             : `
+              : `
                <div class="cart-qty-pill">
                  <button
                    type="button"
@@ -1396,7 +1449,7 @@
                </div>
              `;
 
-           return `
+          return `
              <article class="product-card">
                <div>
                  <div class="product-visual-box">
@@ -1427,83 +1480,82 @@
                </div>
              </article>
            `;
-         }).join("");
+        })
+        .join("");
 
-         updateCartBar();
-       }
+      updateCartBar();
+    }
 
-       // One delegated listener handles all product quantity controls.
-       grid.addEventListener("click", event => {
-         const add = event.target.closest("[data-add-id]");
-         const increase = event.target.closest("[data-inc-id]");
-         const decrease = event.target.closest("[data-dec-id]");
+    // One delegated listener handles all product quantity controls.
+    grid.addEventListener("click", (event) => {
+      const add = event.target.closest("[data-add-id]");
+      const increase = event.target.closest("[data-inc-id]");
+      const decrease = event.target.closest("[data-dec-id]");
 
-         if (add) {
-           window.SriCart.setQuantity(add.dataset.addId, 1);
-         } else if (increase) {
-           window.SriCart.changeQuantity(increase.dataset.incId, 1);
-         } else if (decrease) {
-           window.SriCart.changeQuantity(decrease.dataset.decId, -1);
-         } else {
-           return;
-         }
+      if (add) {
+        window.SriCart.setQuantity(add.dataset.addId, 1);
+      } else if (increase) {
+        window.SriCart.changeQuantity(increase.dataset.incId, 1);
+      } else if (decrease) {
+        window.SriCart.changeQuantity(decrease.dataset.decId, -1);
+      } else {
+        return;
+      }
 
-         renderProducts();
-       });
+      renderProducts();
+    });
 
-       tabsRow.addEventListener("click", event => {
-         const button = event.target.closest("[data-cat-id]");
-         if (!button) return;
+    tabsRow.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-cat-id]");
+      if (!button) return;
 
-         state.category = button.dataset.catId;
-         renderCategoryTabs();
-         renderProducts();
-       });
+      state.category = button.dataset.catId;
+      renderCategoryTabs();
+      renderProducts();
+    });
 
-       searchInput.addEventListener("input", event => {
-         state.query = event.target.value;
-         renderProducts();
-       });
+    searchInput.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderProducts();
+    });
 
-       sortSelect.addEventListener("change", event => {
-         state.sort = event.target.value;
-         renderProducts();
-       });
+    sortSelect.addEventListener("change", (event) => {
+      state.sort = event.target.value;
+      renderProducts();
+    });
 
-       renderSkeletons();
+    renderSkeletons();
 
-       // Load the actual database products, not the old hardcoded catalogue.
-       window.SriCart.getProducts()
-         .then(products => {
-           state.products = products;
+    // Load the actual database products, not the old hardcoded catalogue.
+    window.SriCart.getProducts()
+      .then((products) => {
+        state.products = products;
 
-           const categoryMap = new Map();
+        const categoryMap = new Map();
 
-           products.forEach(product => {
-             if (!categoryMap.has(product.category)) {
-               categoryMap.set(product.category, product.categoryLabel);
-             }
-           });
+        products.forEach((product) => {
+          if (!categoryMap.has(product.category)) {
+            categoryMap.set(product.category, product.categoryLabel);
+          }
+        });
 
-           state.categories = Array.from(categoryMap.entries()).map(
-             ([id, label]) => ({ id, label })
-           );
+        state.categories = Array.from(categoryMap.entries()).map(
+          ([id, label]) => ({ id, label }),
+        );
 
-           renderCategoryTabs();
-           renderProducts();
-         })
-         .catch(error => {
-           console.error("Unable to load stationery catalogue:", error);
+        renderCategoryTabs();
+        renderProducts();
+      })
+      .catch((error) => {
+        console.error("Unable to load stationery catalogue:", error);
 
-           grid.innerHTML = `
+        grid.innerHTML = `
              <div class="empty-shop-state">
                Unable to load products. Please refresh the page.
              </div>
            `;
-         });
-     }
-
-
+      });
+  }
 
   /* ------------------------------------------------------------------------
      11. SERVICES CATALOG PAGE HYDRATION
@@ -1538,7 +1590,7 @@
                     <span data-icon="check"></span>
                     <span>${pt}</span>
                   </li>
-                `
+                `,
                 )
                 .join("")}
             </ul>
@@ -1552,7 +1604,7 @@
             <span class="service-aside-caption">${srv.turnaround}</span>
           </div>
         </article>
-      `
+      `,
       )
       .join("");
   }
@@ -1568,22 +1620,33 @@
     document.getElementById("contact-title").textContent = cCfg.title;
     document.getElementById("contact-subtitle").textContent = cCfg.subtitle;
     document.getElementById("contact-name-label").textContent = cCfg.nameLabel;
-    document.getElementById("contact-name-input").setAttribute("placeholder", cCfg.namePlaceholder);
-    document.getElementById("contact-message-label").textContent = cCfg.messageLabel;
-    document.getElementById("contact-message-input").setAttribute("placeholder", cCfg.messagePlaceholder);
-    document.getElementById("contact-submit-label").textContent = cCfg.submitLabel;
+    document
+      .getElementById("contact-name-input")
+      .setAttribute("placeholder", cCfg.namePlaceholder);
+    document.getElementById("contact-message-label").textContent =
+      cCfg.messageLabel;
+    document
+      .getElementById("contact-message-input")
+      .setAttribute("placeholder", cCfg.messagePlaceholder);
+    document.getElementById("contact-submit-label").textContent =
+      cCfg.submitLabel;
 
-    document.getElementById("sidebar-heading").textContent = cCfg.sidebar.heading;
-    document.getElementById("sidebar-description").textContent = cCfg.sidebar.description;
-    document.getElementById("sidebar-wa-title").textContent = cCfg.sidebar.directLabel;
-    document.getElementById("sidebar-wa-number").textContent = CFG.contact.whatsappDisplay;
-    document.getElementById("sidebar-response-note").textContent = CFG.contact.responseTimeNote;
+    document.getElementById("sidebar-heading").textContent =
+      cCfg.sidebar.heading;
+    document.getElementById("sidebar-description").textContent =
+      cCfg.sidebar.description;
+    document.getElementById("sidebar-wa-title").textContent =
+      cCfg.sidebar.directLabel;
+    document.getElementById("sidebar-wa-number").textContent =
+      CFG.contact.whatsappDisplay;
+    document.getElementById("sidebar-response-note").textContent =
+      CFG.contact.responseTimeNote;
 
     const directWaLink = document.getElementById("sidebar-direct-wa");
     if (directWaLink) {
       directWaLink.setAttribute(
         "href",
-        `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`
+        `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`,
       );
     }
 
@@ -1601,13 +1664,15 @@
           <span data-icon="${t.icon}"></span>
           <span>${t.label}</span>
         </button>
-      `
+      `,
       )
       .join("");
 
     inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((b) => b.classList.remove("is-active"));
+        inquiryGrid
+          .querySelectorAll(".inquiry-type-btn")
+          .forEach((b) => b.classList.remove("is-active"));
         btn.classList.add("is-active");
         selectedInquiry = btn.getAttribute("data-inquiry");
       });
@@ -1664,6 +1729,13 @@
      13. BOOTSTRAP ALL MODULES ON DOM READY
      ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
+    initPasswordToggle();
+
+    if (!CFG) {
+      hydrateIcons(document);
+      return;
+    }
+
     initSkeletonTransition();
 
     try {

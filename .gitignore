@@ -18,6 +18,11 @@ uploads/*
 !uploads/.gitkeep
 private_storage/
 
+# Private database files
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+
 # IDE
 .idea/
 .vscode/
