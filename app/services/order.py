@@ -9,6 +9,8 @@ from app.extensions import db
 from app.models.print_order import PrintOrder
 from app.models.shop_order import ShopOrder
 from app.models.shop_order_item import ShopOrderItem
+from app.models.service_order import ServiceOrder
+from app.models.business import BusinessService
 from app.models.product import Product
 
 from .print import prepare_print_order_data
@@ -45,6 +47,49 @@ def create_print_order(commit=True, **order_data):
 
     db.session.add(order)
     db.session.flush()
+    return order
+
+
+def create_service_order(
+    service_id,
+    customer_name,
+    customer_phone,
+    request_details,
+    customer_email=None,
+):
+    service = db.session.get(BusinessService, service_id)
+    if service is None or not service.is_active:
+        raise ValueError("Select a valid active service.")
+
+    customer_name = str(customer_name).strip()
+    customer_phone = str(customer_phone).strip()
+    request_details = str(request_details).strip()
+
+    if not customer_name or len(customer_name) > 150:
+        raise ValueError("A valid customer name is required.")
+    if not customer_phone or len(customer_phone) > 20:
+        raise ValueError("A valid customer phone number is required.")
+    if not request_details or len(request_details) > 5000:
+        raise ValueError("Please provide the service request details.")
+
+    if customer_email:
+        customer_email = str(customer_email).strip().lower()
+        if len(customer_email) > 255:
+            raise ValueError("Email address is too long.")
+    else:
+        customer_email = None
+
+    order = ServiceOrder(
+        order_number=_generate_order_number(),
+        service_id=service.id,
+        service_name=service.name,
+        customer_name=customer_name,
+        customer_phone=customer_phone,
+        customer_email=customer_email,
+        request_details=request_details,
+    )
+    db.session.add(order)
+    db.session.commit()
     return order
 
 

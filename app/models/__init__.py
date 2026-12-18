@@ -8,6 +8,7 @@ from .print_file import PrintFile
 from .shop_order import ShopOrder
 from .shop_order_item import ShopOrderItem
 from .payment import Payment
+from .service_order import ServiceOrder
 from .inquiry import Inquiry
 from .announcement import Announcement
 from .business import Purchase, Expense, AdminAuditLog, WebsiteSetting, BusinessService, AdminLoginAttempt
@@ -24,6 +25,7 @@ __all__ = [
     "ShopOrder",
     "ShopOrderItem",
     "Payment",
+    "ServiceOrder",
     "Inquiry",
     "Announcement",
     "Purchase",

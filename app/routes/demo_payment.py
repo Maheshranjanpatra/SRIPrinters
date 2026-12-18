@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 
 from flask import (
@@ -9,7 +8,7 @@ from flask import (
     render_template,
     request,
     session,
-    url_for
+    url_for,
 )
 from flask_login import current_user
 from sqlalchemy import select
@@ -17,15 +16,11 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.payment import Payment
 from app.models.shop_order import ShopOrder
-from app.services.payment import verify_payment, reject_payment
+from app.services.notification import notify_payment_status
+from app.services.payment import reject_payment, verify_payment
 from app.utils.decorators import admin_required
 
-
-demo_payment_bp = Blueprint(
-    "demo_payment",
-    __name__,
-    url_prefix="/demo-payment"
-)
+demo_payment_bp = Blueprint("demo_payment", __name__, url_prefix="/demo-payment")
 
 
 @demo_payment_bp.get("/<string:payment_number>")
@@ -33,8 +28,7 @@ demo_payment_bp = Blueprint(
 def payment_page(payment_number):
     payment = db.session.scalar(
         select(Payment).where(
-            Payment.payment_number == payment_number,
-            Payment.payment_method == "other"
+            Payment.payment_number == payment_number, Payment.payment_method == "other"
         )
     )
 
@@ -42,9 +36,7 @@ def payment_page(payment_number):
         abort(404)
 
     return render_template(
-        "demo_payment.html",
-        payment=payment,
-        order=payment.shop_order
+        "demo_payment.html", payment=payment, order=payment.shop_order
     )
 
 
@@ -53,8 +45,7 @@ def payment_page(payment_number):
 def payment_received(payment_number):
     payment = db.session.scalar(
         select(Payment).where(
-            Payment.payment_number == payment_number,
-            Payment.payment_method == "other"
+            Payment.payment_number == payment_number, Payment.payment_method == "other"
         )
     )
 
@@ -65,19 +56,14 @@ def payment_received(payment_number):
         verify_payment(
             payment_id=payment.id,
             admin_id=current_user.id,
-            verification_note="Manually marked as received using the demo payment gateway."
+            verification_note="Manually marked as received using the demo payment gateway.",
         )
         flash("Payment marked as received.", "success")
 
     except ValueError as exc:
         flash(str(exc), "error")
 
-    return redirect(
-        url_for(
-            "demo_payment.payment_page",
-            payment_number=payment_number
-        )
-    )
+    return redirect(url_for("demo_payment.payment_page", payment_number=payment_number))
 
 
 @demo_payment_bp.post("/<string:payment_number>/not-received")
@@ -85,8 +71,7 @@ def payment_received(payment_number):
 def payment_not_received(payment_number):
     payment = db.session.scalar(
         select(Payment).where(
-            Payment.payment_number == payment_number,
-            Payment.payment_method == "other"
+            Payment.payment_number == payment_number, Payment.payment_method == "other"
         )
     )
 
@@ -97,19 +82,14 @@ def payment_not_received(payment_number):
         reject_payment(
             payment_id=payment.id,
             admin_id=current_user.id,
-            reason="Manually marked as not received using the demo payment gateway."
+            reason="Manually marked as not received using the demo payment gateway.",
         )
         flash("Payment marked as not received.", "success")
 
     except ValueError as exc:
         flash(str(exc), "error")
 
-    return redirect(
-        url_for(
-            "demo_payment.payment_page",
-            payment_number=payment_number
-        )
-    )
+    return redirect(url_for("demo_payment.payment_page", payment_number=payment_number))
 
 
 def get_customer_payment(payment_number):
@@ -118,8 +98,7 @@ def get_customer_payment(payment_number):
 
     payment = db.session.scalar(
         select(Payment).where(
-            Payment.payment_number == payment_number,
-            Payment.payment_method == "other"
+            Payment.payment_number == payment_number, Payment.payment_method == "other"
         )
     )
 
@@ -149,7 +128,7 @@ def gateway_page(payment_number):
         payment=payment,
         order=order,
         order_type="shop" if payment.shop_order else "print",
-        result=request.args.get("result", "")
+        result=request.args.get("result", ""),
     )
 
 
@@ -175,21 +154,21 @@ def gateway_complete(payment_number, result):
 
     else:
         payment.payment_status = "failed"
-        payment.verification_note = (
-            "Payment failed using the demo gateway simulation."
-        )
+        payment.verification_note = "Payment failed using the demo gateway simulation."
         order.payment_status = "failed"
 
     payment.verified_at = now
 
     db.session.commit()
 
+    notify_payment_status(order, payment)
+
     if result == "failed":
         return redirect(
             url_for(
                 "demo_payment.gateway_page",
                 payment_number=payment_number,
-                result="failed"
+                result="failed",
             )
         )
 
@@ -197,17 +176,11 @@ def gateway_complete(payment_number, result):
         session["last_shop_order"] = order.order_number
 
         return redirect(
-            url_for(
-                "shop.order_confirmation",
-                order_number=order.order_number
-            )
+            url_for("shop.order_confirmation", order_number=order.order_number)
         )
 
     return redirect(
-        url_for(
-            "print.order_confirmation",
-            order_number=order.order_number
-        )
+        url_for("print.order_confirmation", order_number=order.order_number)
     )
 
 
@@ -226,9 +199,6 @@ def gateway_retry(payment_number):
 
     db.session.commit()
 
-    return redirect(
-        url_for(
-            "demo_payment.gateway_page",
-            payment_number=payment_number
-        )
-    )
+    notify_payment_status(order, payment)
+
+    return redirect(url_for("demo_payment.gateway_page", payment_number=payment_number))

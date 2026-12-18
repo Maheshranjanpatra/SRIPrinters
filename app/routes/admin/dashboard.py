@@ -17,6 +17,7 @@ from app.models.product import Product
 from app.models.shop_order import ShopOrder
 from app.models.shop_order_item import ShopOrderItem
 from app.services.admin import audit_action
+from app.services.notification import notify_order_status
 
 from . import admin_required
 
@@ -463,6 +464,14 @@ def update_order_status(order_type, order_id):
             getattr(current_user, "id", None),
         )
         db.session.commit()
+
+        if previous != status:
+            notify_order_status(
+                order,
+                order_type,
+                previous_status=previous,
+            )
+
         flash("Order status updated.", "success")
     return redirect(request.referrer or url_for("admin_dashboard.orders"))
 

@@ -1,4 +1,3 @@
-
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
@@ -8,22 +7,11 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.print_order import PrintOrder
 from app.models.shop_order import ShopOrder
+from app.services.notification import notify_payment_status
 
+VALID_PAYMENT_METHODS = {"upi", "cash", "card", "other"}
 
-VALID_PAYMENT_METHODS = {
-    "upi",
-    "cash",
-    "card",
-    "other"
-}
-
-VALID_PAYMENT_STATUSES = {
-    "pending",
-    "paid",
-    "failed",
-    "refunded",
-    "partially_refunded"
-}
+VALID_PAYMENT_STATUSES = {"pending", "paid", "failed", "refunded", "partially_refunded"}
 
 
 def _to_decimal(value, field_name):
@@ -40,18 +28,18 @@ def _to_decimal(value, field_name):
 
 def _get_order(print_order_id=None, shop_order_id=None):
     if bool(print_order_id) == bool(shop_order_id):
-        raise ValueError(
-            "Provide exactly one print order ID or shop order ID."
-        )
+        raise ValueError("Provide exactly one print order ID or shop order ID.")
 
     if print_order_id is not None:
-        if isinstance(print_order_id, bool) or not isinstance(print_order_id, int) or print_order_id < 1:
+        if (
+            isinstance(print_order_id, bool)
+            or not isinstance(print_order_id, int)
+            or print_order_id < 1
+        ):
             raise ValueError("Invalid print order ID.")
 
         order = db.session.scalar(
-            select(PrintOrder)
-            .where(PrintOrder.id == print_order_id)
-            .with_for_update()
+            select(PrintOrder).where(PrintOrder.id == print_order_id).with_for_update()
         )
 
         if order is None:
@@ -59,13 +47,15 @@ def _get_order(print_order_id=None, shop_order_id=None):
 
         return order, "print"
 
-    if isinstance(shop_order_id, bool) or not isinstance(shop_order_id, int) or shop_order_id < 1:
+    if (
+        isinstance(shop_order_id, bool)
+        or not isinstance(shop_order_id, int)
+        or shop_order_id < 1
+    ):
         raise ValueError("Invalid shop order ID.")
 
     order = db.session.scalar(
-        select(ShopOrder)
-        .where(ShopOrder.id == shop_order_id)
-        .with_for_update()
+        select(ShopOrder).where(ShopOrder.id == shop_order_id).with_for_update()
     )
 
     if order is None:
@@ -80,7 +70,7 @@ def create_payment(
     amount,
     print_order_id=None,
     shop_order_id=None,
-    transaction_id=None
+    transaction_id=None,
 ):
     payment_number = str(payment_number).strip()
     payment_method = str(payment_method).strip().lower()
@@ -103,19 +93,14 @@ def create_payment(
             raise ValueError("Invalid transaction ID.")
 
     order, order_type = _get_order(
-        print_order_id=print_order_id,
-        shop_order_id=shop_order_id
+        print_order_id=print_order_id, shop_order_id=shop_order_id
     )
 
-    if amount != Decimal(str(order.total_amount)).quantize(
-        Decimal("0.01")
-    ):
+    if amount != Decimal(str(order.total_amount)).quantize(Decimal("0.01")):
         raise ValueError("Payment amount does not match the order total.")
 
     existing_payment = db.session.scalar(
-        select(Payment).where(
-            Payment.payment_number == payment_number
-        )
+        select(Payment).where(Payment.payment_number == payment_number)
     )
 
     if existing_payment:
@@ -128,7 +113,7 @@ def create_payment(
         payment_method=payment_method,
         transaction_id=transaction_id,
         amount=amount,
-        payment_status="pending"
+        payment_status="pending",
     )
 
     try:
@@ -140,22 +125,19 @@ def create_payment(
         raise
 
 
-def verify_payment(
-    payment_id,
-    admin_id,
-    transaction_id=None,
-    verification_note=None
-):
-    if isinstance(payment_id, bool) or not isinstance(payment_id, int) or payment_id < 1:
+def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=None):
+    if (
+        isinstance(payment_id, bool)
+        or not isinstance(payment_id, int)
+        or payment_id < 1
+    ):
         raise ValueError("Invalid payment ID.")
 
     if isinstance(admin_id, bool) or not isinstance(admin_id, int) or admin_id < 1:
         raise ValueError("Invalid admin ID.")
 
     payment = db.session.scalar(
-        select(Payment)
-        .where(Payment.id == payment_id)
-        .with_for_update()
+        select(Payment).where(Payment.id == payment_id).with_for_update()
     )
 
     if payment is None:
@@ -196,14 +178,20 @@ def verify_payment(
 
     try:
         db.session.commit()
-        return payment
     except Exception:
         db.session.rollback()
         raise
 
+    notify_payment_status(order, payment)
+    return payment
+
 
 def reject_payment(payment_id, admin_id, reason):
-    if isinstance(payment_id, bool) or not isinstance(payment_id, int) or payment_id < 1:
+    if (
+        isinstance(payment_id, bool)
+        or not isinstance(payment_id, int)
+        or payment_id < 1
+    ):
         raise ValueError("Invalid payment ID.")
 
     if isinstance(admin_id, bool) or not isinstance(admin_id, int) or admin_id < 1:
@@ -215,9 +203,7 @@ def reject_payment(payment_id, admin_id, reason):
         raise ValueError("A valid rejection reason is required.")
 
     payment = db.session.scalar(
-        select(Payment)
-        .where(Payment.id == payment_id)
-        .with_for_update()
+        select(Payment).where(Payment.id == payment_id).with_for_update()
     )
 
     if payment is None:
@@ -238,14 +224,20 @@ def reject_payment(payment_id, admin_id, reason):
 
     try:
         db.session.commit()
-        return payment
     except Exception:
         db.session.rollback()
         raise
 
+    notify_payment_status(order, payment)
+    return payment
+
 
 def record_refund(payment_id, admin_id, refund_amount, note=None):
-    if isinstance(payment_id, bool) or not isinstance(payment_id, int) or payment_id < 1:
+    if (
+        isinstance(payment_id, bool)
+        or not isinstance(payment_id, int)
+        or payment_id < 1
+    ):
         raise ValueError("Invalid payment ID.")
 
     if isinstance(admin_id, bool) or not isinstance(admin_id, int) or admin_id < 1:
@@ -263,9 +255,7 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
             raise ValueError("Refund note is too long.")
 
     payment = db.session.scalar(
-        select(Payment)
-        .where(Payment.id == payment_id)
-        .with_for_update()
+        select(Payment).where(Payment.id == payment_id).with_for_update()
     )
 
     if payment is None:
@@ -280,9 +270,7 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
     if refund_amount > remaining_amount:
         raise ValueError("Refund exceeds the remaining paid amount.")
 
-    payment.refunded_amount = (
-        current_refund + refund_amount
-    ).quantize(Decimal("0.01"))
+    payment.refunded_amount = (current_refund + refund_amount).quantize(Decimal("0.01"))
 
     payment.payment_status = (
         "refunded"
@@ -301,7 +289,9 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
 
     try:
         db.session.commit()
-        return payment
     except Exception:
         db.session.rollback()
         raise
+
+    notify_payment_status(order, payment)
+    return payment

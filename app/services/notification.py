@@ -1,52 +1,111 @@
-
 import logging
+from decimal import Decimal, InvalidOperation
+
+import requests
 from flask import current_app
 from flask_mail import Message
-import requests
 
 from app.extensions import mail
-
 
 logger = logging.getLogger(__name__)
 
 
-def send_telegram_message(message):
-    bot_token = current_app.config.get("TELEGRAM_BOT_TOKEN")
-    chat_id = current_app.config.get("TELEGRAM_CHAT_ID")
+def _clean(value, limit=300):
+    if value is None:
+        return "-"
 
-    if not bot_token or not chat_id:
+    text = str(value).replace("\r", " ").replace("\n", " ").strip()
+
+    if not text:
+        return "-"
+
+    return text[:limit]
+
+
+def _money(value):
+    try:
+        amount = Decimal(str(value))
+        return f"₹{amount:,.2f}"
+    except (InvalidOperation, TypeError, ValueError):
+        return "Amount unavailable"
+
+
+def _format_time(value):
+    if not value:
+        return "-"
+
+    return value.strftime("%d %b %Y, %I:%M %p")
+
+
+def _order_type_label(order_type):
+    labels = {
+        "print": "PRINT",
+        "shop": "STATIONERY",
+        "stationery": "STATIONERY",
+        "service": "SERVICE",
+    }
+
+    return labels.get(str(order_type).lower(), "ORDER")
+
+
+def send_telegram_message(message):
+    if not current_app.config.get("TELEGRAM_ORDER_NOTIFICATIONS", True):
+        return False
+
+    token = str(current_app.config.get("TELEGRAM_BOT_TOKEN") or "").strip()
+
+    chat_id = str(current_app.config.get("TELEGRAM_CHAT_ID") or "").strip()
+
+    if not token or not chat_id:
         logger.warning("Telegram notification is not configured.")
         return False
 
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    text = str(message).strip()
+
+    if not text:
+        return False
+
+    if len(text) > 4000:
+        text = text[:3950] + "\n\n[Message shortened]"
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
 
     payload = {
         "chat_id": chat_id,
-        "text": str(message),
-        "disable_web_page_preview": True
+        "text": text,
+        "disable_web_page_preview": True,
     }
 
     try:
         response = requests.post(
             url,
             json=payload,
-            timeout=current_app.config.get("NOTIFICATION_TIMEOUT", 10)
+            timeout=current_app.config.get("NOTIFICATION_TIMEOUT", 10),
         )
-        response.raise_for_status()
 
-        result = response.json()
+        try:
+            result = response.json()
+        except ValueError:
+            logger.warning(
+                "Telegram returned an invalid response. HTTP %s",
+                response.status_code,
+            )
+            return False
 
-        if not result.get("ok"):
-            logger.error("Telegram rejected a notification.")
+        if not response.ok or not result.get("ok"):
+            logger.warning(
+                "Telegram rejected a notification: %s",
+                result.get("description", "Unknown API error"),
+            )
             return False
 
         return True
 
-    except requests.RequestException:
-        logger.exception("Failed to send Telegram notification.")
-        return False
-    except ValueError:
-        logger.exception("Invalid response from Telegram.")
+    except requests.RequestException as exc:
+        logger.warning(
+            "Telegram request failed: %s",
+            type(exc).__name__,
+        )
         return False
 
 
@@ -61,13 +120,11 @@ def send_email(subject, recipients, body, html=None):
     ]
 
     if not recipients:
-        logger.warning("Email notification has no recipients.")
         return False
 
     sender = current_app.config.get("MAIL_DEFAULT_SENDER")
 
     if not sender or not current_app.config.get("MAIL_USERNAME"):
-        logger.warning("Email notification is not configured.")
         return False
 
     try:
@@ -76,7 +133,7 @@ def send_email(subject, recipients, body, html=None):
             recipients=recipients,
             body=str(body),
             html=html,
-            sender=sender
+            sender=sender,
         )
 
         mail.send(message)
@@ -88,113 +145,184 @@ def send_email(subject, recipients, body, html=None):
 
 
 def notify_order_created(order, order_type):
-    shop_name = current_app.config["SHOP_NAME"]
+    kind = _order_type_label(order_type)
 
-    if order_type not in {"print", "shop"}:
-        raise ValueError("Invalid order type.")
+    lines = [
+        "NEW ORDER RECEIVED",
+        "",
+        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Category: {kind}",
+        f"Order ID: {_clean(order.order_number)}",
+        f"Date: {_format_time(order.created_at)}",
+        "",
+        "CUSTOMER",
+        f"Name: {_clean(order.customer_name)}",
+        f"Phone: {_clean(order.customer_phone)}",
+        "",
+        "ORDER DETAILS",
+    ]
 
-    message = (
-        f"New {order_type} order received\n\n"
-        f"Shop: {shop_name}\n"
-        f"Order ID: {order.order_number}\n"
-        f"Customer: {order.customer_name}\n"
-        f"Phone: {order.customer_phone}\n"
-        f"Amount: ₹{order.total_amount}\n"
-        f"Payment status: {order.payment_status}\n"
-        f"Order status: {order.order_status}"
-    )
+    if order_type == "print":
+        print_type = str(order.print_type or "bw").lower()
 
-    telegram_enabled = current_app.config.get(
-        "TELEGRAM_ORDER_NOTIFICATIONS",
-        True
-    )
+        if print_type in {"bw", "black_white", "black-and-white"}:
+            print_type = "Black and white"
+        elif print_type == "color":
+            print_type = "Colour"
+        else:
+            print_type = print_type.replace("_", " ").title()
 
-    if telegram_enabled:
-        send_telegram_message(message)
-
-    customer_email = getattr(order, "customer_email", None)
-
-    if customer_email:
-        subject = f"Order received - {order.order_number}"
-
-        body = (
-            f"Hello {order.customer_name},\n\n"
-            f"Your order has been received successfully.\n\n"
-            f"Order ID: {order.order_number}\n"
-            f"Order type: {order_type}\n"
-            f"Amount: ₹{order.total_amount}\n"
-            f"Order status: {order.order_status}\n"
-            f"Payment status: {order.payment_status}\n\n"
-            f"Thank you for choosing {shop_name}."
+        lines.extend(
+            [
+                f"Print type: {print_type}",
+                f"Pages: {_clean(order.page_count)}",
+                f"Copies: {_clean(order.copies)}",
+                f"Sides: {_clean(order.sides)}",
+                f"Paper size: {_clean(order.paper_size)}",
+            ]
         )
 
-        send_email(subject, customer_email, body)
+        if order.page_selection == "range":
+            lines.append(
+                f"Selected pages: {order.page_range_start} - {order.page_range_end}"
+            )
+        else:
+            lines.append("Selected pages: All")
+
+        files = getattr(order, "files", [])
+
+        if files:
+            lines.append("Documents:")
+
+            for file in files[:6]:
+                lines.append(f"- {_clean(file.original_filename, 100)}")
+
+    elif order_type in {"shop", "stationery"}:
+        lines.append("Items:")
+
+        for item in getattr(order, "items", [])[:20]:
+            lines.append(
+                f"- {_clean(item.product_name, 100)} "
+                f"x {item.quantity} = {_money(item.line_total)}"
+            )
+
+        lines.extend(
+            [
+                "",
+                f"Subtotal: {_money(order.subtotal)}",
+                f"Delivery charge: {_money(order.delivery_charge)}",
+                f"Delivery address: {_clean(order.delivery_address, 500)}",
+            ]
+        )
+
+        if order.road_distance_km is not None:
+            lines.append(f"Road distance: {_clean(order.road_distance_km)} km")
+
+        if order.estimated_duration_seconds is not None:
+            minutes = max(
+                1,
+                round(order.estimated_duration_seconds / 60),
+            )
+            lines.append(f"Estimated delivery time: {minutes} minutes")
+
+        if order.customer_note:
+            lines.append(f"Customer note: {_clean(order.customer_note, 400)}")
+
+    lines.extend(
+        [
+            "",
+            f"Total: {_money(order.total_amount)}",
+            f"Payment: {_clean(order.payment_status).upper()}",
+            f"Order status: {_clean(order.order_status).upper()}",
+        ]
+    )
+
+    return send_telegram_message("\n".join(lines))
 
 
 def notify_payment_status(order, payment):
-    shop_name = current_app.config["SHOP_NAME"]
+    status = str(payment.payment_status).lower()
 
-    message = (
-        f"Payment update\n\n"
-        f"Shop: {shop_name}\n"
-        f"Order ID: {order.order_number}\n"
-        f"Payment ID: {payment.payment_number}\n"
-        f"Amount: ₹{payment.amount}\n"
-        f"Payment status: {payment.payment_status}"
+    titles = {
+        "paid": "PAYMENT RECEIVED",
+        "failed": "PAYMENT FAILED",
+        "refunded": "REFUND COMPLETED",
+        "partially_refunded": "PARTIAL REFUND RECORDED",
+        "pending": "PAYMENT PENDING",
+    }
+
+    if order is None:
+        order = payment.print_order or payment.shop_order
+
+    if order is None:
+        order_number = "-"
+        customer_name = "-"
+        customer_phone = "-"
+        order_type = "ORDER"
+    else:
+        order_number = order.order_number
+        customer_name = order.customer_name
+        customer_phone = order.customer_phone
+        order_type = "PRINT" if payment.print_order_id else "STATIONERY"
+
+    amount = Decimal(str(payment.amount))
+    refunded = Decimal(str(payment.refunded_amount or 0))
+    remaining = amount - refunded
+
+    lines = [
+        titles.get(status, "PAYMENT UPDATE"),
+        "",
+        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Order category: {order_type}",
+        f"Order ID: {_clean(order_number)}",
+        f"Payment ID: {_clean(payment.payment_number)}",
+        "",
+        "CUSTOMER",
+        f"Name: {_clean(customer_name)}",
+        f"Phone: {_clean(customer_phone)}",
+        "",
+        f"Payment method: {_clean(payment.payment_method).upper()}",
+        f"Payment amount: {_money(amount)}",
+        f"Refunded amount: {_money(refunded)}",
+        f"Net amount: {_money(remaining)}",
+        f"Payment status: {status.upper()}",
+    ]
+
+    if payment.transaction_id:
+        lines.append(f"Transaction reference: {_clean(payment.transaction_id, 150)}")
+
+    event_time = (
+        payment.refunded_at
+        or payment.paid_at
+        or payment.verified_at
+        or payment.updated_at
     )
 
-    send_telegram_message(message)
+    lines.append(f"Updated: {_format_time(event_time)}")
 
-    customer_email = getattr(order, "customer_email", None)
-
-    if customer_email:
-        body = (
-            f"Hello {order.customer_name},\n\n"
-            f"Your payment status has been updated.\n\n"
-            f"Order ID: {order.order_number}\n"
-            f"Payment ID: {payment.payment_number}\n"
-            f"Amount: ₹{payment.amount}\n"
-            f"Payment status: {payment.payment_status}\n\n"
-            f"Thank you for choosing {shop_name}."
-        )
-
-        send_email(
-            f"Payment update - {order.order_number}",
-            customer_email,
-            body
-        )
+    return send_telegram_message("\n".join(lines))
 
 
-def notify_order_status(order, order_type):
-    shop_name = current_app.config["SHOP_NAME"]
+def notify_order_status(order, order_type, previous_status=None):
+    lines = [
+        "ORDER STATUS UPDATED",
+        "",
+        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Category: {_order_type_label(order_type)}",
+        f"Order ID: {_clean(order.order_number)}",
+        f"Customer: {_clean(order.customer_name)}",
+        f"Phone: {_clean(order.customer_phone)}",
+    ]
 
-    if order_type not in {"print", "shop"}:
-        raise ValueError("Invalid order type.")
+    if previous_status is not None:
+        lines.append(f"Previous status: {_clean(previous_status).upper()}")
 
-    message = (
-        f"Order status update\n\n"
-        f"Shop: {shop_name}\n"
-        f"Order ID: {order.order_number}\n"
-        f"Customer: {order.customer_name}\n"
-        f"Order status: {order.order_status}"
+    lines.extend(
+        [
+            f"New status: {_clean(order.order_status).upper()}",
+            f"Payment: {_clean(order.payment_status).upper()}",
+            f"Total: {_money(order.total_amount)}",
+        ]
     )
 
-    send_telegram_message(message)
-
-    customer_email = getattr(order, "customer_email", None)
-
-    if customer_email:
-        body = (
-            f"Hello {order.customer_name},\n\n"
-            f"Your order status has been updated.\n\n"
-            f"Order ID: {order.order_number}\n"
-            f"Order type: {order_type}\n"
-            f"Current status: {order.order_status}\n\n"
-            f"Thank you for choosing {shop_name}."
-        )
-
-        send_email(
-            f"Order status update - {order.order_number}",
-            customer_email,
-            body
-        )
+    return send_telegram_message("\n".join(lines))
