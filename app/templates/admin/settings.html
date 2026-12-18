@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings | SRI Printers{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<section class="admin-panel">
+  <form method="post" class="admin-form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="admin-field"><label for="shop-name">Shop name</label><input id="shop-name" name="shop_name" value="{{ records.get('shop_name','') }}"></div>
+    <div class="admin-field"><label for="shop-phone">Phone number</label><input id="shop-phone" name="shop_phone" value="{{ records.get('shop_phone','') }}"></div>
+    <div class="admin-field"><label for="whatsapp-number">WhatsApp number</label><input id="whatsapp-number" name="shop_whatsapp_number" value="{{ records.get('shop_whatsapp_number','') }}"></div>
+    <div class="admin-field"><label for="whatsapp-display">WhatsApp display text</label><input id="whatsapp-display" name="shop_whatsapp_display" value="{{ records.get('shop_whatsapp_display','') }}"></div>
+    <div class="admin-field"><label for="shop-email">Email address</label><input id="shop-email" type="email" name="shop_email" value="{{ records.get('shop_email','') }}"></div>
+    <div class="admin-field full"><label for="shop-address">Shop address</label><textarea id="shop-address" name="shop_address">{{ records.get('shop_address','') }}</textarea></div>
+    <div class="admin-field full"><label for="shop-maps">Google Maps link</label><input id="shop-maps" type="url" name="shop_map_url" value="{{ records.get('shop_map_url','') }}"></div>
+    <div class="admin-field"><label for="instagram-handle">Instagram handle</label><input id="instagram-handle" name="shop_instagram_handle" value="{{ records.get('shop_instagram_handle','') }}"></div>
+    <div class="admin-field"><label for="instagram-url">Instagram link</label><input id="instagram-url" type="url" name="shop_instagram_url" value="{{ records.get('shop_instagram_url','') }}"></div>
+    <div class="admin-field full"><button class="admin-btn" type="submit">Save settings</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -144,13 +144,22 @@ def send_email(subject, recipients, body, html=None):
         return False
 
 
+def _shop_name():
+    from app.services.settings import get_website_setting
+
+    return get_website_setting(
+        "shop_name",
+        current_app.config.get("SHOP_NAME", "SRI Printers"),
+    )
+
+
 def notify_order_created(order, order_type):
     kind = _order_type_label(order_type)
 
     lines = [
         "NEW ORDER RECEIVED",
         "",
-        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Shop: {_clean(_shop_name())}",
         f"Category: {kind}",
         f"Order ID: {_clean(order.order_number)}",
         f"Date: {_format_time(order.created_at)}",
@@ -272,7 +281,7 @@ def notify_payment_status(order, payment):
     lines = [
         titles.get(status, "PAYMENT UPDATE"),
         "",
-        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Shop: {_clean(_shop_name())}",
         f"Order category: {order_type}",
         f"Order ID: {_clean(order_number)}",
         f"Payment ID: {_clean(payment.payment_number)}",
@@ -307,7 +316,7 @@ def notify_order_status(order, order_type, previous_status=None):
     lines = [
         "ORDER STATUS UPDATED",
         "",
-        f"Shop: {_clean(current_app.config.get('SHOP_NAME', 'SRI Printers'))}",
+        f"Shop: {_clean(_shop_name())}",
         f"Category: {_order_type_label(order_type)}",
         f"Order ID: {_clean(order.order_number)}",
         f"Customer: {_clean(order.customer_name)}",

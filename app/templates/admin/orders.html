@@ -4,7 +4,7 @@
 {% block content %}
 <form method="get" class="admin-panel admin-toolbar">
   <input type="search" name="search" value="{{ search }}" placeholder="Order, customer or phone">
-  <select name="type"><option value="all">All types</option><option value="print" {{ 'selected' if order_type=='print' }}>Print</option><option value="stationery" {{ 'selected' if order_type=='stationery' }}>Stationery</option></select>
+  <select name="type"><option value="all">All categories</option><option value="print" {{ 'selected' if order_type=='print' }}>Print Orders</option><option value="stationery" {{ 'selected' if order_type=='stationery' }}>Shop Orders</option><option value="service" {{ 'selected' if order_type=='service' }}>Service Orders</option></select>
   <select name="status"><option value="all">All statuses</option>{% for value in ['pending','confirmed','processing','ready','completed','cancelled'] %}<option value="{{ value }}" {{ 'selected' if order_status==value }}>{{ value|title }}</option>{% endfor %}</select>
   <select name="payment"><option value="all">All payments</option>{% for value in ['pending','paid','failed','refunded','partially_refunded'] %}<option value="{{ value }}" {{ 'selected' if payment_status==value }}>{{ value|title }}</option>{% endfor %}</select>
   <input type="date" name="start" value="{{ start }}">
@@ -16,7 +16,7 @@
   {% for order in pagination.items %}
   <tr>
     <td><a href="{{ url_for('admin_dashboard.order_detail',order_type=order.type,order_id=order.id) }}">{{ order.number }}</a></td>
-    <td>{{ order.type|title }}</td><td>{{ order.customer }}</td><td>{{ order.phone }}</td><td>{{ order.created_at.strftime('%Y-%m-%d') }}</td><td>Rs. {{ "%.2f"|format(order.total) }}</td><td>{{ order.payment }}</td><td>{{ order.status }}</td>
+    <td>{{ {'print':'Print Orders','stationery':'Shop Orders','service':'Service Orders'}[order.type] }}</td><td>{{ order.customer }}</td><td>{{ order.phone }}</td><td>{{ order.created_at.strftime('%Y-%m-%d') }}</td><td>Rs. {{ "%.2f"|format(order.total) }}</td><td>{{ order.payment }}</td><td>{{ order.status }}</td>
     <td><form method="post" action="{{ url_for('admin_dashboard.update_order_status',order_type=order.type,order_id=order.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="order_status">{% for value in ['pending','confirmed','processing','ready','completed','cancelled'] %}<option value="{{ value }}" {{ 'selected' if order.status==value }}>{{ value|title }}</option>{% endfor %}</select><button class="admin-btn" type="submit">Update</button></form></td>
   </tr>
   {% else %}<tr><td colspan="9">No orders match these filters.</td></tr>{% endfor %}

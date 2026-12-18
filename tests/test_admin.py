@@ -17,6 +17,7 @@ from app.models.product import Product
 from app.models.inventory import Inventory, InventoryMovement
 from app.models.payment import Payment
 from app.models.business import WebsiteSetting, BusinessService, Purchase
+from app.models.service_order import ServiceOrder
 from app.models.announcement import Announcement
 from app.services.settings import get_numeric_setting, get_website_setting
 
@@ -69,6 +70,14 @@ class AdminTestCase(unittest.TestCase):
             "/admin/",
             "/admin/orders",
             "/admin/products/",
+            "/admin/settings",
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200)
+
+        for path in (
             "/admin/inventory/",
             "/admin/services",
             "/admin/inquiries/",
@@ -77,14 +86,11 @@ class AdminTestCase(unittest.TestCase):
             "/admin/purchases",
             "/admin/expenses",
             "/admin/reports",
-            "/admin/settings",
             "/admin/print-orders/",
             "/admin/shop-orders/",
-        )
-        for path in paths:
-            with self.subTest(path=path):
-                response = client.get(path)
-                self.assertEqual(response.status_code, 200)
+        ):
+            with self.subTest(removed_path=path):
+                self.assertEqual(client.get(path).status_code, 404)
 
     def test_invalid_credentials_and_desktop_detection_is_not_used(self):
         client = self.app.test_client()
@@ -293,21 +299,6 @@ class AdminTestCase(unittest.TestCase):
                 "false",
             )
 
-    def test_report_csv_contains_real_filtered_metrics(self):
-        client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        response = client.get(
-            "/admin/reports?format=csv&start=2026-01-01&end=2026-12-31"
-        )
-        self.assertEqual(response.status_code, 200)
-        csv_data = response.data.decode("utf-8")
-        self.assertIn("Metric", csv_data)
-        self.assertIn("Gross Sales", csv_data)
-        self.assertIn("Estimated Surplus", csv_data)
-
     def test_admin_can_update_order_status_without_payment_change(self):
         with self.app.app_context():
             order = PrintOrder(
@@ -347,6 +338,90 @@ class AdminTestCase(unittest.TestCase):
             self.assertEqual(order.order_status, "processing")
             self.assertEqual(order.payment_status, "pending")
 
+    def test_service_request_is_stored_and_shown_in_unified_orders(self):
+        with self.app.app_context():
+            service = BusinessService(
+                name="Document Assistance",
+                slug="document-assistance",
+                is_active=True,
+            )
+            db.session.add(service)
+            db.session.commit()
+            service_id = service.id
+
+        client = self.app.test_client()
+        response = client.post(
+            "/services/request",
+            data={
+                "service_id": str(service_id),
+                "customer_name": "Service Customer",
+                "customer_phone": "9876543210",
+                "customer_email": "service@example.com",
+                "request_details": "Please prepare my application.",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+
+        client.post("/admin/login", data={
+            "email": "admin@example.com",
+            "password": "Strong-Test-Password-123!",
+        })
+        orders = client.get("/admin/orders?type=service")
+        self.assertEqual(orders.status_code, 200)
+        self.assertIn(b"Service Customer", orders.data)
+
+        with self.app.app_context():
+            service_order = db.session.scalar(
+                select(ServiceOrder).where(
+                    ServiceOrder.customer_name == "Service Customer"
+                )
+            )
+            order_id = service_order.id
+        detail = client.get(f"/admin/orders/service/{order_id}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn(b"Please prepare my application.", detail.data)
+
+    def test_dashboard_revenue_uses_successful_payments_and_refunds_once(self):
+        with self.app.app_context():
+            db.session.add_all([
+                Payment(
+                    payment_number="PAY-PAID",
+                    payment_method="other",
+                    amount=Decimal("100.00"),
+                    payment_status="paid",
+                ),
+                Payment(
+                    payment_number="PAY-PARTIAL",
+                    payment_method="other",
+                    amount=Decimal("50.00"),
+                    refunded_amount=Decimal("10.00"),
+                    payment_status="partially_refunded",
+                ),
+                Payment(
+                    payment_number="PAY-FULL-REFUND",
+                    payment_method="other",
+                    amount=Decimal("20.00"),
+                    refunded_amount=Decimal("20.00"),
+                    payment_status="refunded",
+                ),
+                Payment(
+                    payment_number="PAY-FAILED",
+                    payment_method="other",
+                    amount=Decimal("30.00"),
+                    payment_status="failed",
+                ),
+            ])
+            db.session.commit()
+
+        client = self.app.test_client()
+        client.post("/admin/login", data={
+            "email": "admin@example.com",
+            "password": "Strong-Test-Password-123!",
+        })
+        dashboard = client.get("/admin/")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b"Rs. 140.00", dashboard.data)
+
     def test_maintenance_mode_blocks_public_but_not_admin(self):
         client = self.app.test_client()
         client.post("/admin/login", data={
@@ -367,136 +442,26 @@ class AdminTestCase(unittest.TestCase):
         self.assertEqual(client.get("/").status_code, 503)
         self.assertEqual(client.get("/admin/settings").status_code, 200)
 
-    def test_services_and_announcements_are_created_and_public(self):
-        client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        service_response = client.post("/admin/services", data={
-            "name": "Document Assistance",
-            "description": "Help with documents",
-            "price_label": "From Rs. 50",
-            "required_documents": "Identity document",
-            "display_order": "1",
-            "is_active": "on",
-        })
-        self.assertEqual(service_response.status_code, 200)
-        announcement_response = client.post("/admin/announcements", data={
-            "title": "Test announcement",
-            "content": "Announcement content",
-            "announcement_type": "offer",
-            "link_url": "/stationery/",
-            "is_active": "on",
-            "is_pinned": "on",
-        })
-        self.assertEqual(announcement_response.status_code, 200)
-
+    def test_managed_services_and_announcements_remain_public(self):
         with self.app.app_context():
-            self.assertIsNotNone(
-                db.session.scalar(
-                    select(BusinessService).where(BusinessService.name == "Document Assistance")
-                )
+            service = BusinessService(
+                name="Document Assistance",
+                slug="document-assistance",
+                description="Help with documents",
+                is_active=True,
             )
-            self.assertIsNotNone(
-                db.session.scalar(
-                    select(Announcement).where(Announcement.title == "Test announcement")
-                )
+            announcement = Announcement(
+                slug="test-announcement",
+                title="Test announcement",
+                content="Announcement content",
+                is_active=True,
             )
+            db.session.add_all([service, announcement])
+            db.session.commit()
+
+        client = self.app.test_client()
         self.assertIn(b"Document Assistance", client.get("/services/").data)
         self.assertIn(b"Test announcement", client.get("/").data)
-
-    def test_inventory_adjustment_records_movement_and_prevents_negative(self):
-        with self.app.app_context():
-            category = Category(name="Inventory Category", slug="inventory-category")
-            product = Product(
-                name="Inventory Product",
-                slug="inventory-product",
-                category=category,
-                price=Decimal("10"),
-            )
-            inventory = Inventory(product=product, quantity=5, reorder_level=2)
-            db.session.add_all([category, product, inventory])
-            db.session.commit()
-            product_id = product.id
-
-        client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        response = client.post(
-            f"/admin/inventory/{product_id}/adjust",
-            data={"quantity_change": "3", "movement_type": "purchase", "note": "Test restock"},
-        )
-        self.assertEqual(response.status_code, 302)
-        with self.app.app_context():
-            inventory = db.session.scalar(
-                select(Inventory).where(Inventory.product_id == product_id)
-            )
-            self.assertEqual(inventory.quantity, 8)
-            movement = db.session.scalar(
-                select(InventoryMovement).where(
-                    InventoryMovement.inventory_id == inventory.id
-                )
-            )
-            self.assertEqual(movement.quantity_change, 3)
-
-        negative = client.post(
-            f"/admin/inventory/{product_id}/adjust",
-            data={"quantity_change": "-20", "movement_type": "adjustment"},
-        )
-        self.assertEqual(negative.status_code, 302)
-        with self.app.app_context():
-            inventory = db.session.scalar(
-                select(Inventory).where(Inventory.product_id == product_id)
-            )
-            self.assertEqual(inventory.quantity, 8)
-
-    def test_purchase_record_updates_inventory_transactionally(self):
-        with self.app.app_context():
-            category = Category(name="Purchase Category", slug="purchase-category")
-            product = Product(
-                name="Purchase Product",
-                slug="purchase-product",
-                category=category,
-                price=Decimal("10"),
-            )
-            inventory = Inventory(product=product, quantity=2, reorder_level=1)
-            db.session.add_all([category, product, inventory])
-            db.session.commit()
-            product_id = product.id
-
-        client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        response = client.post("/admin/purchases", data={
-            "supplier_name": "Test Supplier",
-            "description": "Test purchase",
-            "product_id": str(product_id),
-            "quantity": "4",
-            "unit_cost": "7.50",
-            "category": "supplies",
-        })
-        self.assertEqual(response.status_code, 200)
-        with self.app.app_context():
-            purchase = db.session.scalar(
-                select(Purchase).where(Purchase.description == "Test purchase")
-            )
-            inventory = db.session.scalar(
-                select(Inventory).where(Inventory.product_id == product_id)
-            )
-            movement = db.session.scalar(
-                select(InventoryMovement).where(
-                    InventoryMovement.reference == purchase.purchase_number
-                )
-            )
-            self.assertEqual(purchase.product_id, product_id)
-            self.assertEqual(purchase.total_cost, Decimal("30.00"))
-            self.assertEqual(inventory.quantity, 6)
-            self.assertEqual(movement.quantity_change, 4)
 
     def test_payment_verification_and_refund_are_audited_and_consistent(self):
         with self.app.app_context():
@@ -535,12 +500,12 @@ class AdminTestCase(unittest.TestCase):
             "password": "Strong-Test-Password-123!",
         })
         verify = client.post(
-            f"/admin/payments/{payment_id}/verify",
+            f"/admin/orders/payments/{payment_id}/verify",
             data={"transaction_id": "TX-123", "note": "Test verification"},
         )
         self.assertEqual(verify.status_code, 302)
         refund = client.post(
-            f"/admin/payments/{payment_id}/refund",
+            f"/admin/orders/payments/{payment_id}/refund",
             data={"amount": "2.50", "note": "Test refund"},
         )
         self.assertEqual(refund.status_code, 302)

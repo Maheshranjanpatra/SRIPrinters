@@ -130,6 +130,30 @@ def create_app(config=None):
             "shop_address",
             app.config["SHOP_ADDRESS"]
         )
+        website_config["SHOP_WHATSAPP_NUMBER"] = get_website_setting(
+            "shop_whatsapp_number",
+            app.config["SHOP_WHATSAPP_NUMBER"],
+        )
+        website_config["SHOP_WHATSAPP_DISPLAY"] = get_website_setting(
+            "shop_whatsapp_display",
+            app.config["SHOP_WHATSAPP_DISPLAY"],
+        )
+        website_config["SHOP_EMAIL"] = get_website_setting(
+            "shop_email",
+            app.config["SHOP_EMAIL"],
+        )
+        website_config["SHOP_MAP_URL"] = get_website_setting(
+            "shop_map_url",
+            app.config["SHOP_MAP_URL"],
+        )
+        website_config["SHOP_INSTAGRAM_HANDLE"] = get_website_setting(
+            "shop_instagram_handle",
+            app.config["SHOP_INSTAGRAM_HANDLE"],
+        )
+        website_config["SHOP_INSTAGRAM_URL"] = get_website_setting(
+            "shop_instagram_url",
+            app.config["SHOP_INSTAGRAM_URL"],
+        )
         website_config["PRICE_BW_PER_PAGE"] = float(
             get_numeric_setting(
                 "price_bw_per_page",
