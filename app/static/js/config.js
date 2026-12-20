@@ -176,24 +176,14 @@ window.SITE_CONFIG = {
     title: "Upload and print.",
     subtitle:
       "Upload your document, choose your preferred print options, and watch the price update live — same-day delivery available.",
-    acceptedExtensions: [
-      "pdf",
-      "doc",
-      "docx",
-      "ppt",
-      "pptx",
-      "jpg",
-      "jpeg",
-      "png",
-    ],
-    maxFileSizeMB:
-      Number(window.PUBLIC_CONTACT_CONFIG.maxPrintFileSizeMB) || 25,
-    maxCopies: 99,
+    acceptedExtensions: window.PUBLIC_CONTACT_CONFIG.allowedPrintExtensions,
+    maxFileSizeMB: Number(window.PUBLIC_CONTACT_CONFIG.maxPrintFileSizeMB),
+    maxCopies: Number(window.PUBLIC_CONTACT_CONFIG.maxPrintCopies),
     deliveryNote: "Same-day delivery available",
     pricing: {
-      currencySymbol: "Rs. ",
-      bwPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printBwPrice) || 3,
-      colorPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printColorPrice) || 10,
+      currencySymbol: window.PUBLIC_CONTACT_CONFIG.currencySymbol,
+      bwPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printBwPrice),
+      colorPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printColorPrice),
     },
     steps: [
       {

@@ -58,9 +58,12 @@
         "instagramUrl": website_config.get("SHOP_INSTAGRAM_URL", ""),
         "address": website_config.get("SHOP_ADDRESS", ""),
         "mapsUrl": website_config.get("SHOP_MAP_URL", ""),
-        "printBwPrice": website_config.get("PRICE_BW_PER_PAGE", 3),
-        "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10),
-        "maxPrintFileSizeMB": website_config.get("MAX_PRINT_FILE_SIZE_MB", 25)
+        "printBwPrice": website_config["PRICE_BW_PER_PAGE"],
+        "printColorPrice": website_config["PRICE_COLOR_PER_PAGE"],
+        "maxPrintFileSizeMB": website_config["MAX_PRINT_FILE_SIZE_MB"],
+        "maxPrintCopies": website_config["MAX_PRINT_COPIES"],
+        "allowedPrintExtensions": website_config["ALLOWED_PRINT_EXTENSIONS"],
+        "currencySymbol": website_config["CURRENCY_SYMBOL"]
       } | tojson }};
     </script>
 

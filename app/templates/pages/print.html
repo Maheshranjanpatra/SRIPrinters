@@ -1,7 +1,8 @@
 {% extends "base.html" %} {% block title %}Print Studio — SRI Printers{%
 endblock %} {% block page_id %}print{% endblock %} {% block head_extra %}
 <meta name="csrf-token" content="{{ csrf_token() }}" />
-{% endblock %} {% block content %}
+{% endblock %} {% block content %} {% set print_customer = current_user if
+current_user.is_authenticated and not current_user.is_admin else none %}
 <div class="container">
   <header class="page-header reveal-up">
     <div class="eyebrow-label" id="print-eyebrow"></div>
@@ -127,6 +128,53 @@ endblock %} {% block page_id %}print{% endblock %} {% block head_extra %}
           <div class="page-chips-row" id="page-chips-row"></div>
         </div>
       </div>
+
+      <section
+        class="surface-card print-customer-card reveal-up"
+        aria-labelledby="print-customer-title"
+      >
+        <h2 class="options-card-title" id="print-customer-title">
+          Your details
+        </h2>
+
+        <p class="print-customer-note">
+          No account is needed. Enter your name and phone number for your print
+          order.
+        </p>
+
+        <div class="print-customer-fields">
+          <div class="print-customer-field">
+            <label for="print-customer-name">Full name</label>
+
+            <input
+              type="text"
+              id="print-customer-name"
+              name="customer_name"
+              maxlength="150"
+              autocomplete="name"
+              placeholder="Enter your name"
+              value="{% if print_customer and print_customer.name %}{{ print_customer.name }}{% elif current_user.is_authenticated and current_user.is_admin %}{{ website_config.ADMIN_DISPLAY_NAME }}{% endif %}"
+              required
+            />
+          </div>
+
+          <div class="print-customer-field">
+            <label for="print-customer-phone">Phone number</label>
+
+            <input
+              type="tel"
+              id="print-customer-phone"
+              name="customer_phone"
+              maxlength="20"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="Enter your phone number"
+              value="{{ print_customer.phone if print_customer and print_customer.phone else '' }}"
+              required
+            />
+          </div>
+        </div>
+      </section>
 
       <!-- Collapsible Print Options Panel -->
       <div class="print-options-wrapper" id="print-options-wrapper">

@@ -37,46 +37,28 @@ from app.utils.page_counter import get_page_count
 print_bp = Blueprint("print", __name__, url_prefix="/print")
 
 
-def customer_required():
-    if not current_user.is_authenticated or current_user.is_admin:
-        return jsonify(
-            {
-                "success": False,
-                "message": "Please sign in to continue.",
-                "redirect": url_for("account.login", next=url_for("print.print_page")),
-            }
-        ), 401
+def remember_print_access(order_number, payment_number):
+    order_access = session.get("guest_print_orders", [])
+    payment_access = session.get("guest_print_payments", [])
 
-    if not current_user.profile_completed:
-        return jsonify(
-            {
-                "success": False,
-                "message": "Complete your profile before placing a print order.",
-                "redirect": url_for("account.complete_profile"),
-            }
-        ), 403
+    if not isinstance(order_access, list):
+        order_access = []
 
-    return None
+    if not isinstance(payment_access, list):
+        payment_access = []
+
+    session["guest_print_orders"] = (order_access + [str(order_number)])[-12:]
+
+    session["guest_print_payments"] = (payment_access + [str(payment_number)])[-12:]
 
 
 @print_bp.get("/")
 def print_page():
-    if not current_user.is_authenticated or current_user.is_admin:
-        return redirect(url_for("account.login", next=url_for("print.print_page")))
-
-    if not current_user.profile_completed:
-        return redirect(url_for("account.complete_profile"))
-
     return render_template("pages/print.html")
 
 
 @print_bp.post("/api/upload")
 def upload_document():
-    auth_error = customer_required()
-
-    if auth_error:
-        return auth_error
-
     try:
         uploaded_file = request.files.get("document")
     except RequestEntityTooLarge:
@@ -168,11 +150,6 @@ def cancel_upload():
 
 @print_bp.post("/api/orders")
 def create_print_payment_order():
-    auth_error = customer_required()
-
-    if auth_error:
-        return auth_error
-
     data = request.get_json(silent=True) or {}
     pending = session.get("pending_print_upload")
 
@@ -218,14 +195,33 @@ def create_print_payment_order():
         page_range_start = selected_page_number
         page_range_end = selected_page_number
 
+    customer_name = str(data.get("customer_name") or "").strip()
+    customer_phone = str(data.get("customer_phone") or "").strip()
+    customer_email = None
+
+    if current_user.is_authenticated and not getattr(current_user, "is_admin", False):
+        customer_name = customer_name or str(current_user.name or "").strip()
+        customer_phone = customer_phone or str(current_user.phone or "").strip()
+        customer_email = current_user.email
+
+    if not customer_name or len(customer_name) > 150:
+        return jsonify(
+            {"success": False, "message": "Enter a valid customer name."}
+        ), 400
+
+    if not customer_phone or len(customer_phone) > 20:
+        return jsonify(
+            {"success": False, "message": "Enter a valid phone number."}
+        ), 400
+
     destination_path = None
     moved_document = False
     try:
         order = create_print_order(
             commit=False,
-            customer_name=current_user.name,
-            customer_phone=current_user.phone,
-            customer_email=current_user.email,
+            customer_name=customer_name,
+            customer_phone=customer_phone,
+            customer_email=customer_email,
             total_pages=int(pending["page_count"]),
             print_type=data.get("print_type", "bw"),
             sides=data.get("sides", "single"),
@@ -268,6 +264,8 @@ def create_print_payment_order():
             print_order_id=order.id,
         )
 
+        remember_print_access(order.order_number, payment.payment_number)
+
         notify_order_created(order, "print")
 
         session.pop("pending_print_upload", None)
@@ -303,17 +301,24 @@ def create_print_payment_order():
 
 @print_bp.get("/order/<string:order_number>")
 def order_confirmation(order_number):
-    if not current_user.is_authenticated:
-        return redirect(url_for("account.login", next=request.url))
-
     order = db.session.scalar(
-        select(PrintOrder).where(
-            PrintOrder.order_number == order_number,
-            PrintOrder.customer_email == current_user.email,
-        )
+        select(PrintOrder).where(PrintOrder.order_number == order_number)
     )
 
     if order is None:
+        abort(404)
+
+    signed_in_owner = (
+        current_user.is_authenticated
+        and not getattr(current_user, "is_admin", False)
+        and bool(order.customer_email)
+        and order.customer_email.strip().lower()
+        == str(getattr(current_user, "email", "") or "").strip().lower()
+    )
+
+    session_owner = order.order_number in session.get("guest_print_orders", [])
+
+    if not signed_in_owner and not session_owner:
         abort(404)
 
     payment = db.session.scalar(
@@ -327,23 +332,35 @@ def order_confirmation(order_number):
 
 @print_bp.get("/files/<int:file_id>/download")
 def download_print_file(file_id):
-    if not current_user.is_authenticated:
-        abort(401)
-
     print_file = db.session.get(PrintFile, file_id)
+
     if print_file is None:
         abort(404)
 
-    if not getattr(current_user, "is_admin", False):
-        if (
-            not getattr(current_user, "email", None)
-            or print_file.order.customer_email != current_user.email
-        ):
-            abort(403)
+    is_admin = current_user.is_authenticated and getattr(
+        current_user, "is_admin", False
+    )
+
+    signed_in_owner = (
+        current_user.is_authenticated
+        and not is_admin
+        and bool(print_file.order.customer_email)
+        and print_file.order.customer_email.strip().lower()
+        == str(getattr(current_user, "email", "") or "").strip().lower()
+    )
+
+    session_owner = print_file.order.order_number in session.get(
+        "guest_print_orders", []
+    )
+
+    if not (is_admin or signed_in_owner or session_owner):
+        abort(403)
 
     try:
         storage_directory = Path(current_app.config["PRINT_FILES_FOLDER"]).resolve()
+
         file_path = Path(print_file.storage_path).resolve()
+
     except (OSError, TypeError, ValueError):
         abort(404)
 

@@ -93,9 +93,6 @@ def payment_not_received(payment_number):
 
 
 def get_customer_payment(payment_number):
-    if not current_user.is_authenticated:
-        abort(404)
-
     payment = db.session.scalar(
         select(Payment).where(
             Payment.payment_number == payment_number, Payment.payment_method == "other"
@@ -110,11 +107,25 @@ def get_customer_payment(payment_number):
     if order is None:
         abort(404)
 
-    customer_email = (order.customer_email or "").strip().lower()
-    signed_in_email = (current_user.email or "").strip().lower()
+    signed_in_owner = (
+        current_user.is_authenticated
+        and not getattr(current_user, "is_admin", False)
+        and bool(order.customer_email)
+        and order.customer_email.strip().lower()
+        == str(getattr(current_user, "email", "") or "").strip().lower()
+    )
 
-    if not customer_email or customer_email != signed_in_email:
-        abort(404)
+    if payment.shop_order is not None:
+        if not signed_in_owner:
+            abort(404)
+
+    else:
+        session_owner = payment.payment_number in session.get(
+            "guest_print_payments", []
+        )
+
+        if not signed_in_owner and not session_owner:
+            abort(404)
 
     return payment, order
 

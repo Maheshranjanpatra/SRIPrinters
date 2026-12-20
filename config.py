@@ -108,6 +108,9 @@ class Config:
 
     SECRET_KEY = os.getenv("SECRET_KEY")
     ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "").strip()
+    ADMIN_DISPLAY_NAME = (
+        os.getenv("ADMIN_DISPLAY_NAME", "Administrator").strip() or "Administrator"
+    )
     ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
     ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH", "").strip()
     ADMIN_LOGIN_MAX_ATTEMPTS = env_int("ADMIN_LOGIN_MAX_ATTEMPTS", 5)
@@ -156,8 +159,9 @@ class Config:
     )
 
     # Printing settings
-    PRICE_BW_PER_PAGE = 3.0
-    PRICE_COLOR_PER_PAGE = 10.0
+    PRICE_BW_PER_PAGE = env_float("PRICE_BW_PER_PAGE", 3.0)
+    PRICE_COLOR_PER_PAGE = env_float("PRICE_COLOR_PER_PAGE", 10.0)
+    CURRENCY_SYMBOL = os.getenv("CURRENCY_SYMBOL", "₹").strip()
 
     DEFAULT_PAPER_SIZE = os.getenv("DEFAULT_PAPER_SIZE", "A4").strip()
     DEFAULT_PRINT_SIDES = os.getenv("DEFAULT_PRINT_SIDES", "single").strip().lower()

@@ -933,3 +933,58 @@
 .up-action-btn[hidden] {
   display: none !important;
 }
+.print-customer-card {
+  padding: var(--space-lg);
+}
+
+.print-customer-note {
+  margin: -0.35rem 0 var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.print-customer-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.print-customer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.print-customer-field label {
+  color: var(--color-text-main);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.print-customer-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text-main);
+  font: inherit;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.print-customer-field input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-soft-blue);
+}
+
+@media (max-width: 640px) {
+  .print-customer-fields {
+    grid-template-columns: 1fr;
+  }
+}
