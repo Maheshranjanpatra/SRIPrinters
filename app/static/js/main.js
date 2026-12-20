@@ -918,8 +918,6 @@
         sizeText: formatSize(file.size),
       };
 
-      state.selectedPage = "all";
-
       previewCard.hidden = true;
       optionsWrapper.classList.remove("is-expanded");
       sumEmpty.hidden = false;
@@ -1220,136 +1218,6 @@
       }
     }
 
-    //     function handleIncomingFile(file) {
-    //       if (!file) return;
-    //
-    //       const ext = file.name.split(".").pop().toLowerCase();
-    //       const sizeMB = file.size / (1024 * 1024);
-    //
-    //       if (
-    //         !pCfg.acceptedExtensions.includes(ext) ||
-    //         sizeMB > pCfg.maxFileSizeMB
-    //       ) {
-    //         window.showErrorToast("upload");
-    //         return;
-    //       }
-    //
-    //       state.pendingFile = {
-    //         file,
-    //         name: file.name,
-    //         sizeText: formatSize(file.size),
-    //       };
-    //
-    //       state.uploadedDoc = null;
-    //       state.selectedPage = "all";
-    //
-    //       previewCard.hidden = true;
-    //       optionsWrapper.classList.remove("is-expanded");
-    //       sumEmpty.hidden = false;
-    //       sumDetails.hidden = true;
-    //       payBtn.disabled = true;
-    //
-    //       progFilename.textContent = file.name;
-    //       progStats.textContent = `${state.pendingFile.sizeText} · Waiting to upload`;
-    //
-    //       resetUploadProgressUI();
-    //       progCard.hidden = false;
-    //       progCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    //     }
-    //
-    //     function runRealUpload() {
-    //       if (!state.pendingFile || startUploadBtn.disabled) return;
-    //
-    //       resetUploadProgressUI();
-    //
-    //       startUploadBtn.disabled = true;
-    //       startUploadBtn.classList.add("is-uploading");
-    //       startUploadBtn.innerHTML = "Uploading document...";
-    //
-    //       statusText.textContent = "Uploading";
-    //       progressFill.classList.add("is-active");
-    //
-    //       const formData = new FormData();
-    //       formData.append("document", state.pendingFile.file);
-    //
-    //       const xhr = new XMLHttpRequest();
-    //
-    //       xhr.open("POST", "/print/api/upload");
-    //       xhr.setRequestHeader(
-    //         "X-CSRFToken",
-    //         document.querySelector('meta[name="csrf-token"]')?.content || "",
-    //       );
-    //
-    //       xhr.upload.addEventListener("progress", (event) => {
-    //         if (!event.lengthComputable) return;
-    //
-    //         const percent = Math.min(
-    //           95,
-    //           Math.round((event.loaded / event.total) * 100),
-    //         );
-    //
-    //         percentText.textContent = `${percent}%`;
-    //         progressFill.style.width = `${percent}%`;
-    //
-    //         if (percent < 35) statusText.textContent = "Uploading";
-    //         else if (percent < 75) statusText.textContent = "Transferring";
-    //         else statusText.textContent = "Processing document";
-    //       });
-    //
-    //       xhr.addEventListener("load", () => {
-    //         let data;
-    //
-    //         try {
-    //           data = JSON.parse(xhr.responseText);
-    //         } catch {
-    //           handleUploadError("The server returned an invalid response.");
-    //           return;
-    //         }
-    //
-    //         if (data.redirect) {
-    //           window.location.assign(data.redirect);
-    //           return;
-    //         }
-    //
-    //         if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
-    //           handleUploadError(data.message || "Unable to upload your document.");
-    //           return;
-    //         }
-    //
-    //         percentText.textContent = "100%";
-    //         progressFill.style.width = "100%";
-    //         progressFill.classList.remove("is-active");
-    //         progressFill.classList.add("is-success");
-    //         warningStrip.classList.add("is-collapsed");
-    //
-    //         startUploadBtn.classList.remove("is-uploading");
-    //         startUploadBtn.classList.add("is-success");
-    //         startUploadBtn.innerHTML = `
-    //           <svg class="up-draw-icon" viewBox="0 0 24 24"
-    //                fill="none" stroke="currentColor" stroke-width="2.5"
-    //                stroke-linecap="round" stroke-linejoin="round">
-    //             <path d="M5 13l4 4L19 7"></path>
-    //           </svg>
-    //           <span>Upload complete</span>
-    //         `;
-    //
-    //         finalizeUploadedDocument(data);
-    //       });
-    //
-    //       xhr.addEventListener("error", () => {
-    //         handleUploadError("Network error while uploading your document.");
-    //       });
-    //
-    //       xhr.send(formData);
-    //     }
-    //
-    //     function handleUploadError(message) {
-    //       resetUploadProgressUI();
-    //       statusText.textContent = "Upload failed";
-    //       progressFill.classList.add("is-failed");
-    //       window.showErrorToast("Upload failed", message);
-    //     }
-
     function finalizeUploadedDocument(uploadData) {
       state.uploadedDoc = {
         name: uploadData.filename,
@@ -1357,8 +1225,6 @@
         pages: Number(uploadData.page_count),
         uploadToken: uploadData.upload_token,
       };
-
-      state.selectedPage = "all";
 
       previewName.textContent = state.uploadedDoc.name;
       previewMeta.textContent = `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} · ${state.uploadedDoc.sizeText}`;
@@ -1424,7 +1290,6 @@
       state.uploadedDoc = null;
       state.oversizedFile = null;
       state.sendingOversizedFile = false;
-      state.selectedPage = "all";
 
       fileInput.value = "";
 
@@ -1434,7 +1299,12 @@
       optionsWrapper.classList.remove("is-expanded");
 
       pageSelectArea.hidden = true;
-      pageChipsRow.innerHTML = "";
+      allPagesCheckbox.checked = true;
+      customPageRange.hidden = true;
+      rangeStartInput.value = "0";
+      rangeEndInput.value = "1";
+      rangeError.hidden = true;
+      rangeError.textContent = "";
 
       sumEmpty.hidden = false;
       sumDetails.hidden = true;
@@ -1674,8 +1544,6 @@
           },
           body: JSON.stringify({
             upload_token: state.uploadedDoc.uploadToken,
-            customer_name: customerName,
-            customer_phone: customerPhone,
             page_selection: allPagesCheckbox.checked ? "all" : "range",
             page_range_start: allPagesCheckbox.checked
               ? null
