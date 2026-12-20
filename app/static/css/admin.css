@@ -657,3 +657,33 @@
   width: 20px;
   height: 20px;
 }
+.admin-input-prefix {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.admin-input-prefix > span {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  padding: 0 12px;
+  border-right: 1px solid #d7dfeb;
+  background: #eef3f9;
+  color: #445168;
+  font-weight: 800;
+}
+
+.admin-input-prefix input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none;
+  box-shadow: none !important;
+}

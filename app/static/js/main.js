@@ -1685,6 +1685,7 @@
 
     const form = document.getElementById("contact-whatsapp-form");
     const nameInput = document.getElementById("contact-name-input");
+    const signedInName = (form.dataset.customerName || "").trim();
     const msgInput = document.getElementById("contact-message-input");
     const launchBtn = document.getElementById("whatsapp-launch-btn");
     const flyingMailbox = document.getElementById("flying-mailbox");
@@ -1693,7 +1694,7 @@
       e.preventDefault();
       if (launchBtn.classList.contains("is-launching")) return;
 
-      const userName = nameInput.value.trim();
+      const userName = signedInName || nameInput.value.trim();
       const userMsg = msgInput.value.trim();
 
       if (!userName || !userMsg) {
@@ -1722,7 +1723,9 @@
 
             launchBtn.classList.remove("is-launching", "is-dots");
             flyingMailbox.classList.remove("is-gliding", "is-zooming");
-            nameInput.value = "";
+            if (!signedInName) {
+              nameInput.value = "";
+            }
             msgInput.value = "";
           }, 520);
         }, 360);

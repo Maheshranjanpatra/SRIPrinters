@@ -10,23 +10,11 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
         <h2>Printing prices</h2>
         <p>Set the prices customers see when placing print orders.</p>
       </div>
-      <span class="admin-settings-icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M6 9V3h12v6" />
-          <path
-            d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
-          />
-          <path d="M6 14h12v7H6z" />
-          <path d="M17 12h.01" />
-        </svg>
-      </span>
+      <span
+        class="admin-settings-icon"
+        data-icon="printer"
+        aria-hidden="true"
+      ></span>
     </div>
 
     <div class="admin-form-grid">
@@ -64,22 +52,11 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
         <h2>Shop information</h2>
         <p>These details are displayed across your public website.</p>
       </div>
-      <span class="admin-settings-icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M3 21h18" />
-          <path d="M5 21V7l8-4v18" />
-          <path d="M19 21V11l-6-4" />
-          <path d="M9 9v.01M9 13v.01M9 17v.01" />
-          <path d="M16 14v.01M16 17v.01" />
-        </svg>
-      </span>
+      <span
+        class="admin-settings-icon"
+        data-icon="store"
+        aria-hidden="true"
+      ></span>
     </div>
 
     <div class="admin-form-grid">
@@ -114,10 +91,10 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
           name="shop_phone"
           type="tel"
           autocomplete="tel"
-          placeholder="+91 98765 43210"
+          placeholder="+91 98765-43210"
           value="{{ records.get('shop_phone', '') }}"
         />
-        <small>Displayed on the website and used for phone calls.</small>
+        <small>Displayed as +91 XXXXX-XXXXX.</small>
       </div>
 
       <div class="admin-field">
@@ -126,10 +103,10 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
           id="whatsapp-display"
           name="shop_whatsapp_display"
           type="tel"
-          placeholder="+91 98765 43210"
+          placeholder="+91 987-654-3210"
           value="{{ records.get('shop_whatsapp_display', '') }}"
         />
-        <small>This is the number displayed to customers.</small>
+        <small>Displayed as +91 XXX-XXX-XXXX.</small>
       </div>
 
       <div class="admin-field full">
@@ -155,7 +132,7 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
       </div>
 
       <div class="admin-field">
-        <label for="shop-email">Shop email address</label>
+        <label for="shop-email">Shop Email ID</label>
         <input
           id="shop-email"
           name="shop_email"
@@ -167,29 +144,25 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
       </div>
 
       <div class="admin-field">
-        <label for="shop-instagram-handle">Instagram username</label>
-        <input
-          id="shop-instagram-handle"
-          name="shop_instagram_handle"
-          type="text"
-          placeholder="@yourusername"
-          value="{{ records.get('shop_instagram_handle', '') }}"
-        />
-        <small
-          >The profile link is generated automatically when the URL is
-          empty.</small
-        >
-      </div>
-
-      <div class="admin-field full">
-        <label for="shop-instagram-url">Instagram profile URL</label>
-        <input
-          id="shop-instagram-url"
-          name="shop_instagram_url"
-          type="url"
-          placeholder="https://www.instagram.com/yourusername/"
-          value="{{ records.get('shop_instagram_url', '') }}"
-        />
+        <label for="shop-instagram-handle">Instagram Username</label>
+        <div class="admin-input-prefix">
+          <span aria-hidden="true">@</span>
+          <input
+            id="shop-instagram-handle"
+            name="shop_instagram_handle"
+            type="text"
+            maxlength="30"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="yourusername"
+            value="{{ records.get('shop_instagram_handle', '').lstrip('@') }}"
+          />
+        </div>
+        <small>
+          Enter only your Instagram username. The profile URL will be generated
+          automatically.
+        </small>
       </div>
 
       <div class="admin-field full">
@@ -221,6 +194,7 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
   </div>
 </form>
 {% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const checkbox = document.getElementById("whatsapp-same-as-phone");
@@ -229,26 +203,78 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
 
     if (!checkbox || !phone || !whatsapp) return;
 
-    const syncNumbers = () => {
+    function getIndianDigits(value) {
+      let digits = String(value || "").replace(/\D/g, "");
+
+      if (digits.startsWith("00")) {
+        digits = digits.slice(2);
+      }
+
+      if (digits.startsWith("91") && digits.length === 12) {
+        digits = digits.slice(2);
+      }
+
+      return digits.length === 10 ? digits : null;
+    }
+
+    function formatIndianNumber(value, groups) {
+      const digits = getIndianDigits(value);
+
+      if (!digits) return null;
+
+      let offset = 0;
+
+      const parts = groups.map((length) => {
+        const part = digits.slice(offset, offset + length);
+        offset += length;
+        return part;
+      });
+
+      return `+91 ${parts.join("-")}`;
+    }
+
+    function syncWhatsApp() {
       if (checkbox.checked) {
-        whatsapp.value = phone.value;
+        whatsapp.value =
+          formatIndianNumber(phone.value, [3, 3, 4]) || phone.value;
+
         whatsapp.readOnly = true;
         whatsapp.setAttribute("aria-readonly", "true");
       } else {
         whatsapp.readOnly = false;
         whatsapp.removeAttribute("aria-readonly");
       }
-    };
+    }
 
     phone.addEventListener("input", () => {
       if (checkbox.checked) {
-        whatsapp.value = phone.value;
+        syncWhatsApp();
       }
     });
 
-    checkbox.addEventListener("change", syncNumbers);
+    phone.addEventListener("blur", () => {
+      phone.value = formatIndianNumber(phone.value, [5, 5]) || phone.value;
 
-    syncNumbers();
+      if (checkbox.checked) {
+        syncWhatsApp();
+      }
+    });
+
+    whatsapp.addEventListener("blur", () => {
+      if (!checkbox.checked) {
+        whatsapp.value =
+          formatIndianNumber(whatsapp.value, [3, 3, 4]) || whatsapp.value;
+      }
+    });
+
+    checkbox.addEventListener("change", syncWhatsApp);
+
+    phone.value = formatIndianNumber(phone.value, [5, 5]) || phone.value;
+
+    whatsapp.value =
+      formatIndianNumber(whatsapp.value, [3, 3, 4]) || whatsapp.value;
+
+    syncWhatsApp();
   });
 </script>
 {% endblock %}

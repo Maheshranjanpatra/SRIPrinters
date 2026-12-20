@@ -45,13 +45,45 @@ def normalize_phone(value, field_name):
     if digits.startswith("00"):
         digits = digits[2:]
 
-    if len(digits) == 10:
-        digits = "91" + digits
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
 
-    if not 8 <= len(digits) <= 15:
-        raise ValueError(f"Enter a valid international number for {field_name}.")
+    if len(digits) != 10:
+        raise ValueError(f"Enter a valid 10-digit Indian number for {field_name}.")
 
     return digits
+
+
+def format_indian_phone(value, number_type):
+    raw_value = str(value or "").strip()
+
+    if not raw_value:
+        return ""
+
+    digits = re.sub(r"\D", "", raw_value)
+
+    if digits.startswith("00"):
+        digits = digits[2:]
+
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+
+    if len(digits) != 10:
+        return raw_value
+
+    if number_type == "phone":
+        groups = (
+            digits[:5],
+            digits[5:],
+        )
+    else:
+        groups = (
+            digits[:3],
+            digits[3:6],
+            digits[6:],
+        )
+
+    return "+91 " + "-".join(groups)
 
 
 def validate_https_url(value, field_name, allowed_hosts=None):
@@ -106,7 +138,6 @@ def settings():
                 "shop_whatsapp_display": "SHOP_WHATSAPP_DISPLAY",
                 "shop_email": "SHOP_EMAIL",
                 "shop_instagram_handle": "SHOP_INSTAGRAM_HANDLE",
-                "shop_instagram_url": "SHOP_INSTAGRAM_URL",
                 "shop_address": "SHOP_ADDRESS",
                 "shop_map_url": "SHOP_MAP_URL",
             }
@@ -145,7 +176,6 @@ def settings():
             same_as_phone = "on" in request.form.getlist("whatsapp_same_as_phone")
 
             if same_as_phone:
-                values["shop_whatsapp_display"] = values["shop_phone"]
                 whatsapp_digits = phone_digits
             else:
                 whatsapp_digits = normalize_phone(
@@ -153,11 +183,19 @@ def settings():
                     "WhatsApp number",
                 )
 
-            instagram_handle = values["shop_instagram_handle"].strip()
+            values["shop_phone"] = format_indian_phone(
+                phone_digits,
+                "phone",
+            )
+
+            values["shop_whatsapp_display"] = format_indian_phone(
+                whatsapp_digits,
+                "whatsapp",
+            )
+
+            instagram_handle = values["shop_instagram_handle"].strip().lstrip("@")
 
             if instagram_handle:
-                instagram_handle = instagram_handle.lstrip("@")
-
                 if not re.fullmatch(
                     r"[A-Za-z0-9._]{1,30}",
                     instagram_handle,
@@ -166,18 +204,9 @@ def settings():
 
                 values["shop_instagram_handle"] = "@" + instagram_handle
 
-            instagram_url = values["shop_instagram_url"]
-
-            if instagram_url:
-                instagram_url = validate_https_url(
-                    instagram_url,
-                    "Instagram",
-                    {"instagram.com", "www.instagram.com"},
-                )
-            elif instagram_handle:
-                instagram_url = f"https://www.instagram.com/{instagram_handle}/"
-
-            values["shop_instagram_url"] = instagram_url
+            instagram_url = (
+                f"https://instagram.com/{instagram_handle}/" if instagram_handle else ""
+            )
 
             values["shop_map_url"] = validate_https_url(
                 values["shop_map_url"],
@@ -209,12 +238,17 @@ def settings():
 
             save_setting(
                 "shop_phone_raw",
-                "+" + phone_digits if phone_digits else "",
+                "+91" + phone_digits if phone_digits else "",
             )
 
             save_setting(
                 "shop_whatsapp_number",
-                whatsapp_digits,
+                "91" + whatsapp_digits if whatsapp_digits else "",
+            )
+
+            save_setting(
+                "shop_instagram_url",
+                instagram_url,
             )
 
             save_setting(
@@ -297,12 +331,42 @@ def settings():
         {key: value for key, value in stored_settings.items() if key in settings_data}
     )
 
-    same_as_phone = stored_settings.get("whatsapp_same_as_phone")
+    settings_data["shop_phone"] = format_indian_phone(
+        settings_data.get("shop_phone", ""),
+        "phone",
+    )
 
-    if same_as_phone is None:
-        same_as_phone = bool(settings_data["shop_phone"]) and stored_settings.get(
-            "shop_whatsapp_number", ""
-        ) == stored_settings.get("shop_phone_raw", "")
+    settings_data["shop_whatsapp_display"] = format_indian_phone(
+        settings_data.get("shop_whatsapp_display", ""),
+        "whatsapp",
+    )
+
+    same_as_phone_setting = stored_settings.get("whatsapp_same_as_phone")
+
+    if same_as_phone_setting is None:
+        try:
+            same_as_phone = bool(settings_data["shop_phone"]) and normalize_phone(
+                settings_data["shop_phone"],
+                "phone number",
+            ) == normalize_phone(
+                settings_data["shop_whatsapp_display"],
+                "WhatsApp number",
+            )
+        except ValueError:
+            same_as_phone = False
+    else:
+        same_as_phone = str(same_as_phone_setting).lower() in {
+            "true",
+            "1",
+            "yes",
+            "on",
+        }
+
+    if same_as_phone:
+        settings_data["shop_whatsapp_display"] = format_indian_phone(
+            settings_data["shop_phone"],
+            "whatsapp",
+        )
 
     return render_template(
         "admin/settings.html",

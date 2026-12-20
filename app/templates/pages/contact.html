@@ -1,9 +1,5 @@
-{% extends "base.html" %}
-
-{% block title %}Contact Us — SRI Printers{% endblock %}
-{% block page_id %}contact{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Contact Us — SRI Printers{% endblock
+%} {% block page_id %}contact{% endblock %} {% block content %}
 <div class="container">
   <header class="page-header reveal-up">
     <div class="eyebrow-label" id="contact-eyebrow"></div>
@@ -13,25 +9,61 @@
 
   <div class="phi-grid-major-minor">
     <!-- Left 61.8% Inquiry Form -->
-    <form class="surface-card contact-form-card reveal-up" id="contact-whatsapp-form" novalidate>
+    <form
+      class="surface-card contact-form-card reveal-up"
+      id="contact-whatsapp-form"
+      data-customer-name="{{ contact_customer_name }}"
+      novalidate
+    >
       <div>
         <span class="option-group-label">Inquiry Type</span>
         <div class="inquiry-grid" id="inquiry-type-grid"></div>
       </div>
 
-      <div class="form-field-group">
-        <label class="form-field-label" for="contact-name-input" id="contact-name-label"></label>
+      <div
+        class="form-field-group"
+        id="contact-name-field"
+        {%
+        if
+        contact_customer_name
+        %}hidden{%
+        endif
+        %}
+      >
+        <label
+          class="form-field-label"
+          for="contact-name-input"
+          id="contact-name-label"
+        ></label>
         <input
           type="text"
           class="form-input"
           id="contact-name-input"
-          required
+          name="customer_name"
           autocomplete="name"
+          value="{{ contact_customer_name }}"
+          {%
+          if
+          not
+          contact_customer_name
+          %}required{%
+          endif
+          %}
         />
       </div>
 
+      {% if contact_customer_name %}
+      <p class="contact-authenticated-note">
+        Sending as <strong>{{ contact_customer_name }}</strong>
+      </p>
+      {% endif %}
+
       <div class="form-field-group">
-        <label class="form-field-label" for="contact-message-input" id="contact-message-label"></label>
+        <label
+          class="form-field-label"
+          for="contact-message-input"
+          id="contact-message-label"
+        ></label>
         <textarea
           class="form-textarea"
           id="contact-message-input"
@@ -39,7 +71,11 @@
         ></textarea>
       </div>
 
-      <button type="submit" class="whatsapp-launch-btn" id="whatsapp-launch-btn">
+      <button
+        type="submit"
+        class="whatsapp-launch-btn"
+        id="whatsapp-launch-btn"
+      >
         <span class="launch-idle-row">
           <span data-icon="whatsapp" aria-hidden="true"></span>
           <span id="contact-submit-label"></span>
@@ -52,14 +88,26 @@
           <span class="launch-dot"></span>
         </span>
 
-        <span class="flying-mailbox" id="flying-mailbox" data-icon="mailbox" aria-hidden="true"></span>
+        <span
+          class="flying-mailbox"
+          id="flying-mailbox"
+          data-icon="mailbox"
+          aria-hidden="true"
+        ></span>
       </button>
     </form>
 
     <!-- Right 38.2% Info Sidebar -->
-    <aside class="contact-info-sidebar reveal-up" style="transition-delay: 0.1s;">
+    <aside
+      class="contact-info-sidebar reveal-up"
+      style="transition-delay: 0.1s"
+    >
       <div class="sidebar-heading-row">
-        <span class="sidebar-chat-badge" data-icon="chat" aria-hidden="true"></span>
+        <span
+          class="sidebar-chat-badge"
+          data-icon="chat"
+          aria-hidden="true"
+        ></span>
         <h2 class="sidebar-heading" id="sidebar-heading"></h2>
       </div>
 
@@ -72,12 +120,20 @@
         class="sidebar-whatsapp-card"
         id="sidebar-direct-wa"
       >
-        <span class="sidebar-wa-icon" data-icon="whatsapp" aria-hidden="true"></span>
+        <span
+          class="sidebar-wa-icon"
+          data-icon="whatsapp"
+          aria-hidden="true"
+        ></span>
         <span class="sidebar-wa-text">
           <span class="sidebar-wa-title" id="sidebar-wa-title"></span>
           <span class="sidebar-wa-sub" id="sidebar-wa-number"></span>
         </span>
-        <span class="contact-row-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+        <span
+          class="contact-row-arrow"
+          data-icon="arrowRight"
+          aria-hidden="true"
+        ></span>
       </a>
 
       <div class="sidebar-divider"></div>
