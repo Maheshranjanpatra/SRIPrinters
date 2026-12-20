@@ -16,6 +16,7 @@ from flask import (
 )
 from flask_login import current_user
 from sqlalchemy import select
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.extensions import db
 from app.models.payment import Payment
@@ -76,10 +77,26 @@ def upload_document():
     if auth_error:
         return auth_error
 
-    uploaded_file = request.files.get("document")
+    try:
+        uploaded_file = request.files.get("document")
+    except RequestEntityTooLarge:
+        return jsonify(
+            {
+                "success": False,
+                "message": (
+                    f"File exceeds the maximum size of "
+                    f"{current_app.config['MAX_PRINT_FILE_SIZE_MB']} MB."
+                ),
+            }
+        ), 413
 
     if uploaded_file is None:
-        return jsonify({"success": False, "message": "Select a document first."}), 400
+        return jsonify(
+            {
+                "success": False,
+                "message": "Select a document first.",
+            }
+        ), 400
 
     stored_filename = None
 

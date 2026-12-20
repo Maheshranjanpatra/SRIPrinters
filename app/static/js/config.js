@@ -186,7 +186,8 @@ window.SITE_CONFIG = {
       "jpeg",
       "png",
     ],
-    maxFileSizeMB: 25,
+    maxFileSizeMB:
+      Number(window.PUBLIC_CONTACT_CONFIG.maxPrintFileSizeMB) || 25,
     maxCopies: 99,
     deliveryNote: "Same-day delivery available",
     pricing: {

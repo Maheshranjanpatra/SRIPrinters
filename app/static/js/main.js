@@ -510,11 +510,12 @@
      ------------------------------------------------------------------------ */
   let errorDismissTimer = null;
 
-  window.showErrorToast = function (typeOrTitle, customMessage) {
+  window.showErrorToast = function (typeOrTitle, customMessage, options = {}) {
     const toast = document.getElementById("global-error-toast");
     const titleEl = document.getElementById("error-toast-title");
     const msgEl = document.getElementById("error-toast-message");
     const progressEl = document.getElementById("error-progress-fill");
+    const oversizeAction = document.getElementById("print-oversize-send-btn");
 
     if (!toast || !titleEl || !msgEl) return;
 
@@ -529,11 +530,18 @@
     titleEl.textContent = title;
     msgEl.textContent = message;
 
-    if (errorDismissTimer) {
-      clearTimeout(errorDismissTimer);
+    if (oversizeAction) {
+      oversizeAction.hidden = true;
+      oversizeAction.disabled = false;
+      oversizeAction.classList.remove("is-launching", "is-dots");
     }
 
-    /* Reset SVG stroke animations & progress countdown */
+    if (errorDismissTimer) {
+      clearTimeout(errorDismissTimer);
+      errorDismissTimer = null;
+    }
+
+    toast.hidden = false;
     toast.classList.remove("is-visible", "is-exiting");
     void toast.offsetWidth;
 
@@ -541,16 +549,51 @@
       progressEl.style.transition = "none";
       progressEl.style.transform = "scaleX(1)";
       void progressEl.offsetWidth;
+
       progressEl.style.transition = "transform 6s linear";
       progressEl.style.transform = "scaleX(0)";
     }
 
     toast.classList.add("is-visible");
 
-    errorDismissTimer = setTimeout(() => {
+    if (options.sticky) {
+      if (progressEl) {
+        progressEl.style.transition = "none";
+        progressEl.style.transform = "scaleX(1)";
+      }
+
+      return;
+    }
+
+    errorDismissTimer = window.setTimeout(() => {
       dismissErrorToast();
     }, 6000);
   };
+
+  function dismissErrorToast() {
+    const toast = document.getElementById("global-error-toast");
+    const oversizeAction = document.getElementById("print-oversize-send-btn");
+
+    if (!toast) return;
+
+    if (errorDismissTimer) {
+      clearTimeout(errorDismissTimer);
+      errorDismissTimer = null;
+    }
+
+    toast.classList.remove("is-visible");
+    toast.classList.add("is-exiting");
+
+    window.setTimeout(() => {
+      if (!toast.classList.contains("is-visible")) {
+        toast.hidden = true;
+
+        if (oversizeAction) {
+          oversizeAction.hidden = true;
+        }
+      }
+    }, 340);
+  }
 
   function dismissErrorToast() {
     const toast = document.getElementById("global-error-toast");
@@ -755,6 +798,11 @@
       sides: "single",
       copies: 1,
       paymentSubmitting: false,
+      uploadInProgress: false,
+      uploadRequest: null,
+      uploadSequence: 0,
+      oversizedFile: null,
+      sendingOversizedFile: false,
     };
 
     const uploadZone = document.getElementById("upload-zone-card");
@@ -769,6 +817,9 @@
     const progressFill = document.getElementById("up-progress-fill");
     const warningStrip = document.getElementById("up-warning-strip");
     const startUploadBtn = document.getElementById("start-upload-btn");
+
+    const oversizeSendBtn = document.getElementById("print-oversize-send-btn");
+    const oversizeMailbox = document.getElementById("print-oversize-mailbox");
 
     const previewCard = document.getElementById("doc-preview-card");
     const previewName = document.getElementById("preview-doc-name");
@@ -807,9 +858,363 @@
       progressFill.style.width = "0%";
       progressFill.className = "up-fill";
       warningStrip.classList.remove("is-collapsed");
+
+      startUploadBtn.hidden = true;
       startUploadBtn.disabled = false;
       startUploadBtn.className = "up-action-btn";
-      startUploadBtn.innerHTML = `<span class="up-arrow-icon">${ICONS.arrowUp}</span><span>Start upload</span>`;
+      startUploadBtn.innerHTML = `<span>Retry upload</span>`;
+    }
+
+    function handleIncomingFile(file) {
+      if (!file) return;
+
+      if (state.oversizedFile) {
+        dismissErrorToast();
+      }
+
+      clearUploadedDocument();
+
+      const ext = file.name.split(".").pop().toLowerCase();
+      const maxBytes = Number(pCfg.maxFileSizeMB) * 1024 * 1024;
+
+      if (file.size > maxBytes) {
+        state.oversizedFile = file;
+
+        window.showErrorToast(
+          "File too large",
+          `${file.name} is ${formatSize(file.size)}. The online print upload limit is ${pCfg.maxFileSizeMB} MB. Send it through WhatsApp instead.`,
+          { sticky: true },
+        );
+
+        if (oversizeSendBtn) {
+          oversizeSendBtn.hidden = false;
+        }
+
+        return;
+      }
+
+      if (!pCfg.acceptedExtensions.includes(ext)) {
+        window.showErrorToast(
+          "Unsupported file",
+          `The .${ext} format is not supported. Accepted formats: ${pCfg.acceptedExtensions.join(", ")}.`,
+        );
+        return;
+      }
+
+      if (file.size <= 0) {
+        window.showErrorToast(
+          "Empty file",
+          "The selected document is empty. Choose another file.",
+        );
+        return;
+      }
+
+      state.pendingFile = {
+        file,
+        name: file.name,
+        sizeText: formatSize(file.size),
+      };
+
+      state.selectedPage = "all";
+
+      previewCard.hidden = true;
+      optionsWrapper.classList.remove("is-expanded");
+      sumEmpty.hidden = false;
+      sumDetails.hidden = true;
+      payBtn.disabled = true;
+
+      progFilename.textContent = file.name;
+      progStats.textContent = `${state.pendingFile.sizeText} · Uploading automatically`;
+
+      resetUploadProgressUI();
+
+      progCard.hidden = false;
+      progCard.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+
+      window.requestAnimationFrame(() => {
+        if (state.pendingFile && state.pendingFile.file === file) {
+          runRealUpload();
+        }
+      });
+    }
+
+    function runRealUpload() {
+      if (!state.pendingFile || state.uploadInProgress) return;
+
+      resetUploadProgressUI();
+
+      state.uploadInProgress = true;
+
+      const uploadId = ++state.uploadSequence;
+
+      startUploadBtn.hidden = true;
+      startUploadBtn.disabled = true;
+
+      startUploadBtn.classList.add("is-uploading");
+      startUploadBtn.innerHTML = `<span>Uploading document...</span>`;
+
+      statusText.textContent = "Uploading";
+      progressFill.classList.add("is-active");
+
+      const formData = new FormData();
+      formData.append("document", state.pendingFile.file);
+
+      const xhr = new XMLHttpRequest();
+
+      xhr.open("POST", "/print/api/upload");
+
+      xhr.setRequestHeader(
+        "X-CSRFToken",
+        document.querySelector('meta[name="csrf-token"]')?.content || "",
+      );
+
+      xhr.upload.addEventListener("progress", (event) => {
+        if (uploadId !== state.uploadSequence) return;
+        if (!event.lengthComputable) return;
+
+        const percent = Math.min(
+          95,
+          Math.round((event.loaded / event.total) * 100),
+        );
+
+        percentText.textContent = `${percent}%`;
+        progressFill.style.width = `${percent}%`;
+
+        if (percent < 35) {
+          statusText.textContent = "Uploading";
+        } else if (percent < 75) {
+          statusText.textContent = "Transferring";
+        } else {
+          statusText.textContent = "Processing document";
+        }
+      });
+
+      xhr.addEventListener("load", () => {
+        if (uploadId !== state.uploadSequence) return;
+
+        state.uploadRequest = null;
+        state.uploadInProgress = false;
+
+        let data;
+
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {
+          handleUploadError("The server returned an invalid response.");
+          return;
+        }
+
+        if (data.redirect) {
+          window.location.assign(data.redirect);
+          return;
+        }
+
+        if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
+          handleUploadError(data.message || "Unable to upload your document.");
+          return;
+        }
+
+        percentText.textContent = "100%";
+        progressFill.style.width = "100%";
+
+        progressFill.classList.remove("is-active");
+        progressFill.classList.add("is-success");
+
+        statusText.textContent = "Upload complete";
+        warningStrip.classList.add("is-collapsed");
+
+        progStats.textContent = `${formatSize(data.file_size)} · Upload complete`;
+
+        finalizeUploadedDocument(data);
+      });
+
+      xhr.addEventListener("error", () => {
+        if (uploadId !== state.uploadSequence) return;
+
+        state.uploadRequest = null;
+        state.uploadInProgress = false;
+
+        handleUploadError("Network error while uploading your document.");
+      });
+
+      state.uploadRequest = xhr;
+      xhr.send(formData);
+    }
+
+    function handleUploadError(message) {
+      state.uploadInProgress = false;
+      state.uploadRequest = null;
+
+      resetUploadProgressUI();
+
+      statusText.textContent = "Upload failed";
+      progressFill.classList.add("is-failed");
+
+      progStats.textContent = `${state.pendingFile?.sizeText || ""} · Upload failed`;
+
+      startUploadBtn.hidden = false;
+      startUploadBtn.disabled = false;
+      startUploadBtn.className = "up-action-btn is-failed";
+      startUploadBtn.innerHTML = `<span>Retry upload</span>`;
+
+      window.showErrorToast("Upload failed", message);
+    }
+
+    function sendOversizedFile() {
+      const file = state.oversizedFile;
+
+      if (
+        !file ||
+        state.sendingOversizedFile ||
+        !oversizeSendBtn ||
+        !oversizeMailbox
+      ) {
+        return;
+      }
+
+      const whatsappNumber = String(CFG.contact.whatsappNumber || "").replace(
+        /\D/g,
+        "",
+      );
+
+      const message = [
+        `Hello ${CFG.brand.name},`,
+        "I want to place a print order.",
+        `File: ${file.name}`,
+        `Size: ${formatSize(file.size)}`,
+        "This document is larger than the website's online upload limit.",
+        "Please help me arrange printing. If the document was not attached automatically, I will attach it in this chat.",
+      ].join("\n");
+
+      const whatsappUrl = whatsappNumber
+        ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+        : "";
+
+      let sharePromise = null;
+
+      try {
+        if (
+          typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [file] })
+        ) {
+          sharePromise = navigator.share({
+            files: [file],
+            title: `Print request - ${file.name}`,
+            text: message,
+          });
+        }
+      } catch (error) {
+        console.warn("File sharing is unavailable:", error);
+      }
+
+      let fallbackWindow = null;
+
+      if (!sharePromise) {
+        if (!whatsappUrl) {
+          window.showErrorToast(
+            "WhatsApp unavailable",
+            "The shop WhatsApp number has not been configured. Please contact the shop.",
+          );
+          return;
+        }
+
+        fallbackWindow = window.open("about:blank", "_blank");
+
+        if (fallbackWindow) {
+          fallbackWindow.opener = null;
+        }
+      }
+
+      state.sendingOversizedFile = true;
+
+      oversizeSendBtn.disabled = true;
+      oversizeSendBtn.classList.add("is-launching", "is-dots");
+
+      let animationFinished = false;
+      let shareResult = sharePromise ? null : "fallback";
+      let navigationHandled = false;
+
+      function finishSending() {
+        if (!animationFinished || navigationHandled) return;
+        if (sharePromise && shareResult === null) return;
+
+        navigationHandled = true;
+
+        state.sendingOversizedFile = false;
+
+        oversizeSendBtn.disabled = false;
+        oversizeSendBtn.classList.remove("is-launching", "is-dots");
+
+        oversizeMailbox.classList.remove("is-gliding", "is-zooming");
+
+        if (sharePromise) {
+          if (shareResult === "shared") {
+            dismissErrorToast();
+            return;
+          }
+
+          if (shareResult === "cancelled") {
+            return;
+          }
+
+          if (shareResult === "failed") {
+            if (whatsappUrl) {
+              dismissErrorToast();
+              window.location.assign(whatsappUrl);
+            } else {
+              window.showErrorToast(
+                "Unable to share the file",
+                "File sharing failed, and the shop WhatsApp number is not configured.",
+              );
+            }
+
+            return;
+          }
+        }
+
+        dismissErrorToast();
+
+        if (fallbackWindow && !fallbackWindow.closed) {
+          fallbackWindow.location.href = whatsappUrl;
+        } else {
+          window.location.assign(whatsappUrl);
+        }
+      }
+
+      window.setTimeout(() => {
+        oversizeSendBtn.classList.remove("is-dots");
+        oversizeMailbox.classList.add("is-gliding");
+
+        window.setTimeout(() => {
+          oversizeMailbox.classList.remove("is-gliding");
+          oversizeMailbox.classList.add("is-zooming");
+
+          window.setTimeout(() => {
+            oversizeMailbox.classList.remove("is-zooming");
+
+            animationFinished = true;
+            finishSending();
+          }, 520);
+        }, 360);
+      }, 950);
+
+      if (sharePromise) {
+        Promise.resolve(sharePromise)
+          .then(() => {
+            shareResult = "shared";
+            finishSending();
+          })
+          .catch((error) => {
+            shareResult =
+              error && error.name === "AbortError" ? "cancelled" : "failed";
+
+            finishSending();
+          });
+      }
     }
 
     function handleIncomingFile(file) {
@@ -1003,6 +1408,18 @@
     function clearUploadedDocument() {
       const uploadToken = state.uploadedDoc?.uploadToken;
 
+      state.uploadSequence += 1;
+
+      if (
+        state.uploadRequest &&
+        state.uploadRequest.readyState !== XMLHttpRequest.DONE
+      ) {
+        state.uploadRequest.abort();
+      }
+
+      state.uploadRequest = null;
+      state.uploadInProgress = false;
+
       if (uploadToken) {
         fetch("/print/api/upload/cancel", {
           method: "POST",
@@ -1012,17 +1429,23 @@
             "X-CSRFToken":
               document.querySelector('meta[name="csrf-token"]')?.content || "",
           },
-          body: JSON.stringify({ upload_token: uploadToken }),
+          body: JSON.stringify({
+            upload_token: uploadToken,
+          }),
         }).catch(() => {});
       }
 
       state.pendingFile = null;
       state.uploadedDoc = null;
+      state.oversizedFile = null;
+      state.sendingOversizedFile = false;
       state.selectedPage = "all";
 
       fileInput.value = "";
+
       progCard.hidden = true;
       previewCard.hidden = true;
+
       optionsWrapper.classList.remove("is-expanded");
 
       pageSelectArea.hidden = true;
@@ -1030,8 +1453,21 @@
 
       sumEmpty.hidden = false;
       sumDetails.hidden = true;
+
       payBtn.disabled = true;
       payCaption.textContent = "";
+
+      resetUploadProgressUI();
+
+      if (oversizeSendBtn) {
+        oversizeSendBtn.hidden = true;
+        oversizeSendBtn.disabled = false;
+        oversizeSendBtn.classList.remove("is-launching", "is-dots");
+      }
+
+      if (oversizeMailbox) {
+        oversizeMailbox.classList.remove("is-gliding", "is-zooming");
+      }
     }
 
     function updateOrderSummary() {
@@ -1090,8 +1526,12 @@
     });
 
     startUploadBtn.addEventListener("click", runRealUpload);
-    removeDocBtn.addEventListener("click", clearUploadedDocument);
 
+    if (oversizeSendBtn) {
+      oversizeSendBtn.addEventListener("click", sendOversizedFile);
+    }
+
+    removeDocBtn.addEventListener("click", clearUploadedDocument);
     /* Option Toggles & Copies Stepper */
     document
       .querySelectorAll("#color-mode-group .option-toggle-btn")

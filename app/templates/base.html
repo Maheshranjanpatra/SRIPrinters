@@ -59,7 +59,8 @@
         "address": website_config.get("SHOP_ADDRESS", ""),
         "mapsUrl": website_config.get("SHOP_MAP_URL", ""),
         "printBwPrice": website_config.get("PRICE_BW_PER_PAGE", 3),
-        "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10)
+        "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10),
+        "maxPrintFileSizeMB": website_config.get("MAX_PRINT_FILE_SIZE_MB", 25)
       } | tojson }};
     </script>
 

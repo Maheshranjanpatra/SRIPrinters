@@ -171,7 +171,9 @@
   width: 0%;
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
-  transition: width 0.25s ease, background-color 0.35s ease;
+  transition:
+    width 0.25s ease,
+    background-color 0.35s ease;
   overflow: hidden;
 }
 
@@ -189,8 +191,12 @@
 }
 
 @keyframes upProgressShimmer {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .up-fill.is-success {
@@ -241,7 +247,7 @@
   min-height: 48px;
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: 700;
   font-size: 0.95rem;
   display: inline-flex;
@@ -255,8 +261,9 @@
     box-shadow 0.26s ease;
 }
 
-[data-theme="dark"] .up-action-btn:not(.is-uploading):not(.is-success):not(.is-failed) {
-  color: #0B1220;
+[data-theme="dark"]
+  .up-action-btn:not(.is-uploading):not(.is-success):not(.is-failed) {
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -283,7 +290,7 @@
 
 .up-action-btn.is-success {
   background-color: var(--color-mint);
-  color: #0F1C3D;
+  color: #0f1c3d;
 }
 
 .up-action-btn.is-failed {
@@ -431,11 +438,11 @@
 .page-chip.is-active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 [data-theme="dark"] .page-chip.is-active {
-  color: #0B1220;
+  color: #0b1220;
 }
 
 /* Collapsible Print Options Card (Zero Height Before File Upload) */
@@ -500,12 +507,12 @@
 .option-toggle-btn.is-active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   box-shadow: var(--shadow-sm);
 }
 
 [data-theme="dark"] .option-toggle-btn.is-active {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -527,7 +534,9 @@
   justify-content: center;
   font-weight: 700;
   color: var(--color-text-main);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .stepper-btn:hover:not(:disabled) {
@@ -662,7 +671,7 @@
   height: 50px;
   border-radius: 25px;
   background-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   font-weight: 700;
   font-size: 0.96rem;
   display: inline-flex;
@@ -677,7 +686,7 @@
 }
 
 [data-theme="dark"] .morph-pay-btn:not(.is-success):not(.is-failed) {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -726,7 +735,7 @@
 
 .morph-pay-btn.is-success {
   background-color: var(--color-mint);
-  color: #0F1C3D;
+  color: #0f1c3d;
 }
 
 .morph-pay-btn.is-failed {
@@ -740,7 +749,9 @@
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .morph-pay-btn.is-circle .pay-idle-content {
@@ -788,8 +799,15 @@
 }
 
 @keyframes dotCalmBreath {
-  0%, 100% { transform: translateY(0); opacity: 0.65; }
-  50% { transform: translateY(-5px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
 }
 
 /* Self-Drawing Smiling or Sad Face Inside Morphing Circle */
@@ -911,4 +929,7 @@
 .step-card-desc {
   font-size: 0.88rem;
   color: var(--color-text-secondary);
+}
+.up-action-btn[hidden] {
+  display: none !important;
 }

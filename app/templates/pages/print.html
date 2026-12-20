@@ -1,13 +1,7 @@
-{% extends "base.html" %}
-
-{% block title %}Print Studio — SRI Printers{% endblock %}
-{% block page_id %}print{% endblock %}
-
-{% block head_extra %}
-<meta name="csrf-token" content="{{ csrf_token() }}">
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Print Studio — SRI Printers{%
+endblock %} {% block page_id %}print{% endblock %} {% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}" />
+{% endblock %} {% block content %}
 <div class="container">
   <header class="page-header reveal-up">
     <div class="eyebrow-label" id="print-eyebrow"></div>
@@ -18,32 +12,61 @@
   <div class="phi-grid-major-minor">
     <!-- Left 61.8% Workspace -->
     <div class="print-workspace-left">
-      <div class="surface-card upload-zone-card reveal-up" id="upload-zone-card">
+      <div
+        class="surface-card upload-zone-card reveal-up"
+        id="upload-zone-card"
+      >
         <input type="file" id="doc-file-input" hidden />
 
-        <div class="upload-waiting-icon" data-icon="uploadTray" aria-hidden="true"></div>
+        <div
+          class="upload-waiting-icon"
+          data-icon="uploadTray"
+          aria-hidden="true"
+        ></div>
         <h2 class="upload-zone-title">Drop your document here</h2>
-        <p class="upload-zone-sub">or choose a file from your phone or computer</p>
+        <p class="upload-zone-sub">
+          or choose a file from your phone or computer
+        </p>
 
         <div>
           <span class="accepted-formats-pill" id="accepted-formats-pill"></span>
         </div>
 
-        <button type="button" class="btn-primary" id="choose-file-btn" data-ripple-white>
+        <button
+          type="button"
+          class="btn-primary"
+          id="choose-file-btn"
+          data-ripple-white
+        >
           <span>Choose file</span>
-          <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
+          <span
+            class="btn-arrow"
+            data-icon="arrowRight"
+            aria-hidden="true"
+          ></span>
         </button>
       </div>
 
       <!-- Active Upload Progress Card -->
-      <div class="surface-card upload-progress-card" id="upload-progress-card" hidden>
+      <div
+        class="surface-card upload-progress-card"
+        id="upload-progress-card"
+        hidden
+      >
         <div class="up-prog-header">
           <h3>Document Transfer</h3>
-          <p>Review your file below and start the transfer to configure print options.</p>
+          <p>
+            Your document uploads automatically after you select it. Keep this
+            page open until the transfer finishes.
+          </p>
         </div>
 
         <div class="up-file-summary">
-          <div class="up-file-thumb" data-icon="document" aria-hidden="true"></div>
+          <div
+            class="up-file-thumb"
+            data-icon="document"
+            aria-hidden="true"
+          ></div>
           <div class="up-file-meta">
             <div class="up-file-name" id="up-prog-filename"></div>
             <div class="up-file-stats" id="up-prog-filestats"></div>
@@ -52,7 +75,9 @@
 
         <div>
           <div class="up-progress-meta">
-            <span class="up-status-text" id="up-status-text">Ready to upload</span>
+            <span class="up-status-text" id="up-status-text"
+              >Ready to upload</span
+            >
             <span class="up-percent-text" id="up-percent-text">0%</span>
           </div>
           <div class="up-track">
@@ -62,12 +87,19 @@
 
         <div class="up-warning-strip" id="up-warning-strip">
           <span data-icon="info" aria-hidden="true"></span>
-          <span>Please keep this tab open until your document finishes uploading.</span>
+          <span
+            >Please keep this tab open until your document finishes
+            uploading.</span
+          >
         </div>
 
-        <button type="button" class="up-action-btn" id="start-upload-btn">
-          <span class="up-arrow-icon" data-icon="arrowUp" aria-hidden="true"></span>
-          <span>Start upload</span>
+        <button
+          type="button"
+          class="up-action-btn"
+          id="start-upload-btn"
+          hidden
+        >
+          <span>Retry upload</span>
         </button>
       </div>
 
@@ -85,7 +117,9 @@
             <div class="doc-meta" id="preview-doc-meta"></div>
           </div>
 
-          <button type="button" class="quiet-pill-btn" id="remove-doc-btn">Remove</button>
+          <button type="button" class="quiet-pill-btn" id="remove-doc-btn">
+            Remove
+          </button>
         </div>
 
         <div class="page-select-area" id="page-select-area" hidden>
@@ -102,11 +136,19 @@
           <div>
             <span class="option-group-label">Ink Colour</span>
             <div class="option-toggle-grid" id="color-mode-group">
-              <button type="button" class="option-toggle-btn is-active" data-color="bw">
+              <button
+                type="button"
+                class="option-toggle-btn is-active"
+                data-color="bw"
+              >
                 <span data-icon="halfCircle" aria-hidden="true"></span>
                 <span>Black and white</span>
               </button>
-              <button type="button" class="option-toggle-btn" data-color="color">
+              <button
+                type="button"
+                class="option-toggle-btn"
+                data-color="color"
+              >
                 <span data-icon="fullCircle" aria-hidden="true"></span>
                 <span>Colour</span>
               </button>
@@ -116,11 +158,19 @@
           <div>
             <span class="option-group-label">Paper Sides</span>
             <div class="option-toggle-grid" id="sides-group">
-              <button type="button" class="option-toggle-btn is-active" data-sides="single">
+              <button
+                type="button"
+                class="option-toggle-btn is-active"
+                data-sides="single"
+              >
                 <span data-icon="singlePage" aria-hidden="true"></span>
                 <span>Single-sided</span>
               </button>
-              <button type="button" class="option-toggle-btn" data-sides="double">
+              <button
+                type="button"
+                class="option-toggle-btn"
+                data-sides="double"
+              >
                 <span data-icon="doublePage" aria-hidden="true"></span>
                 <span>Double-sided</span>
               </button>
@@ -130,9 +180,24 @@
           <div>
             <span class="option-group-label">Number of Copies</span>
             <div class="copies-stepper">
-              <button type="button" class="stepper-btn" id="copies-minus-btn" aria-label="Decrease copies" disabled>-</button>
+              <button
+                type="button"
+                class="stepper-btn"
+                id="copies-minus-btn"
+                aria-label="Decrease copies"
+                disabled
+              >
+                -
+              </button>
               <span class="stepper-value" id="copies-value">1</span>
-              <button type="button" class="stepper-btn" id="copies-plus-btn" aria-label="Increase copies">+</button>
+              <button
+                type="button"
+                class="stepper-btn"
+                id="copies-plus-btn"
+                aria-label="Increase copies"
+              >
+                +
+              </button>
             </div>
           </div>
         </div>
@@ -140,11 +205,15 @@
     </div>
 
     <!-- Right 38.2% Sticky Order Summary -->
-    <aside class="surface-card order-summary-card reveal-up" style="transition-delay: 0.1s;">
+    <aside
+      class="surface-card order-summary-card reveal-up"
+      style="transition-delay: 0.1s"
+    >
       <h2 class="summary-title">Order Summary</h2>
 
       <div class="summary-empty-box" id="summary-empty-box">
-        Upload a document on the left to view live per-page pricing and complete your order.
+        Upload a document on the left to view live per-page pricing and complete
+        your order.
       </div>
 
       <div class="summary-details" id="summary-details" hidden>
@@ -183,7 +252,12 @@
       </div>
 
       <div class="pay-button-stage">
-        <button type="button" class="morph-pay-btn" id="proceed-pay-btn" disabled>
+        <button
+          type="button"
+          class="morph-pay-btn"
+          id="proceed-pay-btn"
+          disabled
+        >
           <span class="pay-idle-content">
             <span>Proceed to pay</span>
             <span data-icon="arrowRight" aria-hidden="true"></span>
@@ -195,10 +269,18 @@
             <span class="pay-dot"></span>
           </span>
 
-          <span class="pay-face-wrap" id="pay-face-wrap" aria-hidden="true"></span>
+          <span
+            class="pay-face-wrap"
+            id="pay-face-wrap"
+            aria-hidden="true"
+          ></span>
         </button>
 
-        <div class="pay-status-caption" id="pay-status-caption" aria-live="polite"></div>
+        <div
+          class="pay-status-caption"
+          id="pay-status-caption"
+          aria-live="polite"
+        ></div>
       </div>
     </aside>
   </div>
