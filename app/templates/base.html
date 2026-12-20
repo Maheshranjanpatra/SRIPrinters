@@ -1,67 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}SRI Printers — Your Everyday Convenience Hub{% endblock %}</title>
-  <meta
-    name="description"
-    content="{% block meta_description %}Fast document printing, curated stationery essentials, and guided online services right in your neighborhood.{% endblock %}"
-  />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}SRI Printers — Your Everyday Convenience Hub{% endblock
+      %}
+    </title>
+    <meta
+      name="description"
+      content="{% block meta_description %}Fast document printing, curated stationery essentials, and guided online services right in your neighborhood.{% endblock %}"
+    />
 
-  <script>
-    (function () {
-      try {
-        var savedTheme = localStorage.getItem("sri_printers_theme_v1");
-        if (savedTheme === "dark" || savedTheme === "light") {
-          document.documentElement.setAttribute("data-theme", savedTheme);
-        }
-      } catch (e) {}
-    })();
-  </script>
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("sri_printers_theme_v1");
+          if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", savedTheme);
+          }
+        } catch (e) {}
+      })();
+    </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-  <link
-    rel="stylesheet"
-    href="{{ url_for('static', filename='css/main.css') if url_for is defined else '../static/css/main.css' }}"
-  />
-  {% block head_extra %}{% endblock %}
-</head>
-<body data-page="{% block page_id %}home{% endblock %}">
-  {% include "partials/navbar.html" %}
-  {% include "partials/skeleton.html" %}
-  {% include "partials/error_toast.html" %}
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/main.css') if url_for is defined else '../static/css/main.css' }}"
+    />
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body data-page="{% block page_id %}home{% endblock %}">
+    {% include "partials/navbar.html" %} {% include "partials/skeleton.html" %}
+    {% include "partials/error_toast.html" %}
 
-  <main class="page-shell is-loading" id="main-content">
-    {% block content %}{% endblock %}
-  </main>
+    <main class="page-shell is-loading" id="main-content">
+      {% block content %}{% endblock %}
+    </main>
 
-  {% include "partials/footer.html" %}
-  <script>
-    window.PUBLIC_CONTACT_CONFIG = {{ {
-      "shopName": website_config.get("SHOP_NAME", ""),
-      "phoneDisplay": website_config.get("SHOP_PHONE", ""),
-      "phoneRaw": website_config.get("SHOP_PHONE", ""),
-      "whatsappDisplay": website_config.get("SHOP_WHATSAPP_DISPLAY", ""),
-      "whatsappNumber": website_config.get("SHOP_WHATSAPP_NUMBER", ""),
-      "email": website_config.get("SHOP_EMAIL", ""),
-      "instagramHandle": website_config.get("SHOP_INSTAGRAM_HANDLE", ""),
-      "instagramUrl": website_config.get("SHOP_INSTAGRAM_URL", ""),
-      "address": website_config.get("SHOP_ADDRESS", ""),
-      "mapsUrl": website_config.get("SHOP_MAP_URL", ""),
-      "printBwPrice": website_config.get("PRICE_BW_PER_PAGE", 3),
-      "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10)
-    } | tojson }};
-  </script>
+    {% include "partials/footer.html" %}
+    <script>
+      window.PUBLIC_CONTACT_CONFIG = {{ {
+        "shopName": website_config.get("SHOP_NAME", ""),
+        "shopTagline": website_config.get("SHOP_TAGLINE", ""),
+        "phoneDisplay": website_config.get("SHOP_PHONE", ""),
+        "phoneRaw": website_config.get("SHOP_PHONE_RAW", ""),
+        "whatsappDisplay": website_config.get("SHOP_WHATSAPP_DISPLAY", ""),
+        "whatsappNumber": website_config.get("SHOP_WHATSAPP_NUMBER", ""),
+        "email": website_config.get("SHOP_EMAIL", ""),
+        "instagramHandle": website_config.get("SHOP_INSTAGRAM_HANDLE", ""),
+        "instagramUrl": website_config.get("SHOP_INSTAGRAM_URL", ""),
+        "address": website_config.get("SHOP_ADDRESS", ""),
+        "mapsUrl": website_config.get("SHOP_MAP_URL", ""),
+        "printBwPrice": website_config.get("PRICE_BW_PER_PAGE", 3),
+        "printColorPrice": website_config.get("PRICE_COLOR_PER_PAGE", 10)
+      } | tojson }};
+    </script>
 
-  <script src="{{ url_for('static', filename='js/config.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  {% block scripts %}{% endblock %}
-</body>
+    <script src="{{ url_for('static', filename='js/config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
 </html>

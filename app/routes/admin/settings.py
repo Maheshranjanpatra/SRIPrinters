@@ -1,4 +1,15 @@
-from flask import Blueprint, current_app, flash, render_template, request
+import re
+from decimal import Decimal, InvalidOperation
+from urllib.parse import urlparse
+
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+)
 from flask_login import current_user
 from sqlalchemy import select
 
@@ -8,7 +19,6 @@ from app.services.admin import audit_action
 
 from . import admin_required
 
-
 settings_bp = Blueprint("admin_settings", __name__, url_prefix="/admin")
 
 
@@ -16,10 +26,72 @@ def parse_decimal(value, name):
     try:
         amount = Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError):
-        raise ValueError(f"Invalid {name}.")
+        raise ValueError(f"Enter a valid {name}.")
+
     if not amount.is_finite() or amount < 0:
-        raise ValueError(f"Invalid {name}.")
+        raise ValueError(f"{name} cannot be negative or invalid.")
+
     return amount.quantize(Decimal("0.01"))
+
+
+def normalize_phone(value, field_name):
+    value = str(value or "").strip()
+
+    if not value:
+        return ""
+
+    digits = re.sub(r"\D", "", value)
+
+    if digits.startswith("00"):
+        digits = digits[2:]
+
+    if len(digits) == 10:
+        digits = "91" + digits
+
+    if not 8 <= len(digits) <= 15:
+        raise ValueError(f"Enter a valid international number for {field_name}.")
+
+    return digits
+
+
+def validate_https_url(value, field_name, allowed_hosts=None):
+    value = str(value or "").strip()
+
+    if not value:
+        return ""
+
+    parsed = urlparse(value)
+
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise ValueError(f"Enter a valid HTTPS URL for {field_name}.")
+
+    if allowed_hosts and parsed.hostname not in allowed_hosts:
+        raise ValueError(f"Enter a valid {field_name} URL.")
+
+    return value
+
+
+def save_setting(key, value):
+    value = str(value)
+
+    setting = db.session.get(WebsiteSetting, key)
+
+    if setting is None:
+        setting = WebsiteSetting(key=key, value=value)
+        db.session.add(setting)
+    else:
+        setting.value = value
+
+    setting.updated_by = getattr(current_user, "id", None)
+
+
+def existing_or_default(key, default=""):
+    setting = db.session.get(WebsiteSetting, key)
+
+    if setting is not None:
+        return setting.value
+
+    return str(default or "")
 
 
 @settings_bp.route("/settings", methods=["GET", "POST"])
@@ -27,105 +99,214 @@ def parse_decimal(value, name):
 def settings():
     if request.method == "POST":
         try:
-            text_keys = (
-                "shop_name",
-                "shop_phone",
-                "shop_whatsapp_number",
-                "shop_whatsapp_display",
-                "shop_email",
-                "shop_address",
-                "shop_map_url",
-                "shop_instagram_handle",
-                "shop_instagram_url",
-            )
-            values = {
-                key: request.form.get(key, "").strip()
-                for key in text_keys
+            text_keys = {
+                "shop_name": "SHOP_NAME",
+                "shop_tagline": "SHOP_TAGLINE",
+                "shop_phone": "SHOP_PHONE",
+                "shop_whatsapp_display": "SHOP_WHATSAPP_DISPLAY",
+                "shop_email": "SHOP_EMAIL",
+                "shop_instagram_handle": "SHOP_INSTAGRAM_HANDLE",
+                "shop_instagram_url": "SHOP_INSTAGRAM_URL",
+                "shop_address": "SHOP_ADDRESS",
+                "shop_map_url": "SHOP_MAP_URL",
             }
-            for key, value in values.items():
-                if not value:
-                    continue
-                setting = db.session.get(WebsiteSetting, key)
-                if setting is None:
-                    setting = WebsiteSetting(key=key, value=value)
-                    db.session.add(setting)
+
+            values = {}
+
+            for key, config_key in text_keys.items():
+                if key in request.form:
+                    values[key] = request.form.get(key, "").strip()
                 else:
-                    setting.value = value
-                setting.updated_by = getattr(current_user, "id", None)
+                    values[key] = existing_or_default(
+                        key,
+                        current_app.config.get(config_key, ""),
+                    )
+
+            if not values["shop_name"] or len(values["shop_name"]) > 150:
+                raise ValueError(
+                    "Shop name is required and must be under 150 characters."
+                )
+
+            if len(values["shop_tagline"]) > 300:
+                raise ValueError("Shop tagline must be under 300 characters.")
+
+            if values["shop_email"]:
+                if not re.fullmatch(
+                    r"[^@\s]+@[^@\s]+\.[^@\s]+",
+                    values["shop_email"],
+                ):
+                    raise ValueError("Enter a valid shop email address.")
+
+            phone_digits = normalize_phone(
+                values["shop_phone"],
+                "phone number",
+            )
+
+            same_as_phone = "on" in request.form.getlist("whatsapp_same_as_phone")
+
+            if same_as_phone:
+                values["shop_whatsapp_display"] = values["shop_phone"]
+                whatsapp_digits = phone_digits
+            else:
+                whatsapp_digits = normalize_phone(
+                    values["shop_whatsapp_display"],
+                    "WhatsApp number",
+                )
+
+            instagram_handle = values["shop_instagram_handle"].strip()
+
+            if instagram_handle:
+                instagram_handle = instagram_handle.lstrip("@")
+
+                if not re.fullmatch(
+                    r"[A-Za-z0-9._]{1,30}",
+                    instagram_handle,
+                ):
+                    raise ValueError("Enter a valid Instagram username.")
+
+                values["shop_instagram_handle"] = "@" + instagram_handle
+
+            instagram_url = values["shop_instagram_url"]
+
+            if instagram_url:
+                instagram_url = validate_https_url(
+                    instagram_url,
+                    "Instagram",
+                    {"instagram.com", "www.instagram.com"},
+                )
+            elif instagram_handle:
+                instagram_url = f"https://www.instagram.com/{instagram_handle}/"
+
+            values["shop_instagram_url"] = instagram_url
+
+            values["shop_map_url"] = validate_https_url(
+                values["shop_map_url"],
+                "Google Maps",
+            )
 
             numeric_keys = (
                 "price_bw_per_page",
                 "price_color_per_page",
+            )
+
+            for key in numeric_keys:
+                if key in request.form:
+                    raw_value = request.form.get(key, "")
+                else:
+                    raw_value = existing_or_default(
+                        key,
+                        current_app.config[
+                            "PRICE_BW_PER_PAGE"
+                            if key == "price_bw_per_page"
+                            else "PRICE_COLOR_PER_PAGE"
+                        ],
+                    )
+
+                values[key] = str(parse_decimal(raw_value, key))
+
+            for key, value in values.items():
+                save_setting(key, value)
+
+            save_setting(
+                "shop_phone_raw",
+                "+" + phone_digits if phone_digits else "",
+            )
+
+            save_setting(
+                "shop_whatsapp_number",
+                whatsapp_digits,
+            )
+
+            save_setting(
+                "whatsapp_same_as_phone",
+                "true" if same_as_phone else "false",
+            )
+
+            # Preserve the existing optional delivery settings.
+            for key in (
                 "delivery_base_price",
                 "delivery_price_per_km",
-            )
-            for key in numeric_keys:
+            ):
                 raw_value = request.form.get(key)
-                if raw_value is None:
-                    continue
-                value = parse_decimal(raw_value, key)
-                setting = db.session.get(WebsiteSetting, key)
-                if setting is None:
-                    setting = WebsiteSetting(key=key, value=str(value))
-                    db.session.add(setting)
-                else:
-                    setting.value = str(value)
-                setting.updated_by = getattr(current_user, "id", None)
 
-            if "maintenance_mode" in request.form or "maintenance_message" in request.form:
-                maintenance = (
-                    "true"
-                    if request.form.get("maintenance_mode") == "on"
-                    else "false"
-                )
-                setting = db.session.get(WebsiteSetting, "maintenance_mode")
-                if setting is None:
-                    setting = WebsiteSetting(key="maintenance_mode", value=maintenance)
-                    db.session.add(setting)
-                else:
-                    setting.value = maintenance
-                setting.updated_by = getattr(current_user, "id", None)
-
-                message = request.form.get("maintenance_message", "").strip()
-                if message:
-                    setting = db.session.get(
-                        WebsiteSetting, "maintenance_message"
+                if raw_value is not None:
+                    save_setting(
+                        key,
+                        parse_decimal(raw_value, key),
                     )
-                    if setting is None:
-                        setting = WebsiteSetting(
-                            key="maintenance_message",
-                            value=message,
-                        )
-                        db.session.add(setting)
-                    else:
-                        setting.value = message
-                    setting.updated_by = getattr(current_user, "id", None)
+
+            # Preserve the existing maintenance-mode setting behaviour.
+            if (
+                "maintenance_mode" in request.form
+                or "maintenance_message" in request.form
+            ):
+                maintenance = (
+                    "true" if request.form.get("maintenance_mode") == "on" else "false"
+                )
+
+                save_setting("maintenance_mode", maintenance)
+
+                message = request.form.get(
+                    "maintenance_message",
+                    "",
+                ).strip()
+
+                if message:
+                    save_setting("maintenance_message", message)
 
             audit_action(
                 "settings_updated",
                 "settings",
                 None,
-                "Website settings",
+                "Shop information and printing prices updated",
                 getattr(current_user, "id", None),
             )
+
             db.session.commit()
-            flash("Settings saved.", "success")
+            flash("Shop settings saved successfully.", "success")
+
         except (ValueError, InvalidOperation) as exc:
             db.session.rollback()
             flash(str(exc), "error")
+
         except Exception:
             db.session.rollback()
             current_app.logger.exception("Admin settings save failed")
-            flash("Unable to save settings.", "error")
+            flash("Unable to save shop settings.", "error")
 
     settings_data = {
+        "shop_name": current_app.config.get("SHOP_NAME", "SRI Printers"),
+        "shop_tagline": current_app.config.get("SHOP_TAGLINE", ""),
+        "shop_phone": current_app.config.get("SHOP_PHONE", ""),
+        "shop_whatsapp_display": current_app.config.get("SHOP_WHATSAPP_DISPLAY", ""),
+        "shop_email": current_app.config.get("SHOP_EMAIL", ""),
+        "shop_instagram_handle": current_app.config.get("SHOP_INSTAGRAM_HANDLE", ""),
+        "shop_instagram_url": current_app.config.get("SHOP_INSTAGRAM_URL", ""),
+        "shop_address": current_app.config.get("SHOP_ADDRESS", ""),
+        "shop_map_url": current_app.config.get("SHOP_MAP_URL", ""),
+        "price_bw_per_page": str(current_app.config.get("PRICE_BW_PER_PAGE", 3)),
+        "price_color_per_page": str(current_app.config.get("PRICE_COLOR_PER_PAGE", 10)),
+    }
+
+    stored_settings = {
         item.key: item.value
         for item in db.session.scalars(select(WebsiteSetting)).all()
     }
+
+    settings_data.update(
+        {key: value for key, value in stored_settings.items() if key in settings_data}
+    )
+
+    same_as_phone = stored_settings.get("whatsapp_same_as_phone")
+
+    if same_as_phone is None:
+        same_as_phone = bool(settings_data["shop_phone"]) and stored_settings.get(
+            "shop_whatsapp_number", ""
+        ) == stored_settings.get("shop_phone_raw", "")
+
     return render_template(
         "admin/settings.html",
         records=settings_data,
+        whatsapp_same_as_phone=str(same_as_phone).lower() == "true",
         active_page="settings",
     )
-from decimal import Decimal, InvalidOperation
-

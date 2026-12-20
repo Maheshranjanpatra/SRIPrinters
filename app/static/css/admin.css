@@ -506,3 +506,154 @@
     gap: 8px;
   }
 }
+
+/* Admin sidebar SVG icons */
+.admin-nav a svg,
+.admin-nav-button svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+
+.admin-nav a span,
+.admin-nav-button span {
+  min-width: 0;
+}
+
+/* Admin settings */
+.admin-settings-form {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.admin-settings-section {
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.admin-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-settings-heading h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 1.12rem;
+}
+
+.admin-settings-heading p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.admin-settings-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #edf3ff;
+  color: #2563eb;
+}
+
+.admin-settings-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.admin-settings-form .admin-field small {
+  color: #718096;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.admin-same-number-control {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 11px 14px;
+  border: 1px solid #d7dfeb;
+  border-radius: 10px;
+  background: #f5f8fd;
+  color: #25334a;
+  cursor: pointer;
+}
+
+.admin-same-number-control input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.admin-same-number-control span {
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.admin-settings-form input[readonly] {
+  background: #f0f3f8;
+  color: #718096;
+  cursor: not-allowed;
+}
+
+.admin-settings-save {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 0 24px;
+}
+
+.admin-settings-save .admin-btn {
+  min-width: 170px;
+  min-height: 44px;
+}
+
+.admin-nav a:focus-visible,
+.admin-nav-button:focus-visible {
+  outline: 3px solid rgba(96, 165, 250, 0.7);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .admin-settings-section {
+    padding: 18px;
+  }
+
+  .admin-settings-heading {
+    margin-bottom: 18px;
+  }
+
+  .admin-settings-save {
+    justify-content: stretch;
+  }
+
+  .admin-settings-save .admin-btn {
+    width: 100%;
+  }
+}
+.admin-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.admin-nav-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}

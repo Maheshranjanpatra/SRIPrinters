@@ -1,18 +1,16 @@
 from pathlib import Path
 
-from flask import Flask, request, redirect, url_for, session, send_file, abort
+from flask import Flask, abort, redirect, request, send_file, session, url_for
 from markupsafe import escape
 
 from config import Config
-from .extensions import db, migrate, login_manager, csrf, mail, oauth
+
+from .extensions import csrf, db, login_manager, mail, migrate, oauth
 from .routes import register_routes
 
 
 def create_app(config=None):
-    app = Flask(
-        __name__,
-        instance_relative_config=True
-    )
+    app = Flask(__name__, instance_relative_config=True)
 
     app.config.from_object(Config)
 
@@ -20,7 +18,9 @@ def create_app(config=None):
         app.config.update(config)
 
     if not app.config.get("TESTING") and not app.config.get("DEBUG"):
-        if not app.config.get("ADMIN_PASSWORD_HASH") and not app.config.get("ADMIN_PASSWORD"):
+        if not app.config.get("ADMIN_PASSWORD_HASH") and not app.config.get(
+            "ADMIN_PASSWORD"
+        ):
             raise RuntimeError(
                 "Administrator credentials are missing. Configure ADMIN_USERNAME and ADMIN_PASSWORD_HASH or ADMIN_PASSWORD."
             )
@@ -30,15 +30,11 @@ def create_app(config=None):
             )
 
     if not app.config.get("SECRET_KEY"):
-        raise RuntimeError(
-            "SECRET_KEY is missing. Configure it in your .env file."
-        )
+        raise RuntimeError("SECRET_KEY is missing. Configure it in your .env file.")
 
     provider = str(app.config.get("DELIVERY_ROUTING_PROVIDER", "local")).strip().lower()
     if provider not in {"local", "google"}:
-        raise RuntimeError(
-            "DELIVERY_ROUTING_PROVIDER must be 'local' or 'google'."
-        )
+        raise RuntimeError("DELIVERY_ROUTING_PROVIDER must be 'local' or 'google'.")
 
     numeric_delivery_settings = (
         ("DELIVERY_MAX_DISTANCE_KM", 0),
@@ -62,7 +58,7 @@ def create_app(config=None):
     storage_directories = (
         app.config["PRINT_FILES_FOLDER"],
         app.config["PRODUCT_IMAGES_FOLDER"],
-        app.config["TEMPORARY_FOLDER"]
+        app.config["TEMPORARY_FOLDER"],
     )
 
     for directory in storage_directories:
@@ -86,19 +82,12 @@ def create_app(config=None):
     @login_manager.unauthorized_handler
     def handle_unauthorized():
         if request.blueprint == "account":
-            return redirect(
-                url_for("account.login", next=request.url)
-            )
+            return redirect(url_for("account.login", next=request.url))
 
-        return redirect(
-            url_for("auth.login", next=request.url)
-        )
+        return redirect(url_for("auth.login", next=request.url))
 
     # Register Google OAuth only when credentials are configured.
-    if (
-        app.config.get("GOOGLE_CLIENT_ID")
-        and app.config.get("GOOGLE_CLIENT_SECRET")
-    ):
+    if app.config.get("GOOGLE_CLIENT_ID") and app.config.get("GOOGLE_CLIENT_SECRET"):
         oauth.register(
             name="google",
             client_id=app.config["GOOGLE_CLIENT_ID"],
@@ -106,66 +95,54 @@ def create_app(config=None):
             server_metadata_url=(
                 "https://accounts.google.com/.well-known/openid-configuration"
             ),
-            client_kwargs={
-                "scope": "openid email profile"
-            }
+            client_kwargs={"scope": "openid email profile"},
         )
 
     register_routes(app)
 
     @app.context_processor
     def inject_website_config():
-        from app.services.settings import get_website_setting, get_numeric_setting
+        from app.services.settings import (
+            get_numeric_setting,
+            get_website_setting,
+        )
 
         website_config = dict(app.config)
-        website_config["SHOP_NAME"] = get_website_setting(
-            "shop_name",
-            app.config["SHOP_NAME"]
-        )
-        website_config["SHOP_PHONE"] = get_website_setting(
-            "shop_phone",
-            app.config["SHOP_PHONE"]
-        )
-        website_config["SHOP_ADDRESS"] = get_website_setting(
-            "shop_address",
-            app.config["SHOP_ADDRESS"]
-        )
-        website_config["SHOP_WHATSAPP_NUMBER"] = get_website_setting(
-            "shop_whatsapp_number",
-            app.config["SHOP_WHATSAPP_NUMBER"],
-        )
-        website_config["SHOP_WHATSAPP_DISPLAY"] = get_website_setting(
-            "shop_whatsapp_display",
-            app.config["SHOP_WHATSAPP_DISPLAY"],
-        )
-        website_config["SHOP_EMAIL"] = get_website_setting(
-            "shop_email",
-            app.config["SHOP_EMAIL"],
-        )
-        website_config["SHOP_MAP_URL"] = get_website_setting(
-            "shop_map_url",
-            app.config["SHOP_MAP_URL"],
-        )
-        website_config["SHOP_INSTAGRAM_HANDLE"] = get_website_setting(
-            "shop_instagram_handle",
-            app.config["SHOP_INSTAGRAM_HANDLE"],
-        )
-        website_config["SHOP_INSTAGRAM_URL"] = get_website_setting(
-            "shop_instagram_url",
-            app.config["SHOP_INSTAGRAM_URL"],
-        )
+
+        setting_mapping = {
+            "SHOP_NAME": "shop_name",
+            "SHOP_TAGLINE": "shop_tagline",
+            "SHOP_PHONE": "shop_phone",
+            "SHOP_PHONE_RAW": "shop_phone_raw",
+            "SHOP_WHATSAPP_NUMBER": "shop_whatsapp_number",
+            "SHOP_WHATSAPP_DISPLAY": "shop_whatsapp_display",
+            "SHOP_EMAIL": "shop_email",
+            "SHOP_INSTAGRAM_HANDLE": "shop_instagram_handle",
+            "SHOP_INSTAGRAM_URL": "shop_instagram_url",
+            "SHOP_ADDRESS": "shop_address",
+            "SHOP_MAP_URL": "shop_map_url",
+        }
+
+        for config_key, setting_key in setting_mapping.items():
+            website_config[config_key] = get_website_setting(
+                setting_key,
+                app.config.get(config_key, ""),
+            )
+
         website_config["PRICE_BW_PER_PAGE"] = float(
             get_numeric_setting(
                 "price_bw_per_page",
-                app.config["PRICE_BW_PER_PAGE"]
+                app.config["PRICE_BW_PER_PAGE"],
             )
         )
+
         website_config["PRICE_COLOR_PER_PAGE"] = float(
             get_numeric_setting(
                 "price_color_per_page",
-                app.config["PRICE_COLOR_PER_PAGE"]
+                app.config["PRICE_COLOR_PER_PAGE"],
             )
         )
+
         return {"website_config": website_config}
 
     @app.get("/product-images/<path:filename>")
@@ -175,8 +152,7 @@ def create_app(config=None):
 
         try:
             file_path = resolve_storage_path(
-                app.config["PRODUCT_IMAGES_FOLDER"],
-                filename
+                app.config["PRODUCT_IMAGES_FOLDER"], filename
             )
         except ValueError:
             abort(404)
@@ -188,7 +164,11 @@ def create_app(config=None):
 
     @app.before_request
     def enforce_admin_session_idle_timeout():
-        if request.path.startswith("/admin") or request.path.startswith("/static") or request.path.startswith("/storage"):
+        if (
+            request.path.startswith("/admin")
+            or request.path.startswith("/static")
+            or request.path.startswith("/storage")
+        ):
             pass
         else:
             from app.services.settings import get_website_setting
@@ -197,8 +177,7 @@ def create_app(config=None):
             if str(maintenance).strip().lower() in {"1", "true", "yes", "on"}:
                 if not request.path.startswith("/admin"):
                     message = get_website_setting(
-                        "maintenance_message",
-                        "The website is temporarily unavailable."
+                        "maintenance_message", "The website is temporarily unavailable."
                     )
                     return (
                         "<!doctype html><html><body style='font-family:sans-serif;padding:48px;text-align:center'><h1>Temporarily unavailable</h1><p>"
@@ -225,7 +204,9 @@ def create_app(config=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()"
+        response.headers["Permissions-Policy"] = (
+            "geolocation=(self), camera=(), microphone=()"
+        )
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data: https:; "
             "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; "

@@ -8,22 +8,29 @@ window.SITE_CONFIG = {
     name: window.PUBLIC_CONTACT_CONFIG.shopName || "SRI Printers",
     accentDot: ".",
     eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
-    tagline:
-      "One place for all your everyday needs — printing, stationery, online form assistance, and friendly support, right in the neighborhood.",
+    tagline: window.PUBLIC_CONTACT_CONFIG.shopTagline ?? "",
     copyrightYear: "2026",
-    copyrightNote: "Made for the neighborhood."
+    copyrightNote: "Made for the neighborhood.",
+  },
+  brand: {
+    name: window.PUBLIC_CONTACT_CONFIG.shopName || "SRI Printers",
+    accentDot: ".",
+    eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
+    tagline: window.PUBLIC_CONTACT_CONFIG.shopTagline ?? "",
+    copyrightYear: "2026",
+    copyrightNote: "Made for the neighborhood.",
   },
 
   goldenRatio: {
     phi: 1.618,
     majorPercent: "61.8%",
-    minorPercent: "38.2%"
+    minorPercent: "38.2%",
   },
 
   contact: {
     ...window.PUBLIC_CONTACT_CONFIG,
     responseTimeNote:
-      "Typical response time is under 15 minutes during business hours (Mon - Sat, 8:30 AM - 9:00 PM)."
+      "Typical response time is under 15 minutes during business hours (Mon - Sat, 8:30 AM - 9:00 PM).",
   },
 
   navigation: [
@@ -31,20 +38,18 @@ window.SITE_CONFIG = {
     { id: "print", label: "Print", href: "/print/", icon: "printer" },
     { id: "shop", label: "Shop", href: "/stationery/", icon: "store" },
     { id: "services", label: "Services", href: "/services/", icon: "grid" },
-    { id: "contact", label: "Contact", href: "/contact/", icon: "mail" }
+    { id: "contact", label: "Contact", href: "/contact/", icon: "mail" },
   ],
 
   legalLinks: [
     { label: "Privacy", href: "/privacy/" },
-    { label: "Terms", href: "/terms/" }
+    { label: "Terms", href: "/terms/" },
   ],
 
   trustBadges: [
     { label: "Simple & convenient", icon: "check", tone: "blue" },
-    { label: "Helpful support", icon: "chat", tone: "mint" }
+    { label: "Helpful support", icon: "chat", tone: "mint" },
   ],
-
-
 
   hero: {
     headlineTop: "One place for all your",
@@ -60,8 +65,8 @@ window.SITE_CONFIG = {
       mintSub: "Same-day dispatch",
       tileLabel: "Stationery",
       tileHref: "/stationery/",
-      quickActionHref: "/print/"
-    }
+      quickActionHref: "/print/",
+    },
   },
 
   servicesSection: {
@@ -75,7 +80,7 @@ window.SITE_CONFIG = {
           "Print documents, assignments, projects, and presentations with convenient online ordering.",
         actionLabel: "Start printing",
         href: "/print/",
-        icon: "printer"
+        icon: "printer",
       },
       {
         number: "02",
@@ -84,7 +89,7 @@ window.SITE_CONFIG = {
           "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
         actionLabel: "Explore stationery",
         href: "/stationery/",
-        icon: "store"
+        icon: "store",
       },
       {
         number: "03",
@@ -93,7 +98,7 @@ window.SITE_CONFIG = {
           "Get help with online applications, document preparation, scanning, and other digital services.",
         actionLabel: "Get assistance",
         href: "/contact/",
-        icon: "grid"
+        icon: "grid",
       },
       {
         number: "04",
@@ -102,9 +107,9 @@ window.SITE_CONFIG = {
           "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
         actionLabel: "Contact us",
         href: "/contact/",
-        icon: "chat"
-      }
-    ]
+        icon: "chat",
+      },
+    ],
   },
 
   ctaBanner: {
@@ -112,9 +117,8 @@ window.SITE_CONFIG = {
     subtitle:
       "Tell us what you need. We are here to make your everyday tasks easier.",
     buttonLabel: "Get in touch",
-    buttonHref: "/contact/"
+    buttonHref: "/contact/",
   },
-
 
   servicesSection: {
     eyebrow: "WHAT WE OFFER",
@@ -127,7 +131,7 @@ window.SITE_CONFIG = {
           "Print documents, assignments, projects, and presentations with convenient online ordering.",
         actionLabel: "Start printing",
         href: "/print/",
-        icon: "printer"
+        icon: "printer",
       },
       {
         number: "02",
@@ -136,7 +140,7 @@ window.SITE_CONFIG = {
           "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
         actionLabel: "Explore stationery",
         href: "/stationery/",
-        icon: "store"
+        icon: "store",
       },
       {
         number: "03",
@@ -145,7 +149,7 @@ window.SITE_CONFIG = {
           "Get help with online applications, document preparation, scanning, and other digital services.",
         actionLabel: "Get assistance",
         href: "/contact/",
-        icon: "grid"
+        icon: "grid",
       },
       {
         number: "04",
@@ -154,9 +158,9 @@ window.SITE_CONFIG = {
           "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
         actionLabel: "Contact us",
         href: "/contact/",
-        icon: "chat"
-      }
-    ]
+        icon: "chat",
+      },
+    ],
   },
 
   ctaBanner: {
@@ -164,44 +168,52 @@ window.SITE_CONFIG = {
     subtitle:
       "Tell us what you need. We are here to make your everyday tasks easier.",
     buttonLabel: "Get in touch",
-    buttonHref: "/contact/"
+    buttonHref: "/contact/",
   },
 
-
-  print:{
+  print: {
     eyebrow: "PRINT",
     title: "Upload and print.",
     subtitle:
       "Upload your document, choose your preferred print options, and watch the price update live — same-day delivery available.",
-    acceptedExtensions: ["pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png"],
+    acceptedExtensions: [
+      "pdf",
+      "doc",
+      "docx",
+      "ppt",
+      "pptx",
+      "jpg",
+      "jpeg",
+      "png",
+    ],
     maxFileSizeMB: 25,
     maxCopies: 99,
     deliveryNote: "Same-day delivery available",
     pricing: {
       currencySymbol: "Rs. ",
       bwPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printBwPrice) || 3,
-      colorPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printColorPrice) || 10
+      colorPerPage: Number(window.PUBLIC_CONTACT_CONFIG.printColorPrice) || 10,
     },
     steps: [
       {
         step: "01",
         title: "Upload your file",
         description:
-          "Drag and drop your PDF, Word document, presentation, spreadsheet, or image securely from any device."
+          "Drag and drop your PDF, Word document, presentation, spreadsheet, or image securely from any device.",
       },
       {
         step: "02",
         title: "Pick your options",
         description:
-          "Choose specific pages, black-and-white or colour ink, single or double-sided layout, and exact copy count."
+          "Choose specific pages, black-and-white or colour ink, single or double-sided layout, and exact copy count.",
       },
       {
         step: "03",
         title: "Pay and collect",
         description:
-          "Confirm your transparent live total, complete payment smoothly, and pick up or receive same-day local delivery."
-      }
-    ]
+          "Confirm your transparent live total, complete payment smoothly, and pick up or receive same-day local delivery.",
+      },
+    ],
   },
 
   shop: {
@@ -213,13 +225,13 @@ window.SITE_CONFIG = {
       { id: "paper", label: "Paper" },
       { id: "pens", label: "Pens & Pencils" },
       { id: "files", label: "Files & Folders" },
-      { id: "desk", label: "Desk Essentials" }
+      { id: "desk", label: "Desk Essentials" },
     ],
     sortOptions: [
       { id: "featured", label: "Sort: Featured" },
       { id: "price-asc", label: "Price: Low to High" },
       { id: "price-desc", label: "Price: High to Low" },
-      { id: "name-asc", label: "Name: A to Z" }
+      { id: "name-asc", label: "Name: A to Z" },
     ],
     currencySymbol: "Rs. ",
     products: [
@@ -231,7 +243,7 @@ window.SITE_CONFIG = {
         description:
           "500 bright white jam-free sheets engineered for crisp double-sided laser and inkjet printing.",
         price: 310,
-        icon: "document"
+        icon: "document",
       },
       {
         id: "prod-gel-pack",
@@ -241,7 +253,7 @@ window.SITE_CONFIG = {
         description:
           "Pack of 5 waterproof archival blue and black needle-tip pens with cushioned grip.",
         price: 85,
-        icon: "pen"
+        icon: "pen",
       },
       {
         id: "prod-ring-binder",
@@ -251,7 +263,7 @@ window.SITE_CONFIG = {
         description:
           "Durable matte translucent 2-D ring folder with spine label slot for project reports.",
         price: 120,
-        icon: "folder"
+        icon: "folder",
       },
       {
         id: "prod-sticky-notes",
@@ -261,7 +273,7 @@ window.SITE_CONFIG = {
         description:
           "400 repositionable smooth-writing sheets and page markers for quick textbook indexing.",
         price: 75,
-        icon: "desk"
+        icon: "desk",
       },
       {
         id: "prod-spiral-pad",
@@ -271,7 +283,7 @@ window.SITE_CONFIG = {
         description:
           "180 perforated 80 GSM cream-white pages with lay-flat twin-wire binding and hard cover.",
         price: 140,
-        icon: "document"
+        icon: "document",
       },
       {
         id: "prod-mech-pencil",
@@ -281,7 +293,7 @@ window.SITE_CONFIG = {
         description:
           "Balanced knurled metal barrel with HB polymer lead refills and built-in precision eraser.",
         price: 95,
-        icon: "pen"
+        icon: "pen",
       },
       {
         id: "prod-expanding-file",
@@ -291,7 +303,7 @@ window.SITE_CONFIG = {
         description:
           "Accordion organizer with colour-coded tabs and elastic closure for certificates and bills.",
         price: 195,
-        icon: "folder"
+        icon: "folder",
       },
       {
         id: "prod-desk-organizer",
@@ -301,9 +313,9 @@ window.SITE_CONFIG = {
         description:
           "All-metal smooth-action desktop stapler bundled with 1,000 rust-resistant No. 10 staples.",
         price: 160,
-        icon: "desk"
-      }
-    ]
+        icon: "desk",
+      },
+    ],
   },
 
   servicesPage: {
@@ -320,12 +332,12 @@ window.SITE_CONFIG = {
         highlights: [
           "Instant online upload with live per-page pricing",
           "75 GSM, 100 GSM, and 300 GSM art card stock",
-          "Spiral, soft-cover thermal, and hard-case binding"
+          "Spiral, soft-cover thermal, and hard-case binding",
         ],
         turnaround: "Ready in 15 - 30 mins",
         ctaLabel: "Start print order",
         ctaHref: "/print/",
-        icon: "printer"
+        icon: "printer",
       },
       {
         code: "02",
@@ -335,12 +347,12 @@ window.SITE_CONFIG = {
         highlights: [
           "Bulk student and office supply packs",
           "Pre-assembled exam and lab record kits",
-          "Same-day neighborhood doorstep delivery"
+          "Same-day neighborhood doorstep delivery",
         ],
         turnaround: "In-stock daily",
         ctaLabel: "Explore stationery",
         ctaHref: "/stationery/",
-        icon: "store"
+        icon: "store",
       },
       {
         code: "03",
@@ -350,12 +362,12 @@ window.SITE_CONFIG = {
         highlights: [
           "High-DPI flatbed scanning & PDF compression",
           "Exact photo and signature dimension formatting",
-          "Step-by-step form verification before submission"
+          "Step-by-step form verification before submission",
         ],
         turnaround: "Walk-in or WhatsApp",
         ctaLabel: "Request assistance",
         ctaHref: "/contact/",
-        icon: "grid"
+        icon: "grid",
       },
       {
         code: "04",
@@ -365,14 +377,14 @@ window.SITE_CONFIG = {
         highlights: [
           "Dedicated WhatsApp coordinator for batch proofs",
           "Matte and gloss pouch/roll lamination",
-          "Priority bulk pricing tiers"
+          "Priority bulk pricing tiers",
         ],
         turnaround: "Same-day turnaround",
         ctaLabel: "Request bulk quote",
         ctaHref: "/contact/",
-        icon: "chat"
-      }
-    ]
+        icon: "chat",
+      },
+    ],
   },
 
   contactPage: {
@@ -383,7 +395,7 @@ window.SITE_CONFIG = {
     inquiryTypes: [
       { id: "Bulk Order", label: "Bulk Order", icon: "store" },
       { id: "Complaint", label: "Complaint", icon: "alert" },
-      { id: "Other Inquiry", label: "Other Inquiry", icon: "chat" }
+      { id: "Other Inquiry", label: "Other Inquiry", icon: "chat" },
     ],
     nameLabel: "Your Name",
     namePlaceholder: "Enter your full name",
@@ -396,35 +408,35 @@ window.SITE_CONFIG = {
       description:
         "When you click send, WhatsApp will open in a new tab with your inquiry neatly formatted so our team can reply right away.",
       directLabel: "Chat directly on WhatsApp",
-      directSub: "Instant desk support"
-    }
+      directSub: "Instant desk support",
+    },
   },
 
   errors: {
     payment: {
       title: "Payment failed",
       message:
-        "We could not complete your payment right now. Please try again or choose another payment method."
+        "We could not complete your payment right now. Please try again or choose another payment method.",
     },
     upload: {
       title: "Upload failed",
       message:
-        "Please check that your file matches one of the accepted formats and stays within the size limit."
+        "Please check that your file matches one of the accepted formats and stays within the size limit.",
     },
     validation: {
       title: "Missing details",
       message:
-        "Please enter both your name and message details before sending via WhatsApp."
+        "Please enter both your name and message details before sending via WhatsApp.",
     },
     network: {
       title: "Connection lost",
       message:
-        "It looks like your connection dropped. Please check your internet and try again."
+        "It looks like your connection dropped. Please check your internet and try again.",
     },
     default: {
       title: "Error occurred",
       message:
-        "Something unexpected happened on our end. Please try again in a moment."
-    }
-  }
+        "Something unexpected happened on our end. Please try again in a moment.",
+    },
+  },
 };

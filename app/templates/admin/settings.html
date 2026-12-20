@@ -1,20 +1,254 @@
-{% extends "admin/base.html" %}
-{% block title %}Settings | SRI Printers{% endblock %}
-{% block page_title %}Settings{% endblock %}
-{% block content %}
-<section class="admin-panel">
-  <form method="post" class="admin-form-grid">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="admin-field"><label for="shop-name">Shop name</label><input id="shop-name" name="shop_name" value="{{ records.get('shop_name','') }}"></div>
-    <div class="admin-field"><label for="shop-phone">Phone number</label><input id="shop-phone" name="shop_phone" value="{{ records.get('shop_phone','') }}"></div>
-    <div class="admin-field"><label for="whatsapp-number">WhatsApp number</label><input id="whatsapp-number" name="shop_whatsapp_number" value="{{ records.get('shop_whatsapp_number','') }}"></div>
-    <div class="admin-field"><label for="whatsapp-display">WhatsApp display text</label><input id="whatsapp-display" name="shop_whatsapp_display" value="{{ records.get('shop_whatsapp_display','') }}"></div>
-    <div class="admin-field"><label for="shop-email">Email address</label><input id="shop-email" type="email" name="shop_email" value="{{ records.get('shop_email','') }}"></div>
-    <div class="admin-field full"><label for="shop-address">Shop address</label><textarea id="shop-address" name="shop_address">{{ records.get('shop_address','') }}</textarea></div>
-    <div class="admin-field full"><label for="shop-maps">Google Maps link</label><input id="shop-maps" type="url" name="shop_map_url" value="{{ records.get('shop_map_url','') }}"></div>
-    <div class="admin-field"><label for="instagram-handle">Instagram handle</label><input id="instagram-handle" name="shop_instagram_handle" value="{{ records.get('shop_instagram_handle','') }}"></div>
-    <div class="admin-field"><label for="instagram-url">Instagram link</label><input id="instagram-url" type="url" name="shop_instagram_url" value="{{ records.get('shop_instagram_url','') }}"></div>
-    <div class="admin-field full"><button class="admin-btn" type="submit">Save settings</button></div>
-  </form>
-</section>
+{% extends "admin/base.html" %} {% block title %}Settings | SRI Printers{%
+endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
+%}
+<form method="post" class="admin-settings-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+  <section class="admin-panel admin-settings-section">
+    <div class="admin-settings-heading">
+      <div>
+        <h2>Printing prices</h2>
+        <p>Set the prices customers see when placing print orders.</p>
+      </div>
+      <span class="admin-settings-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9V3h12v6" />
+          <path
+            d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+          />
+          <path d="M6 14h12v7H6z" />
+          <path d="M17 12h.01" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="admin-form-grid">
+      <div class="admin-field">
+        <label for="price-bw">Black &amp; white price per page (₹)</label>
+        <input
+          id="price-bw"
+          type="number"
+          name="price_bw_per_page"
+          min="0"
+          step="0.01"
+          value="{{ records.get('price_bw_per_page', '3') }}"
+          required
+        />
+      </div>
+
+      <div class="admin-field">
+        <label for="price-color">Colour price per page (₹)</label>
+        <input
+          id="price-color"
+          type="number"
+          name="price_color_per_page"
+          min="0"
+          step="0.01"
+          value="{{ records.get('price_color_per_page', '10') }}"
+          required
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="admin-panel admin-settings-section">
+    <div class="admin-settings-heading">
+      <div>
+        <h2>Shop information</h2>
+        <p>These details are displayed across your public website.</p>
+      </div>
+      <span class="admin-settings-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 21h18" />
+          <path d="M5 21V7l8-4v18" />
+          <path d="M19 21V11l-6-4" />
+          <path d="M9 9v.01M9 13v.01M9 17v.01" />
+          <path d="M16 14v.01M16 17v.01" />
+        </svg>
+      </span>
+    </div>
+
+    <div class="admin-form-grid">
+      <div class="admin-field">
+        <label for="shop-name">Shop name</label>
+        <input
+          id="shop-name"
+          name="shop_name"
+          type="text"
+          maxlength="150"
+          value="{{ records.get('shop_name', 'SRI Printers') }}"
+          required
+        />
+      </div>
+
+      <div class="admin-field">
+        <label for="shop-tagline">Shop tagline</label>
+        <input
+          id="shop-tagline"
+          name="shop_tagline"
+          type="text"
+          maxlength="300"
+          placeholder="Your short shop description"
+          value="{{ records.get('shop_tagline', '') }}"
+        />
+      </div>
+
+      <div class="admin-field">
+        <label for="shop-phone">Phone number</label>
+        <input
+          id="shop-phone"
+          name="shop_phone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="+91 98765 43210"
+          value="{{ records.get('shop_phone', '') }}"
+        />
+        <small>Displayed on the website and used for phone calls.</small>
+      </div>
+
+      <div class="admin-field">
+        <label for="whatsapp-display">WhatsApp display number</label>
+        <input
+          id="whatsapp-display"
+          name="shop_whatsapp_display"
+          type="tel"
+          placeholder="+91 98765 43210"
+          value="{{ records.get('shop_whatsapp_display', '') }}"
+        />
+        <small>This is the number displayed to customers.</small>
+      </div>
+
+      <div class="admin-field full">
+        <label class="admin-same-number-control">
+          <input
+            type="checkbox"
+            name="whatsapp_same_as_phone"
+            id="whatsapp-same-as-phone"
+            value="on"
+            {%
+            if
+            whatsapp_same_as_phone
+            %}checked{%
+            endif
+            %}
+          />
+          <span>Use the same number for Phone and WhatsApp</span>
+        </label>
+        <small
+          >The WhatsApp number will automatically follow the phone
+          number.</small
+        >
+      </div>
+
+      <div class="admin-field">
+        <label for="shop-email">Shop email address</label>
+        <input
+          id="shop-email"
+          name="shop_email"
+          type="email"
+          autocomplete="email"
+          placeholder="contact@example.com"
+          value="{{ records.get('shop_email', '') }}"
+        />
+      </div>
+
+      <div class="admin-field">
+        <label for="shop-instagram-handle">Instagram username</label>
+        <input
+          id="shop-instagram-handle"
+          name="shop_instagram_handle"
+          type="text"
+          placeholder="@yourusername"
+          value="{{ records.get('shop_instagram_handle', '') }}"
+        />
+        <small
+          >The profile link is generated automatically when the URL is
+          empty.</small
+        >
+      </div>
+
+      <div class="admin-field full">
+        <label for="shop-instagram-url">Instagram profile URL</label>
+        <input
+          id="shop-instagram-url"
+          name="shop_instagram_url"
+          type="url"
+          placeholder="https://www.instagram.com/yourusername/"
+          value="{{ records.get('shop_instagram_url', '') }}"
+        />
+      </div>
+
+      <div class="admin-field full">
+        <label for="shop-address">Shop address</label>
+        <textarea
+          id="shop-address"
+          name="shop_address"
+          rows="3"
+          placeholder="Enter your complete shop address"
+        >
+{{ records.get('shop_address', '') }}</textarea>
+      </div>
+
+      <div class="admin-field full">
+        <label for="shop-map-url">Google Maps URL</label>
+        <input
+          id="shop-map-url"
+          name="shop_map_url"
+          type="url"
+          placeholder="Paste your Google Maps sharing link"
+          value="{{ records.get('shop_map_url', '') }}"
+        />
+      </div>
+    </div>
+  </section>
+
+  <div class="admin-settings-save">
+    <button type="submit" class="admin-btn">Save shop settings</button>
+  </div>
+</form>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const checkbox = document.getElementById("whatsapp-same-as-phone");
+    const phone = document.getElementById("shop-phone");
+    const whatsapp = document.getElementById("whatsapp-display");
+
+    if (!checkbox || !phone || !whatsapp) return;
+
+    const syncNumbers = () => {
+      if (checkbox.checked) {
+        whatsapp.value = phone.value;
+        whatsapp.readOnly = true;
+        whatsapp.setAttribute("aria-readonly", "true");
+      } else {
+        whatsapp.readOnly = false;
+        whatsapp.removeAttribute("aria-readonly");
+      }
+    };
+
+    phone.addEventListener("input", () => {
+      if (checkbox.checked) {
+        whatsapp.value = phone.value;
+      }
+    });
+
+    checkbox.addEventListener("change", syncNumbers);
+
+    syncNumbers();
+  });
+</script>
 {% endblock %}
