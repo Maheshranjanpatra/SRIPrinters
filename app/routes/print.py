@@ -177,50 +177,40 @@ def create_print_payment_order():
             }
         ), 400
 
-    selected_page = str(data.get("selected_page", "all")).strip()
+    page_selection = str(data.get("page_selection", "all")).strip().lower()
 
-    page_selection = "all"
     page_range_start = None
     page_range_end = None
 
-    if selected_page != "all":
-        try:
-            selected_page_number = int(selected_page)
-        except (TypeError, ValueError):
+    if page_selection == "range":
+        page_range_start = data.get("page_range_start")
+        page_range_end = data.get("page_range_end")
+
+        if (
+            isinstance(page_range_start, bool)
+            or not isinstance(page_range_start, int)
+            or isinstance(page_range_end, bool)
+            or not isinstance(page_range_end, int)
+        ):
             return jsonify(
-                {"success": False, "message": "Invalid page selection."}
+                {"success": False, "message": "Enter valid page range values."}
             ), 400
 
-        page_selection = "range"
-        page_range_start = selected_page_number
-        page_range_end = selected_page_number
+    elif page_selection != "all":
+        return jsonify({"success": False, "message": "Invalid page selection."}), 400
 
-    customer_name = str(data.get("customer_name") or "").strip()
-    customer_phone = str(data.get("customer_phone") or "").strip()
     customer_email = None
 
     if current_user.is_authenticated and not getattr(current_user, "is_admin", False):
-        customer_name = customer_name or str(current_user.name or "").strip()
-        customer_phone = customer_phone or str(current_user.phone or "").strip()
         customer_email = current_user.email
-
-    if not customer_name or len(customer_name) > 150:
-        return jsonify(
-            {"success": False, "message": "Enter a valid customer name."}
-        ), 400
-
-    if not customer_phone or len(customer_phone) > 20:
-        return jsonify(
-            {"success": False, "message": "Enter a valid phone number."}
-        ), 400
 
     destination_path = None
     moved_document = False
     try:
         order = create_print_order(
             commit=False,
-            customer_name=customer_name,
-            customer_phone=customer_phone,
+            customer_name=None,
+            customer_phone=None,
             customer_email=customer_email,
             total_pages=int(pending["page_count"]),
             print_type=data.get("print_type", "bw"),
@@ -321,13 +311,7 @@ def order_confirmation(order_number):
     if not signed_in_owner and not session_owner:
         abort(404)
 
-    payment = db.session.scalar(
-        select(Payment).where(Payment.print_order_id == order.id)
-    )
-
-    return render_template(
-        "pages/print_order_confirmation.html", order=order, payment=payment
-    )
+    return redirect(url_for("print.print_page", payment="success"))
 
 
 @print_bp.get("/files/<int:file_id>/download")

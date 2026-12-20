@@ -392,57 +392,100 @@
   color: var(--color-text-secondary);
 }
 
-/* Page Selection Chips */
+/* Page Range Selection */
 .page-select-area {
   margin-top: var(--space-md);
   padding-top: var(--space-md);
   border-top: 1px solid var(--color-border);
 }
 
-.page-select-area[hidden] {
+.page-select-area[hidden],
+.custom-page-range[hidden] {
   display: none;
 }
 
-.option-group-label {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
-  margin-bottom: 0.55rem;
-}
-
-.page-chips-row {
+.page-range-all-toggle {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.page-chip {
-  padding: 0.38rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
-  font-size: 0.82rem;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  cursor: pointer;
+  color: var(--color-text-main);
+  font-size: 0.92rem;
   font-weight: 600;
+}
+
+.page-range-all-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.custom-page-range {
+  margin-top: var(--space-md);
+}
+
+.page-range-description {
+  margin-bottom: var(--space-sm);
   color: var(--color-text-secondary);
-  transition: all 0.22s ease;
+  font-size: 0.84rem;
 }
 
-.page-chip:hover {
+.page-range-fields {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.page-range-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.page-range-field label {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.page-range-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text-main);
+  font: inherit;
+}
+
+.page-range-field input:focus {
+  outline: none;
   border-color: var(--color-primary);
-  color: var(--color-primary);
 }
 
-.page-chip.is-active {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #ffffff;
+.page-range-separator {
+  padding-bottom: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
 }
 
-[data-theme="dark"] .page-chip.is-active {
-  color: #0b1220;
+.page-range-hint {
+  margin-top: 0.65rem;
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.page-range-error {
+  margin-top: 0.55rem;
+  color: var(--color-danger, #dc2626);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 /* Collapsible Print Options Card (Zero Height Before File Upload) */

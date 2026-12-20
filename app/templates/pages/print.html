@@ -1,15 +1,19 @@
 {% extends "base.html" %} {% block title %}Print Studio — SRI Printers{%
 endblock %} {% block page_id %}print{% endblock %} {% block head_extra %}
 <meta name="csrf-token" content="{{ csrf_token() }}" />
-{% endblock %} {% block content %} {% set print_customer = current_user if
-current_user.is_authenticated and not current_user.is_admin else none %}
+{% endblock %} {% block content %}
 <div class="container">
   <header class="page-header reveal-up">
     <div class="eyebrow-label" id="print-eyebrow"></div>
     <h1 class="page-title" id="print-title"></h1>
     <p class="page-subtitle" id="print-subtitle"></p>
   </header>
-
+  {% if request.args.get("payment") == "success" %}
+  <div class="surface-card print-payment-success" role="status">
+    <strong>Payment successful.</strong>
+    Your print request has been received.
+  </div>
+  {% endif %}
   <div class="phi-grid-major-minor">
     <!-- Left 61.8% Workspace -->
     <div class="print-workspace-left">
@@ -124,57 +128,52 @@ current_user.is_authenticated and not current_user.is_admin else none %}
         </div>
 
         <div class="page-select-area" id="page-select-area" hidden>
-          <span class="option-group-label">Select Pages to Print</span>
-          <div class="page-chips-row" id="page-chips-row"></div>
+          <span class="option-group-label">Page Selection</span>
+
+          <label class="page-range-all-toggle" for="print-all-pages">
+            <input type="checkbox" id="print-all-pages" checked />
+            <span>Print all pages</span>
+          </label>
+
+          <div class="custom-page-range" id="custom-page-range" hidden>
+            <p class="page-range-description">
+              Enter the page range you want to print.
+            </p>
+
+            <div class="page-range-fields">
+              <div class="page-range-field">
+                <label for="page-range-start">Start page</label>
+                <input
+                  type="number"
+                  id="page-range-start"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+              </div>
+
+              <span class="page-range-separator">to</span>
+
+              <div class="page-range-field">
+                <label for="page-range-end">End page</label>
+                <input
+                  type="number"
+                  id="page-range-end"
+                  min="1"
+                  step="1"
+                  value="1"
+                />
+              </div>
+            </div>
+
+            <p class="page-range-hint" id="page-range-hint">
+              Start from 0. The end value can equal the total number of pages.
+            </p>
+
+            <p class="page-range-error" id="page-range-error" hidden></p>
+          </div>
         </div>
       </div>
-
-      <section
-        class="surface-card print-customer-card reveal-up"
-        aria-labelledby="print-customer-title"
-      >
-        <h2 class="options-card-title" id="print-customer-title">
-          Your details
-        </h2>
-
-        <p class="print-customer-note">
-          No account is needed. Enter your name and phone number for your print
-          order.
-        </p>
-
-        <div class="print-customer-fields">
-          <div class="print-customer-field">
-            <label for="print-customer-name">Full name</label>
-
-            <input
-              type="text"
-              id="print-customer-name"
-              name="customer_name"
-              maxlength="150"
-              autocomplete="name"
-              placeholder="Enter your name"
-              value="{% if print_customer and print_customer.name %}{{ print_customer.name }}{% elif current_user.is_authenticated and current_user.is_admin %}{{ website_config.ADMIN_DISPLAY_NAME }}{% endif %}"
-              required
-            />
-          </div>
-
-          <div class="print-customer-field">
-            <label for="print-customer-phone">Phone number</label>
-
-            <input
-              type="tel"
-              id="print-customer-phone"
-              name="customer_phone"
-              maxlength="20"
-              autocomplete="tel"
-              inputmode="tel"
-              placeholder="Enter your phone number"
-              value="{{ print_customer.phone if print_customer and print_customer.phone else '' }}"
-              required
-            />
-          </div>
-        </div>
-      </section>
 
       <!-- Collapsible Print Options Panel -->
       <div class="print-options-wrapper" id="print-options-wrapper">

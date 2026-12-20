@@ -1,10 +1,8 @@
 from decimal import Decimal
+
 from flask import current_app
 
-from .pricing import (
-    calculate_selected_pages,
-    calculate_print_price
-)
+from .pricing import calculate_print_price, calculate_selected_pages
 
 
 def prepare_print_order_data(
@@ -20,25 +18,19 @@ def prepare_print_order_data(
     page_range_start=None,
     page_range_end=None,
     customer_email=None,
-    instructions=None
+    instructions=None,
 ):
     order_number = str(order_number).strip()
-    customer_name = str(customer_name).strip()
-    customer_phone = str(customer_phone).strip()
+    customer_name = str(customer_name or "").strip() or None
+    customer_phone = str(customer_phone or "").strip() or None
 
     if not order_number:
         raise ValueError("Order number is required.")
 
-    if not customer_name:
-        raise ValueError("Customer name is required.")
-
-    if not customer_phone:
-        raise ValueError("Customer phone number is required.")
-
-    if len(customer_name) > 150:
+    if customer_name and len(customer_name) > 150:
         raise ValueError("Customer name is too long.")
 
-    if len(customer_phone) > 20:
+    if customer_phone and len(customer_phone) > 20:
         raise ValueError("Customer phone number is too long.")
 
     if customer_email:
@@ -60,10 +52,7 @@ def prepare_print_order_data(
 
     sides = str(sides).strip().lower()
 
-    allowed_sides = {
-        value.lower()
-        for value in current_app.config["PRINT_SIDES"]
-    }
+    allowed_sides = {value.lower() for value in current_app.config["PRINT_SIDES"]}
 
     if sides not in allowed_sides:
         raise ValueError("Invalid printing side selection.")
@@ -72,8 +61,7 @@ def prepare_print_order_data(
     paper_size = str(paper_size).strip()
 
     allowed_paper_sizes = {
-        value.lower(): value
-        for value in current_app.config["PAPER_SIZES"]
+        value.lower(): value for value in current_app.config["PAPER_SIZES"]
     }
 
     if paper_size.lower() not in allowed_paper_sizes:
@@ -85,13 +73,11 @@ def prepare_print_order_data(
         total_pages=total_pages,
         page_selection=page_selection,
         page_range_start=page_range_start,
-        page_range_end=page_range_end
+        page_range_end=page_range_end,
     )
 
     total_amount = calculate_print_price(
-        page_count=selected_pages,
-        copies=copies,
-        print_type=print_type
+        page_count=selected_pages, copies=copies, print_type=print_type
     )
 
     if page_selection == "all":
@@ -115,5 +101,5 @@ def prepare_print_order_data(
         "page_range_end": page_range_end,
         "instructions": instructions or None,
         "subtotal": total_amount,
-        "total_amount": total_amount
+        "total_amount": total_amount,
     }

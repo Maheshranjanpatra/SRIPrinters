@@ -4,7 +4,14 @@
 {% block content %}
 <section class="admin-panel">
   <div class="admin-form-grid">
-    <div><strong>Customer</strong><p>{{ order.customer_name }}<br>{{ order.customer_phone }}<br>{{ order.customer_email or '-' }}</p></div>
+    <div>
+  <strong>Customer</strong>
+  <p>
+    {{ order.customer_name or 'Guest' }}<br>
+    {{ order.customer_phone or '—' }}<br>
+    {{ order.customer_email or '—' }}
+  </p>
+</div>
     <div><strong>Order date</strong><p>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p></div>
     <div><strong>Order status</strong><p>{{ order.order_status }}</p></div>
     <div><strong>Payment status</strong><p>{{ order.payment_status }}</p></div>

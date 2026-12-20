@@ -793,7 +793,6 @@
     const state = {
       pendingFile: null,
       uploadedDoc: null,
-      selectedPage: "all",
       colorMode: "bw",
       sides: "single",
       copies: 1,
@@ -826,7 +825,11 @@
     const previewMeta = document.getElementById("preview-doc-meta");
     const removeDocBtn = document.getElementById("remove-doc-btn");
     const pageSelectArea = document.getElementById("page-select-area");
-    const pageChipsRow = document.getElementById("page-chips-row");
+    const allPagesCheckbox = document.getElementById("print-all-pages");
+    const customPageRange = document.getElementById("custom-page-range");
+    const rangeStartInput = document.getElementById("page-range-start");
+    const rangeEndInput = document.getElementById("page-range-end");
+    const rangeError = document.getElementById("page-range-error");
     const optionsWrapper = document.getElementById("print-options-wrapper");
 
     const sumEmpty = document.getElementById("summary-empty-box");
@@ -840,9 +843,6 @@
 
     const payBtn = document.getElementById("proceed-pay-btn");
     const payCaption = document.getElementById("pay-status-caption");
-
-    const customerNameInput = document.getElementById("print-customer-name");
-    const customerPhoneInput = document.getElementById("print-customer-phone");
 
     fileInput.setAttribute(
       "accept",
@@ -1366,37 +1366,19 @@
       if (state.uploadedDoc.pages > 1) {
         pageSelectArea.hidden = false;
 
-        let chipsHtml = `
-          <button type="button"
-                  class="page-chip is-active"
-                  data-page-chip="all">
-            All pages
-          </button>
-        `;
+        allPagesCheckbox.checked = true;
+        customPageRange.hidden = true;
 
-        for (let i = 1; i <= state.uploadedDoc.pages; i++) {
-          chipsHtml += `
-            <button type="button"
-                    class="page-chip"
-                    data-page-chip="${i}">
-              Page ${i}
-            </button>
-          `;
-        }
+        rangeStartInput.min = "0";
+        rangeStartInput.max = String(state.uploadedDoc.pages);
+        rangeStartInput.value = "0";
 
-        pageChipsRow.innerHTML = chipsHtml;
+        rangeEndInput.min = "1";
+        rangeEndInput.max = String(state.uploadedDoc.pages);
+        rangeEndInput.value = String(state.uploadedDoc.pages);
 
-        pageChipsRow.querySelectorAll(".page-chip").forEach((chip) => {
-          chip.addEventListener("click", () => {
-            pageChipsRow.querySelectorAll(".page-chip").forEach((item) => {
-              item.classList.remove("is-active");
-            });
-
-            chip.classList.add("is-active");
-            state.selectedPage = chip.dataset.pageChip;
-            updateOrderSummary();
-          });
-        });
+        rangeError.hidden = true;
+        rangeError.textContent = "";
       } else {
         pageSelectArea.hidden = true;
       }
@@ -1479,25 +1461,66 @@
       sumEmpty.hidden = true;
       sumDetails.hidden = false;
 
-      const pageCount =
-        state.selectedPage === "all" ? state.uploadedDoc.pages : 1;
+      const totalPages = state.uploadedDoc.pages;
+      const isAllPages = allPagesCheckbox.checked;
+
+      let pageCount = totalPages;
+      let rangeStart = null;
+      let rangeEnd = null;
+      let validSelection = true;
+
+      if (!isAllPages) {
+        rangeStart = Number(rangeStartInput.value);
+        rangeEnd = Number(rangeEndInput.value);
+
+        validSelection =
+          rangeStartInput.value.trim() !== "" &&
+          rangeEndInput.value.trim() !== "" &&
+          Number.isInteger(rangeStart) &&
+          Number.isInteger(rangeEnd) &&
+          rangeStart >= 0 &&
+          rangeEnd > rangeStart &&
+          rangeEnd <= totalPages;
+
+        if (validSelection) {
+          pageCount = rangeEnd - rangeStart;
+        }
+      }
+
+      rangeError.hidden = isAllPages || validSelection;
+
+      if (!isAllPages && !validSelection) {
+        rangeError.textContent = `Enter a valid range. Start must be 0 or greater, end must be greater than start and cannot exceed ${totalPages}.`;
+      }
+
       const rate =
         state.colorMode === "color"
           ? pCfg.pricing.colorPerPage
           : pCfg.pricing.bwPerPage;
+
       const total = pageCount * rate * state.copies;
 
       sumDocName.textContent = state.uploadedDoc.name;
-      sumPages.textContent =
-        state.selectedPage === "all"
-          ? `All (${state.uploadedDoc.pages})`
-          : `Page ${state.selectedPage}`;
+
+      sumPages.textContent = isAllPages
+        ? `All (${totalPages})`
+        : validSelection
+          ? `${rangeStart} to ${rangeEnd} (${pageCount} pages)`
+          : "Invalid range";
+
       sumColor.textContent =
         state.colorMode === "color" ? "Colour" : "Black and white";
+
       sumSides.textContent =
         state.sides === "double" ? "Double-sided" : "Single-sided";
+
       sumCopies.textContent = String(state.copies);
-      sumTotal.textContent = `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`;
+
+      sumTotal.textContent = validSelection
+        ? `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`
+        : "—";
+
+      payBtn.disabled = !validSelection || state.paymentSubmitting;
     }
 
     /* Drag & Drop + File Picker Events */
@@ -1630,35 +1653,12 @@
         return;
       }
 
-      const customerName = customerNameInput?.value.trim() || "";
-      const customerPhone = customerPhoneInput?.value.trim() || "";
-
-      if (!customerName) {
-        window.showErrorToast(
-          "Missing details",
-          "Enter your name before placing the print order.",
-        );
-
-        customerNameInput?.focus();
-        return;
-      }
-
-      if (!customerPhone) {
-        window.showErrorToast(
-          "Missing details",
-          "Enter your phone number before placing the print order.",
-        );
-
-        customerPhoneInput?.focus();
-        return;
-      }
-
       state.paymentSubmitting = true;
       payBtn.disabled = true;
 
       payBtn.className = "morph-pay-btn is-circle is-loading";
       payFaceWrap.innerHTML = "";
-      payCaption.textContent = "Creating your print order...";
+      payCaption.textContent = "Preparing your print order...";
       payCaption.className = "pay-status-caption is-visible";
 
       try {
@@ -1676,7 +1676,13 @@
             upload_token: state.uploadedDoc.uploadToken,
             customer_name: customerName,
             customer_phone: customerPhone,
-            selected_page: state.selectedPage,
+            page_selection: allPagesCheckbox.checked ? "all" : "range",
+            page_range_start: allPagesCheckbox.checked
+              ? null
+              : Number(rangeStartInput.value),
+            page_range_end: allPagesCheckbox.checked
+              ? null
+              : Number(rangeEndInput.value),
             print_type: state.colorMode,
             sides: state.sides,
             copies: state.copies,
@@ -1703,7 +1709,7 @@
         payBtn.className = "morph-pay-btn is-circle is-success";
         payFaceWrap.innerHTML = buildOutcomeFaceSvg(true);
 
-        payCaption.textContent = "Order created. Redirecting to payment...";
+        payCaption.textContent = "Order prepared. Redirecting to payment...";
         payCaption.className = "pay-status-caption is-visible";
 
         window.setTimeout(() => {
