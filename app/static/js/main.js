@@ -518,6 +518,19 @@
     const oversizeAction = document.getElementById("print-oversize-send-btn");
 
     if (!toast || !titleEl || !msgEl) return;
+    if (!toast || !titleEl || !msgEl) return;
+
+    const faceIcon = toast.querySelector(".error-face-circle");
+
+    if (faceIcon && options.variant === "success") {
+      faceIcon.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9 9.5h.01M15 9.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
 
     const preset = CFG.errors[typeOrTitle];
     const title = preset
@@ -526,6 +539,8 @@
     const message = preset
       ? preset.message
       : customMessage || CFG.errors.default.message;
+
+    toast.classList.toggle("is-success", options.variant === "success");
 
     titleEl.textContent = title;
     msgEl.textContent = message;
@@ -765,7 +780,19 @@
      ------------------------------------------------------------------------ */
   function initPrintPage() {
     if (document.body.getAttribute("data-page") !== "print") return;
+    const paymentStatus = new URLSearchParams(window.location.search).get(
+      "payment",
+    );
 
+    if (paymentStatus === "success") {
+      window.showErrorToast(
+        "Payment successful",
+        "Your print request has been received.",
+        { variant: "success" },
+      );
+
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     const pCfg = CFG.print;
     document.getElementById("print-eyebrow").textContent = pCfg.eyebrow;
     document.getElementById("print-title").textContent = pCfg.title;
@@ -1392,6 +1419,16 @@
 
       payBtn.disabled = !validSelection || state.paymentSubmitting;
     }
+
+    /* Page Range Selection */
+    allPagesCheckbox.addEventListener("change", () => {
+      customPageRange.hidden = allPagesCheckbox.checked;
+      rangeError.hidden = true;
+      updateOrderSummary();
+    });
+
+    rangeStartInput.addEventListener("input", updateOrderSummary);
+    rangeEndInput.addEventListener("input", updateOrderSummary);
 
     /* Drag & Drop + File Picker Events */
     chooseBtn.addEventListener("click", () => fileInput.click());

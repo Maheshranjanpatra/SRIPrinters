@@ -202,3 +202,21 @@
   opacity: 0.55;
   transform-origin: left center;
 }
+.error-toast.is-success .error-toast-stripe {
+  background-color: var(--color-mint-deep);
+}
+
+.error-toast.is-success .error-face-circle {
+  background-color: var(--color-mint);
+  color: var(--color-mint-deep);
+}
+
+.error-toast.is-success .error-progress-fill {
+  background-color: var(--color-mint-deep);
+}
+
+.error-toast.is-success .error-dismiss-btn:hover {
+  border-color: var(--color-mint-deep);
+  color: var(--color-mint-deep);
+  background-color: var(--color-mint);
+}

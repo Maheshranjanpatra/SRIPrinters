@@ -8,12 +8,6 @@ endblock %} {% block page_id %}print{% endblock %} {% block head_extra %}
     <h1 class="page-title" id="print-title"></h1>
     <p class="page-subtitle" id="print-subtitle"></p>
   </header>
-  {% if request.args.get("payment") == "success" %}
-  <div class="surface-card print-payment-success" role="status">
-    <strong>Payment successful.</strong>
-    Your print request has been received.
-  </div>
-  {% endif %}
   <div class="phi-grid-major-minor">
     <!-- Left 61.8% Workspace -->
     <div class="print-workspace-left">
