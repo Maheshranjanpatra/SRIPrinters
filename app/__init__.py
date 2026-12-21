@@ -84,7 +84,11 @@ def create_app(config=None):
         if request.blueprint == "account":
             return redirect(url_for("account.login", next=request.url))
 
-        return redirect(url_for("auth.login", next=request.url))
+        if request.path.startswith("/admin/"):
+            if session.pop("admin_logged_out", False):
+                return redirect(url_for("main.home"))
+
+        return redirect(url_for("auth.login"))
 
     # Register Google OAuth only when credentials are configured.
     if app.config.get("GOOGLE_CLIENT_ID") and app.config.get("GOOGLE_CLIENT_SECRET"):
@@ -213,6 +217,14 @@ def create_app(config=None):
             "script-src 'self' 'unsafe-inline' https://unpkg.com; "
             "font-src 'self' https://fonts.gstatic.com data:"
         )
+
+        if request.path == "/admin" or request.path.startswith("/admin/"):
+            response.headers["Cache-Control"] = (
+                "no-store, no-cache, must-revalidate, max-age=0, private"
+            )
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+
         return response
 
     return app

@@ -17,6 +17,12 @@
      1. GEOMETRIC SVG ICON & FLAT VECTOR ILLUSTRATION LIBRARY
      ------------------------------------------------------------------------ */
   const ICONS = {
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
+    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+    arrowLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`,
+    spinner: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>`,
+    close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
     brandCheck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8.5 12.5l2.5 2.5 4.8-5.2"></path></svg>`,
     eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
     eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.3 3.8-.8"></path></svg>`,
@@ -108,7 +114,7 @@
       }
     });
   }
-
+  window.SriHydrateIcons = hydrateIcons;
   function initPasswordToggle() {
     const input = document.getElementById("password");
     const button = document.getElementById("toggle-password");
@@ -188,7 +194,7 @@
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
 
-    const iconMarkup = theme === "dark" ? ICONS.moon : ICONS.sun;
+    const iconMarkup = theme === "dark" ? ICONS.sun : ICONS.moon;
     document.querySelectorAll("[data-theme-icon]").forEach((wrap) => {
       wrap.innerHTML = iconMarkup;
     });
@@ -266,7 +272,10 @@
   }
 
   function initThemeAndPhi() {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    const savedTheme =
+      localStorage.getItem(THEME_STORAGE_KEY) ||
+      document.documentElement.getAttribute("data-theme") ||
+      "light";
     applyTheme(savedTheme);
 
     const savedPhi = localStorage.getItem(PHI_STORAGE_KEY) === "1";
@@ -2120,6 +2129,7 @@
 
     if (!CFG) {
       hydrateIcons(document);
+      initThemeAndPhi();
       return;
     }
 

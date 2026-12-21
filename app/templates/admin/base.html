@@ -99,5 +99,35 @@
 
     {% block scripts %}{% endblock %}
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+
+    <script>
+      window.addEventListener("pageshow", async function (event) {
+        if (!event.persisted) return;
+
+        document.documentElement.style.visibility = "hidden";
+
+        try {
+          const response = await fetch("{{ url_for('auth.session_status') }}", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || data.authenticated !== true) {
+            window.location.replace("{{ url_for('main.home') }}");
+            return;
+          }
+
+          document.documentElement.style.visibility = "";
+        } catch (error) {
+          window.location.replace("{{ url_for('main.home') }}");
+        }
+      });
+    </script>
   </body>
 </html>

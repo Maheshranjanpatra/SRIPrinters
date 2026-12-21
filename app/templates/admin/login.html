@@ -1,60 +1,347 @@
+
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Administrator Login | SRI Printers</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/main.css') }}"
-    />
-  </head>
-  <body>
-    <main class="admin-login-page">
-      <form class="admin-login-card" method="post">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        <div class="admin-brand" style="color: #172033; padding-left: 0">
-          <span class="admin-brand-mark">S</span>SRI Printers
-        </div>
-        <div class="eyebrow-label">ADMINISTRATOR</div>
-        <h1>Sign in</h1>
-        {% with messages=get_flashed_messages(with_categories=true) %}{% for
-        category,message in messages %}
-        <div class="admin-flash {{ category }}">{{ message }}</div>
-        {% endfor %}{% endwith %}
-        <div class="admin-field">
-          <label for="email">Username</label
-          ><input id="email" name="email" autocomplete="username" required />
-        </div>
-        <div class="admin-field" style="margin-top: 12px">
-          <label for="password">Password</label>
-          <div class="password-row">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              class="admin-password-toggle"
-              id="toggle-password"
-              aria-label="Show password"
-              aria-controls="password"
-              aria-pressed="false"
-              title="Show password"
-            ></button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Admin Login — SRI Printers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-login.css') }}">
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem("sri_printers_theme_v1");
+        const preferred = saved || (
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+        );
+        document.documentElement.setAttribute("data-theme", preferred);
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body class="sri-auth" data-page="admin-login">
+  <main class="sri-auth-layout">
+    <section class="sri-auth-brand" aria-label="SRI Printers administration overview">
+      <svg class="sri-auth-pattern" viewBox="0 0 640 840" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="var(--auth-grid-primary)" stroke-width="1">
+          <path d="M640 260A260 260 0 0 0 380 0"/>
+          <path d="M640 420A420 420 0 0 0 220 0"/>
+          <path d="M0 580A260 260 0 0 1 260 840"/>
+          <path d="M0 420A420 420 0 0 1 420 840"/>
+          <line x1="0" y1="260" x2="640" y2="260" stroke-dasharray="4 6"/>
+          <line x1="260" y1="0" x2="260" y2="840" stroke-dasharray="4 6"/>
+        </g>
+        <g fill="none" stroke="var(--auth-grid-secondary)" stroke-width="1">
+          <path d="M640 160A160 160 0 0 0 480 0"/>
+          <path d="M0 680A160 160 0 0 1 160 840"/>
+        </g>
+        <circle cx="260" cy="260" r="3" fill="var(--auth-grid-primary)"/>
+      </svg>
+
+      <div class="sri-auth-brand-inner">
+        <header class="sri-auth-wordmark">
+          <svg class="sri-auth-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="32" height="32" rx="9" fill="var(--auth-primary)"/>
+            <path d="M12.5 13.5C12.5 12.67 13.17 12 14 12H23L27.5 16.5V26.5C27.5 27.33 26.83 28 26 28H14C13.17 28 12.5 27.33 12.5 26.5V13.5Z" fill="#FFFFFF"/>
+            <path d="M23 12V16.5H27.5L23 12Z" fill="var(--auth-mint)"/>
+            <path d="M16 20.5H24M20 16.5V24.5" stroke="var(--auth-primary)" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="20.5" r="2.6" fill="#FFFFFF" stroke="var(--auth-primary)" stroke-width="1.4"/>
+          </svg>
+          <span class="sri-auth-wordmark-text">
+            <span class="sri-auth-wordmark-title">SRI Printers</span>
+            <span class="sri-auth-wordmark-sub">Administration Console</span>
+          </span>
+        </header>
+
+        <div class="sri-auth-brand-content">
+          <div class="sri-auth-brand-copy">
+            <span class="sri-auth-overline">THE ADMINISTRATIVE WORKSPACE</span>
+            <h2 class="sri-auth-hero-heading">Your business, under control.</h2>
+            <p class="sri-auth-hero-desc">
+              Manage print orders, stationery inventory, payments and daily
+              business operations from one secure workspace.
+            </p>
+          </div>
+
+          <div class="sri-auth-illustration-wrap" aria-hidden="true">
+            <svg class="sri-auth-illustration" viewBox="0 0 460 300" fill="none">
+              <defs>
+                <filter id="sriAuthCardShadow" x="-12%" y="-12%" width="124%" height="132%">
+                  <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#172033" flood-opacity=".09"/>
+                </filter>
+              </defs>
+              <rect x="64" y="58" width="236" height="210" rx="14" fill="var(--auth-primary-soft)" stroke="var(--auth-border)"/>
+              <rect x="50" y="46" width="236" height="210" rx="14" fill="var(--auth-mint-soft)" stroke="var(--auth-border)"/>
+              <g filter="url(#sriAuthCardShadow)">
+                <rect x="38" y="34" width="236" height="210" rx="14" fill="var(--auth-surface)" stroke="var(--auth-border)"/>
+                <rect x="58" y="56" width="48" height="6" rx="3" fill="var(--auth-primary)"/>
+                <rect x="58" y="72" width="104" height="5" rx="2.5" fill="var(--auth-border-strong)"/>
+                <circle cx="240" cy="62" r="10" fill="var(--auth-primary-soft)"/>
+                <circle cx="240" cy="62" r="3.5" fill="var(--auth-primary)"/>
+                <path d="M58 94H254" stroke="var(--auth-border)"/>
+                <rect x="58" y="111" width="142" height="5" rx="2.5" fill="var(--auth-border)"/>
+                <rect x="58" y="126" width="192" height="4" rx="2" fill="var(--auth-muted)"/>
+                <rect x="58" y="139" width="164" height="4" rx="2" fill="var(--auth-muted)"/>
+                <rect x="58" y="152" width="182" height="4" rx="2" fill="var(--auth-muted)"/>
+                <rect x="58" y="176" width="196" height="25" rx="6" fill="var(--auth-muted)"/>
+                <rect x="68" y="184" width="76" height="8" rx="4" fill="var(--auth-primary)" fill-opacity=".25"/>
+                <rect x="204" y="184" width="40" height="8" rx="4" fill="var(--auth-mint)"/>
+                <rect x="58" y="215" width="196" height="15" rx="5" fill="var(--auth-bg)"/>
+                <circle cx="71" cy="222.5" r="3" fill="var(--auth-primary)"/>
+                <circle cx="84" cy="222.5" r="3" fill="var(--auth-mint-deep)"/>
+                <rect x="202" y="220" width="42" height="5" rx="2.5" fill="var(--auth-border-strong)"/>
+              </g>
+              <g class="sri-auth-float-card" filter="url(#sriAuthCardShadow)">
+                <rect x="224" y="102" width="198" height="146" rx="13" fill="var(--auth-surface)" stroke="var(--auth-border)"/>
+                <rect x="242" y="120" width="74" height="20" rx="10" fill="var(--auth-mint-soft)"/>
+                <circle class="sri-auth-pulse-dot" cx="254" cy="130" r="3.5" fill="var(--auth-mint-deep)"/>
+                <rect x="264" y="127.5" width="40" height="5" rx="2.5" fill="var(--auth-mint-deep)"/>
+                <circle cx="392" cy="130" r="11" fill="var(--auth-success-bg)" stroke="var(--auth-success-border)"/>
+                <path d="M387.5 130L390.5 133L396.5 127" stroke="var(--auth-success)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="242" y="154" width="112" height="6" rx="3" fill="var(--auth-text)" fill-opacity=".8"/>
+                <rect x="242" y="168" width="66" height="4.5" rx="2.25" fill="var(--auth-text-secondary)" fill-opacity=".48"/>
+                <rect x="242" y="188" width="162" height="7" rx="3.5" fill="var(--auth-muted)"/>
+                <rect x="242" y="188" width="126" height="7" rx="3.5" fill="var(--auth-primary)"/>
+                <rect x="242" y="206" width="162" height="7" rx="3.5" fill="var(--auth-muted)"/>
+                <rect x="242" y="206" width="144" height="7" rx="3.5" fill="var(--auth-mint-deep)" fill-opacity=".8"/>
+                <rect x="242" y="226" width="44" height="5" rx="2.5" fill="var(--auth-border-strong)"/>
+                <rect x="360" y="226" width="44" height="5" rx="2.5" fill="var(--auth-primary)" fill-opacity=".52"/>
+              </g>
+              <circle cx="366" cy="60" r="22" fill="var(--auth-surface)" stroke="var(--auth-border)"/>
+              <circle cx="366" cy="60" r="10" stroke="var(--auth-primary)" stroke-width="1.5"/>
+              <path d="M366 45V75M351 60H381" stroke="var(--auth-border-strong)"/>
+            </svg>
           </div>
         </div>
-        <label style="display: block; margin: 12px 0"
-          ><input type="checkbox" name="remember" /> Keep me signed in</label
+
+        <footer class="sri-auth-brand-footer">
+          <span data-icon="shield"></span>
+          <span>Restricted administrative access · Two-step verification</span>
+        </footer>
+      </div>
+    </section>
+
+    <section class="sri-auth-panel" aria-label="Administrator authentication">
+      <div class="sri-auth-topbar">
+        <button
+          type="button"
+          class="sri-auth-theme-toggle"
+          data-theme-toggle
+          aria-label="Toggle light and dark theme"
+          title="Toggle theme"
         >
-        <button class="admin-btn" type="submit" style="width: 100%">
-          Sign in
+          <span class="sri-auth-theme-icon" data-theme-icon></span>
+          <span>Theme</span>
         </button>
-      </form>
-    </main>
-    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  </body>
+      </div>
+
+      <div class="sri-auth-center">
+        <div class="sri-auth-mobile-brand">
+          <svg class="sri-auth-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="32" height="32" rx="9" fill="var(--auth-primary)"/>
+            <path d="M12.5 13.5C12.5 12.67 13.17 12 14 12H23L27.5 16.5V26.5C27.5 27.33 26.83 28 26 28H14C13.17 28 12.5 27.33 12.5 26.5V13.5Z" fill="#FFFFFF"/>
+            <path d="M23 12V16.5H27.5L23 12Z" fill="var(--auth-mint)"/>
+            <path d="M16 20.5H24M20 16.5V24.5" stroke="var(--auth-primary)" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="20" cy="20.5" r="2.6" fill="#FFFFFF" stroke="var(--auth-primary)" stroke-width="1.4"/>
+          </svg>
+          <span class="sri-auth-wordmark-text">
+            <span class="sri-auth-wordmark-title">SRI Printers</span>
+            <span class="sri-auth-wordmark-sub">Administration Console</span>
+          </span>
+        </div>
+
+        <div class="sri-auth-card" id="authCard" data-stage="username">
+          <div class="sri-auth-badge">
+            <span data-icon="shield"></span>
+            <span>Admin Portal</span>
+          </div>
+
+          <ol class="sri-auth-stepper" aria-label="Authentication steps">
+            <li class="sri-auth-step" id="stepAccount" data-state="active" aria-current="step">
+              <span class="sri-auth-step-circle" aria-hidden="true">
+                <span class="sri-auth-step-number">1</span>
+                <span class="sri-auth-step-check" data-icon="check"></span>
+              </span>
+              <span class="sri-auth-step-label">Account</span>
+            </li>
+            <li class="sri-auth-step-track" aria-hidden="true">
+              <span class="sri-auth-step-fill"></span>
+            </li>
+            <li class="sri-auth-step" id="stepPassword" data-state="pending">
+              <span class="sri-auth-step-circle" aria-hidden="true">
+                <span class="sri-auth-step-number">2</span>
+                <span class="sri-auth-step-check" data-icon="check"></span>
+              </span>
+              <span class="sri-auth-step-label">Password</span>
+            </li>
+          </ol>
+
+          <h1 class="sri-auth-heading">Welcome back</h1>
+          <p class="sri-auth-subtitle" id="authSubtitle">
+            Enter your administrator username or email to continue.
+          </p>
+
+          <div class="sri-auth-alert-collapse" id="alertCollapse">
+            <div class="sri-auth-alert-inner">
+              <div class="sri-auth-alert" id="authAlert" role="alert" aria-live="polite">
+                <span class="sri-auth-alert-icon" id="authAlertIcon"></span>
+                <p class="sri-auth-alert-text" id="authAlertText"></p>
+              </div>
+            </div>
+          </div>
+
+          <form
+            class="sri-auth-form"
+            id="adminLoginForm"
+            method="post"
+            action="{{ url_for('auth.login') }}"
+            novalidate
+            data-verify-url="{{ url_for('auth.verify_username') }}"
+            data-login-url="{{ url_for('auth.authenticate', next=request.args.get('next', '')) }}"
+            data-reset-url="{{ url_for('auth.reset_verification') }}"
+          >
+            <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{ csrf_token() }}">
+
+            <div class="sri-auth-collapsible is-open" id="usernameSection">
+              <div class="sri-auth-collapsible-inner">
+                <div class="sri-auth-collapsible-pad">
+                  <div class="sri-auth-field">
+                    <label class="sri-auth-label" for="usernameInput">Username or email</label>
+                    <div class="sri-auth-input-wrap" id="usernameWrap">
+                      <span class="sri-auth-input-icon" data-icon="user"></span>
+                      <input
+                        class="sri-auth-input"
+                        type="text"
+                        id="usernameInput"
+                        name="email"
+                        placeholder="Enter your username or email"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        required
+                        aria-describedby="usernameError"
+                      >
+                    </div>
+                    <p class="sri-auth-field-error" id="usernameError" role="status"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sri-auth-collapsible" id="verifiedSection" aria-hidden="true" inert>
+              <div class="sri-auth-collapsible-inner">
+                <div class="sri-auth-collapsible-pad">
+                  <div class="sri-auth-verified-card">
+                    <div class="sri-auth-verified-info">
+                      <span class="sri-auth-verified-icon" data-icon="check"></span>
+                      <span class="sri-auth-verified-text">
+                        <span class="sri-auth-verified-label">Account verified</span>
+                        <span class="sri-auth-verified-account" id="verifiedAccountText"></span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="sri-auth-change-btn"
+                      id="changeUsernameBtn"
+                      tabindex="-1"
+                      disabled
+                    >
+                      <span data-icon="arrowLeft"></span>
+                      <span>Change</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sri-auth-collapsible" id="passwordSection" aria-hidden="true" inert>
+              <div class="sri-auth-collapsible-inner">
+                <div class="sri-auth-collapsible-pad">
+                  <div class="sri-auth-field">
+                    <label class="sri-auth-label" for="passwordInput">Password</label>
+                    <div class="sri-auth-input-wrap" id="passwordWrap">
+                      <span class="sri-auth-input-icon" data-icon="lock"></span>
+                      <input
+                        class="sri-auth-input sri-auth-input-password"
+                        type="password"
+                        id="passwordInput"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        tabindex="-1"
+                        disabled
+                        required
+                        aria-describedby="passwordError"
+                      >
+                      <button
+                        type="button"
+                        class="sri-auth-toggle-password"
+                        id="togglePasswordBtn"
+                        aria-label="Show password"
+                        aria-pressed="false"
+                        aria-controls="passwordInput"
+                        tabindex="-1"
+                        disabled
+                      >
+                        <span id="togglePasswordIcon" data-icon="eye"></span>
+                      </button>
+                    </div>
+                    <p class="sri-auth-field-error" id="passwordError" role="status"></p>
+                  </div>
+
+                  <label class="sri-auth-remember">
+                    <input type="checkbox" id="rememberInput" name="remember">
+                    <span>Keep me signed in</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button class="sri-auth-submit" id="submitBtn" type="submit" aria-busy="false">
+              <span class="sri-auth-submit-spinner" data-icon="spinner" aria-hidden="true"></span>
+              <span class="sri-auth-submit-labels">
+                <span class="sri-auth-submit-label" id="submitLabelPrimary">
+                  <span id="submitLabelText">Continue</span>
+                  <span class="sri-auth-submit-arrow" data-icon="arrowRight"></span>
+                </span>
+                <span class="sri-auth-submit-label is-hidden" id="submitLabelSecondary" aria-hidden="true">
+                  <span id="submitLabelSecondaryText">Sign in</span>
+                </span>
+              </span>
+            </button>
+          </form>
+
+          <div class="sri-auth-card-footer">
+            <span class="sri-auth-footer-icon" data-icon="lock"></span>
+            <p>Protected by CSRF validation, login rate limiting and secure session authentication.</p>
+          </div>
+
+          <div id="serverFlashData" hidden>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% for category, message in messages %}
+                <p data-variant="{{ category }}">{{ message }}</p>
+              {% endfor %}
+            {% endwith %}
+          </div>
+        </div>
+      </div>
+
+      <div class="sri-auth-sr-only" id="stageAnnouncer" aria-live="polite" role="status"></div>
+    </section>
+  </main>
+
+  <div class="sri-auth-toast-container" id="toastContainer" aria-live="polite" role="status"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/admin-login.js') }}" defer></script>
+</body>
 </html>
