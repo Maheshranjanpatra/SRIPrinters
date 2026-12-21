@@ -18,7 +18,9 @@
   font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .checkout-heading .back-link:hover {
@@ -101,8 +103,10 @@
   color: var(--color-text-main);
   font: inherit;
   font-size: 0.9rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease,
-              background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .checkout-form textarea {
@@ -212,9 +216,10 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  transition: transform 0.25s var(--ease-spring),
-              box-shadow 0.25s ease,
-              opacity 0.2s ease;
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s ease,
+    opacity 0.2s ease;
 }
 
 .checkout-submit:hover:not(:disabled) {
@@ -408,7 +413,6 @@
   width: 100%;
   justify-content: center;
 }
-
 
 /* Checkout Visual Refinement */
 
@@ -625,5 +629,46 @@
 
   #delivery-map {
     height: 280px;
+  }
+}
+.invoice-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 1.2rem 0;
+  padding: 1.1rem;
+  border: 1px solid var(--color-mint-deep);
+  border-radius: var(--radius-lg);
+  background: var(--color-mint-soft);
+  text-align: left;
+}
+
+.invoice-ready strong {
+  color: var(--color-mint-deep);
+  font-size: 0.95rem;
+}
+
+.invoice-ready p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.invoice-ready .btn-primary {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.35rem;
+}
+
+.order-confirmation-card > .btn-secondary {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-ready {
+    animation: none !important;
   }
 }

@@ -1,30 +1,37 @@
-
-{% extends "base.html" %}
-
-{% block title %}Order Confirmation — SRI Printers{% endblock %}
-{% block page_id %}shop-order-confirmation{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Order Confirmation — SRI Printers{%
+endblock %} {% block page_id %}shop-order-confirmation{% endblock %} {% block
+content %}
 <section class="container checkout-page">
   <div class="order-confirmation-card">
     <div class="confirmation-icon" aria-hidden="true">
       <svg viewBox="0 0 64 64">
-        <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="4"/>
-        <path d="m19 32 9 9 18-20" fill="none" stroke="currentColor"
-              stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle
+          cx="32"
+          cy="32"
+          r="27"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+        />
+        <path
+          d="m19 32 9 9 18-20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
     </div>
 
     <div class="eyebrow-label">ORDER CREATED</div>
     <h1>Your order has been placed</h1>
     <p class="checkout-subtitle">
-      {% if payment and payment.payment_status == "paid" %}
-        Your demo payment was successful and your order is confirmed.
-      {% elif payment and payment.payment_status == "failed" %}
-        Your payment failed. Your order is recorded, but payment is incomplete.
-      {% else %}
-        Your order is recorded and payment is awaiting completion.
-      {% endif %}
+      {% if payment and payment.payment_status == "paid" %} Your demo payment
+      was successful and your order is confirmed. {% elif payment and
+      payment.payment_status == "failed" %} Your payment failed. Your order is
+      recorded, but payment is incomplete. {% else %} Your order is recorded and
+      payment is awaiting completion. {% endif %}
     </p>
 
     <div class="confirmation-details">
@@ -42,25 +49,40 @@
       </div>
       <div class="summary-line">
         <span>Payment status</span>
-        <strong>{{ payment.payment_status|title if payment else "Pending" }}</strong>
+        <strong
+          >{{ payment.payment_status|title if payment else "Pending" }}</strong
+        >
       </div>
     </div>
+
+    {% if payment and payment.payment_status == "paid" and order.payment_status
+    == "paid" %}
+    <div class="invoice-ready">
+      <strong>Payment confirmed. Your invoice is ready.</strong>
+      <p>You can download and save your invoice as a PDF.</p>
+
+      <a
+        href="{{ url_for('shop.download_invoice', order_number=order.order_number) }}"
+        class="btn-primary"
+      >
+        Download invoice PDF
+      </a>
+    </div>
+    {% endif %}
 
     <p class="summary-hint">
       This order used the demo payment gateway. A successful simulation does not
       represent a real bank or UPI transaction.
     </p>
 
-    <a href="{{ url_for('shop.stationery') }}" class="btn-primary">
+    <a href="{{ url_for('shop.stationery') }}" class="btn-secondary">
       Continue shopping
     </a>
   </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %} {% if payment and payment.payment_status ==
+"paid" and order.payment_status == "paid" %}
 <script>
-  document.cookie =
-    "sri_stationery_cart_v1=; Max-Age=0; Path=/; SameSite=Lax";
+  document.cookie = "sri_stationery_cart_v1=; Max-Age=0; Path=/; SameSite=Lax";
 </script>
-{% endblock %}
+{% endif %} {% endblock %}

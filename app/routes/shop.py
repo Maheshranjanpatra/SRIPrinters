@@ -3,11 +3,13 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from flask import (
     Blueprint,
+    abort,
     current_app,
     jsonify,
     redirect,
     render_template,
     request,
+    send_file,
     session,
     url_for,
 )
@@ -19,6 +21,7 @@ from app.models.payment import Payment
 from app.models.product import Product
 from app.models.shop_order import ShopOrder
 from app.services.delivery import calculate_road_route
+from app.services.invoice import generate_shop_invoice
 from app.services.notification import notify_order_created
 from app.services.order import create_shop_order
 from app.services.payment import create_payment
@@ -333,4 +336,46 @@ def order_confirmation(order_number):
 
     return render_template(
         "pages/order_confirmation.html", order=order, payment=payment
+    )
+
+
+@shop_bp.get("/order/<string:order_number>/invoice")
+def download_invoice(order_number):
+    if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
+        abort(404)
+
+    customer_email = str(getattr(current_user, "email", "") or "").strip().lower()
+
+    if not customer_email:
+        abort(404)
+
+    order = db.session.scalar(
+        select(ShopOrder).where(ShopOrder.order_number == order_number)
+    )
+
+    if (
+        order is None
+        or not order.customer_email
+        or order.customer_email.strip().lower() != customer_email
+    ):
+        abort(404)
+
+    payment = db.session.scalar(
+        select(Payment).where(Payment.shop_order_id == order.id)
+    )
+
+    if (
+        payment is None
+        or payment.payment_status != "paid"
+        or order.payment_status != "paid"
+    ):
+        abort(404)
+
+    invoice_pdf = generate_shop_invoice(order, payment)
+
+    return send_file(
+        invoice_pdf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"INV-{order.order_number}.pdf",
     )
