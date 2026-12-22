@@ -91,6 +91,18 @@
           </a>
 
           <a
+            href="{{ url_for('admin_services.list_services') }}"
+            class="{{ 'active' if active_page == 'services' else '' }}"
+          >
+            <span
+              class="admin-nav-icon"
+              data-icon="adminServices"
+              aria-hidden="true"
+            ></span>
+            <span>Services</span>
+          </a>
+
+          <a
             href="{{ url_for('admin_settings.settings') }}"
             class="{{ 'active' if active_page == 'settings' else '' }}"
           >

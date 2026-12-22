@@ -26,6 +26,14 @@ from app.models.business import AdminLoginAttempt
 auth_bp = Blueprint("auth", __name__, url_prefix="/admin")
 
 
+def _is_active_admin():
+    return (
+        current_user.is_authenticated
+        and getattr(current_user, "is_admin", False)
+        and getattr(current_user, "is_active", False)
+    )
+
+
 def _login_rate_status(ip_address):
     now = datetime.now(timezone.utc)
     window_start = now - timedelta(
@@ -74,7 +82,7 @@ def _clear_failed_logins(ip_address):
 
 @auth_bp.post("/login/verify-username")
 def verify_username():
-    if current_user.is_authenticated:
+    if _is_active_admin():
         return jsonify({"ok": False, "error": "You are already signed in."}), 409
 
     ip_address = request.remote_addr or "unknown"
@@ -134,7 +142,7 @@ def verify_username():
 
 @auth_bp.post("/login/authenticate")
 def authenticate():
-    if current_user.is_authenticated:
+    if _is_active_admin():
         return jsonify(
             {
                 "ok": True,
@@ -284,7 +292,7 @@ def login():
         flash("Too many login attempts. Please wait before trying again.", "error")
         return render_template("admin/login.html"), 429
 
-    if current_user.is_authenticated:
+    if _is_active_admin():
         return redirect(url_for("admin_dashboard.dashboard"))
 
     if request.method == "POST":

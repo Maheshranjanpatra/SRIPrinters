@@ -1,9 +1,9 @@
-
 from app.utils.decorators import admin_required
 
 from .auth import auth_bp
 from .dashboard import dashboard_bp
 from .products import products_bp
+from .services import admin_services_bp
 from .settings import settings_bp
 
 
@@ -12,6 +12,7 @@ def register_admin_routes(app):
         auth_bp,
         dashboard_bp,
         products_bp,
+        admin_services_bp,
         settings_bp,
     )
 

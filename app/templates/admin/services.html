@@ -1,0 +1,207 @@
+{% extends "admin/base.html" %} {% block title %}Services | SRI Printers{%
+endblock %} {% block page_title %}Services{% endblock %} {% block content %}
+
+<section class="admin-panel" id="service-form">
+  <div class="admin-toolbar">
+    <div>
+      <h2>{{ "Edit service" if service else "Add a service" }}</h2>
+      <p>Manage the services displayed on your public Services page.</p>
+    </div>
+    {% if service %}
+    <a
+      href="{{ url_for('admin_services.list_services') }}"
+      class="admin-btn secondary"
+      >Cancel editing</a
+    >
+    {% endif %}
+  </div>
+
+  <form
+    method="post"
+    action="{{ url_for('admin_services.save_service') }}"
+    class="admin-form-grid"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input
+      type="hidden"
+      name="service_id"
+      value="{{ service.id if service else '' }}"
+    />
+
+    <div class="admin-field">
+      <label for="service-name">Service name</label>
+      <input
+        type="text"
+        name="name"
+        id="service-name"
+        maxlength="200"
+        value="{{ service.name if service else '' }}"
+        required
+      />
+    </div>
+
+    <div class="admin-field">
+      <label for="service-price">Price label</label>
+      <input
+        type="text"
+        name="price_label"
+        id="service-price"
+        maxlength="120"
+        value="{{ service.price_label if service and service.price_label else '' }}"
+        placeholder="Example: Starting from Rs. 100"
+      />
+    </div>
+
+    <div class="admin-field full">
+      <label for="service-description">Description</label>
+      <textarea
+        name="description"
+        id="service-description"
+        maxlength="10000"
+        rows="5"
+      >
+{{ service.description if service and service.description else '' }}</textarea>
+    </div>
+
+    <div class="admin-field full">
+      <label for="service-documents">Required documents</label>
+      <textarea
+        name="required_documents"
+        id="service-documents"
+        maxlength="10000"
+        rows="4"
+        placeholder="List the documents a customer must bring."
+      >
+{{ service.required_documents if service and service.required_documents else '' }}</textarea>
+    </div>
+
+    <div class="admin-field">
+      <label for="service-order">Display order</label>
+      <input
+        type="number"
+        name="display_order"
+        id="service-order"
+        min="0"
+        step="1"
+        value="{{ service.display_order if service else 0 }}"
+      />
+    </div>
+
+    <div class="admin-field">
+      <label>
+        <input
+          type="checkbox"
+          name="is_active"
+          {%
+          if
+          not
+          service
+          or
+          service.is_active
+          %}checked{%
+          endif
+          %}
+        />
+        Active — show this service on the website
+      </label>
+    </div>
+
+    <div class="admin-field full">
+      <button type="submit" class="admin-btn">
+        {{ "Update service" if service else "Create service" }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="admin-panel">
+  <div class="admin-toolbar">
+    <div>
+      <h2>Service catalogue</h2>
+      <p>{{ services|length }} service(s) in your catalogue.</p>
+    </div>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Price label</th>
+          <th>Order</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in services %}
+        <tr>
+          <td>
+            <strong>{{ item.name }}</strong>
+            {% if item.description %}
+            <div>{{ item.description|truncate(110) }}</div>
+            {% endif %}
+          </td>
+          <td>{{ item.price_label or "—" }}</td>
+          <td>{{ item.display_order }}</td>
+          <td>
+            {% if item.is_active %}
+            <span class="admin-status ok">Active</span>
+            {% else %}
+            <span class="admin-status low">Paused</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="admin-actions">
+              <a
+                href="{{ url_for('admin_services.edit_service', service_id=item.id) }}"
+                class="admin-btn secondary"
+                >Edit</a
+              >
+
+              <form
+                method="post"
+                action="{{ url_for('admin_services.toggle_service', service_id=item.id) }}"
+                class="admin-inline-form"
+              >
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+                <button type="submit" class="admin-btn secondary">
+                  {{ "Pause" if item.is_active else "Play" }}
+                </button>
+              </form>
+
+              <form
+                method="post"
+                action="{{ url_for('admin_services.delete_service', service_id=item.id) }}"
+                class="admin-inline-form"
+                onsubmit="
+                  return confirm(
+                    'Permanently delete this service? Existing service orders will be preserved.',
+                  );
+                "
+              >
+                <input
+                  type="hidden"
+                  name="csrf_token"
+                  value="{{ csrf_token() }}"
+                />
+                <button type="submit" class="admin-btn danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5">No services have been created yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
