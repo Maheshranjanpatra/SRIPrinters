@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -14,7 +13,7 @@
 
     try {
       const parsed = JSON.parse(
-        decodeURIComponent(entry.substring(COOKIE_NAME.length + 1))
+        decodeURIComponent(entry.substring(COOKIE_NAME.length + 1)),
       );
 
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -45,8 +44,7 @@
   }
 
   function writeCookie(cart) {
-    document.cookie =
-      `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(cart))}; Max-Age=${60 * 60 * 24 * 30}; Path=/; SameSite=Lax`;
+    document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(cart))}; Max-Age=${60 * 60 * 24 * 30}; Path=/; SameSite=Lax`;
   }
 
   function getCart() {
@@ -76,8 +74,7 @@
   }
 
   function clearCart() {
-    document.cookie =
-      `${COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax`;
+    document.cookie = `${COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax`;
   }
 
   function getCsrfToken() {
@@ -87,7 +84,7 @@
   async function getProducts() {
     const response = await fetch(PRODUCTS_URL, {
       headers: { Accept: "application/json" },
-      credentials: "same-origin"
+      credentials: "same-origin",
     });
 
     if (!response.ok) {
@@ -101,46 +98,51 @@
       throw new Error("The product response has an unexpected format.");
     }
 
-    return products.map((product) => ({
-      id: Number(product.id),
-      name: product.name || product.title || "Product",
-      title: product.title || product.name || "Product",
-      description: product.description || "",
-      price: Number(product.price),
-      category: product.category || "other",
-      categoryLabel: product.categoryLabel || "OTHER",
-      icon: product.icon || "document",
-      image: product.image_url || product.image_path || ""
-    })).filter((product) =>
-      Number.isInteger(product.id) &&
-      product.id > 0 &&
-      Number.isFinite(product.price) &&
-      product.price >= 0
-    );
+    return products
+      .map((product) => ({
+        id: Number(product.id),
+        name: product.name || product.title || "Product",
+        title: product.title || product.name || "Product",
+        description: product.description || "",
+        price: Number(product.price),
+        category: product.category || "other",
+        categoryLabel: product.categoryLabel || "OTHER",
+        icon: product.icon || "document",
+        image: product.image_url || product.image_path || "",
+      }))
+      .filter(
+        (product) =>
+          Number.isInteger(product.id) &&
+          product.id > 0 &&
+          Number.isFinite(product.price) &&
+          product.price >= 0,
+      );
   }
 
   function getCartItems(products) {
     const cart = readCookie();
 
-    return Object.entries(cart).map(([id, quantity]) => {
-      const product = products.find((item) => item.id === Number(id));
+    return Object.entries(cart)
+      .map(([id, quantity]) => {
+        const product = products.find((item) => item.id === Number(id));
 
-      if (!product) return null;
+        if (!product) return null;
 
-      return {
-        product_id: product.id,
-        quantity,
-        product,
-        line_total: product.price * quantity
-      };
-    }).filter(Boolean);
+        return {
+          product_id: product.id,
+          quantity,
+          product,
+          line_total: product.price * quantity,
+        };
+      })
+      .filter(Boolean);
   }
 
   function formatMoney(value) {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
-      minimumFractionDigits: 2
+      minimumFractionDigits: 2,
     }).format(Number(value) || 0);
   }
 
@@ -152,17 +154,21 @@
     getCsrfToken,
     getProducts,
     getCartItems,
-    formatMoney
+    formatMoney,
   };
 
   function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
+    return String(value).replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[char],
+    );
   }
 
   async function initCartPage() {
@@ -193,7 +199,9 @@
 
       showState("content");
 
-      list.innerHTML = items.map((item) => `
+      list.innerHTML = items
+        .map(
+          (item) => `
         <article class="cart-item-row" data-product-id="${item.product_id}">
           <div class="cart-item-main">
             <h3>${escapeHTML(item.product.name)}</h3>
@@ -223,35 +231,29 @@
             </button>
           </div>
         </article>
-      `).join("");
+      `,
+        )
+        .join("");
 
       const count = items.reduce((sum, item) => sum + item.quantity, 0);
       const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
 
       document.getElementById("cart-item-count").textContent = count;
-      document.getElementById("cart-subtotal").textContent = formatMoney(subtotal);
+      document.getElementById("cart-subtotal").textContent =
+        formatMoney(subtotal);
       document.getElementById("cart-items-caption").textContent =
         `${count} ${count === 1 ? "item" : "items"} in your cart`;
-    }
-
-    async function updateDelivery(items) {
-      const deliveryElement = document.getElementById("cart-delivery");
-      const totalElement = document.getElementById("cart-total");
-      const noteElement = document.getElementById("cart-delivery-note");
-      const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
-      deliveryElement.textContent = "At checkout";
-      totalElement.textContent = formatMoney(subtotal);
-      noteElement.textContent =
-        "Pin your exact delivery location on the checkout map to calculate distance and delivery charge.";
     }
 
     function refresh() {
       const items = getCartItems(products);
       renderItems(items);
 
-      if (items.length) {
-        updateDelivery(items);
-      }
+      if (!items.length) return;
+
+      const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
+
+      document.getElementById("cart-total").textContent = formatMoney(subtotal);
     }
 
     async function loadCart() {
@@ -283,7 +285,9 @@
       refresh();
     });
 
-    document.getElementById("cart-retry-btn").addEventListener("click", loadCart);
+    document
+      .getElementById("cart-retry-btn")
+      .addEventListener("click", loadCart);
 
     await loadCart();
   }

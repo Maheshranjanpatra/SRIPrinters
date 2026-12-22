@@ -1,19 +1,8 @@
-
-{% extends "base.html" %}
-
-{% block title %}Your Cart — SRI Printers{% endblock %}
-{% block page_id %}shop-cart{% endblock %}
-
-{% block head_extra %}
-<meta name="csrf-token" content="{{ csrf_token() }}">
-{% endblock %}
-
-{% block content %}
-<section
-  class="container cart-page"
-  id="cart-page"
-  data-delivery-address="{{ saved_address|default('', true)|e }}"
->
+{% extends "base.html" %} {% block title %}Your Cart — SRI Printers{% endblock
+%} {% block page_id %}shop-cart{% endblock %} {% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}" />
+{% endblock %} {% block content %}
+<section class="container cart-page" id="cart-page">
   <div id="cart-loading" class="cart-loading-state" aria-label="Loading cart">
     <div class="cart-loading-card"></div>
     <div class="cart-loading-card"></div>
@@ -22,33 +11,56 @@
 
   <div id="cart-empty" class="cart-empty-state" hidden>
     <div class="cart-empty-art">
-      <svg viewBox="0 0 240 190" role="img" aria-label="Sad empty shopping cart">
-        <path d="M31 32h22l19 94h112l23-70H63"
-              fill="none" stroke="currentColor" stroke-width="7"
-              stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M78 145h104" fill="none" stroke="currentColor"
-              stroke-width="7" stroke-linecap="round"/>
-        <circle cx="91" cy="158" r="9" fill="currentColor"/>
-        <circle cx="166" cy="158" r="9" fill="currentColor"/>
-        <circle cx="111" cy="83" r="3.5" fill="currentColor"/>
-        <circle cx="145" cy="83" r="3.5" fill="currentColor"/>
-        <path d="M111 105c5-8 12-11 17-11s12 3 17 11"
-              fill="none" stroke="currentColor" stroke-width="4"
-              stroke-linecap="round"/>
-        <path d="M193 27l5 10 11 5-11 5-5 10-5-10-11-5 11-5z"
-              fill="currentColor" opacity=".35"/>
+      <svg
+        viewBox="0 0 240 190"
+        role="img"
+        aria-label="Sad empty shopping cart"
+      >
+        <path
+          d="M31 32h22l19 94h112l23-70H63"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M78 145h104"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <circle cx="91" cy="158" r="9" fill="currentColor" />
+        <circle cx="166" cy="158" r="9" fill="currentColor" />
+        <circle cx="111" cy="83" r="3.5" fill="currentColor" />
+        <circle cx="145" cy="83" r="3.5" fill="currentColor" />
+        <path
+          d="M111 105c5-8 12-11 17-11s12 3 17 11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M193 27l5 10 11 5-11 5-5 10-5-10-11-5 11-5z"
+          fill="currentColor"
+          opacity=".35"
+        />
       </svg>
     </div>
 
     <span class="cart-empty-eyebrow">NOTHING HERE YET</span>
     <h1>Your cart is empty</h1>
     <p>
-      Your shopping cart is waiting for something.
-      Explore our stationery collection and add what you need.
+      Your shopping cart is waiting for something. Explore our stationery
+      collection and add what you need.
     </p>
 
-    <a href="{{ url_for('shop.stationery') }}"
-       class="btn-primary cart-empty-action">
+    <a
+      href="{{ url_for('shop.stationery') }}"
+      class="btn-primary cart-empty-action"
+    >
       Browse stationery
       <span aria-hidden="true">→</span>
     </a>
@@ -97,13 +109,9 @@
           <strong id="cart-subtotal">₹0.00</strong>
         </div>
 
-        <div class="summary-line">
-          <span>Delivery charge</span>
-          <strong id="cart-delivery">Calculating...</strong>
-        </div>
-
-        <div class="cart-delivery-note" id="cart-delivery-note" aria-live="polite">
-          Delivery is calculated using the road distance from the shop.
+        <div class="cart-pickup-note">
+          Pay online and collect your order from SRI Printers. We do not offer
+          delivery for stationery orders.
         </div>
 
         <div class="cart-total-line">
@@ -111,15 +119,18 @@
           <strong id="cart-total">—</strong>
         </div>
 
-        <a href="{{ url_for('shop.checkout') }}"
-           class="btn-primary checkout-action"
-           id="cart-checkout-btn">
+        <a
+          href="{{ url_for('shop.checkout') }}"
+          class="btn-primary checkout-action"
+          id="cart-checkout-btn"
+        >
           Proceed to checkout
           <span aria-hidden="true">→</span>
         </a>
 
         <p class="cart-secure-note">
-          Your final delivery charge is confirmed before payment.
+          Your order total is final. Please collect your items from our shop
+          after payment confirmation.
         </p>
       </aside>
     </div>
@@ -133,8 +144,6 @@
     </button>
   </div>
 </section>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/shop_cart.js') }}"></script>
 {% endblock %}

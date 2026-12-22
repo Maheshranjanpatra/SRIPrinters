@@ -9,7 +9,7 @@ from flask import (
     render_template,
     request,
     session,
-    url_for
+    url_for,
 )
 from flask_login import current_user, login_user, logout_user
 from sqlalchemy import select
@@ -23,9 +23,8 @@ account_bp = Blueprint("account", __name__, url_prefix="/account")
 
 
 def get_google_client():
-    if (
-        not current_app.config.get("GOOGLE_CLIENT_ID")
-        or not current_app.config.get("GOOGLE_CLIENT_SECRET")
+    if not current_app.config.get("GOOGLE_CLIENT_ID") or not current_app.config.get(
+        "GOOGLE_CLIENT_SECRET"
     ):
         return None
 
@@ -75,15 +74,10 @@ def normalize_indian_mobile(phone):
 
 
 def has_complete_profile(customer):
-    """Check both the completion flag and required profile fields."""
-
     if not customer.profile_completed:
         return False
 
     if not (customer.name or "").strip():
-        return False
-
-    if not (customer.delivery_address or "").strip():
         return False
 
     if not normalize_indian_mobile(customer.phone):
@@ -114,10 +108,7 @@ def google_login():
         flash("Google sign-in is not configured yet.", "error")
         return redirect(url_for("account.login"))
 
-    redirect_uri = url_for(
-        "account.google_callback",
-        _external=True
-    )
+    redirect_uri = url_for("account.google_callback", _external=True)
 
     return google.authorize_redirect(redirect_uri)
 
@@ -157,23 +148,18 @@ def google_callback():
     )
 
     if customer is None:
-        customer = db.session.scalar(
-            select(Customer).where(Customer.email == email)
-        )
+        customer = db.session.scalar(select(Customer).where(Customer.email == email))
 
         if customer is not None:
             if customer.google_sub != google_sub:
-                flash(
-                    "This email is already associated with another account.",
-                    "error"
-                )
+                flash("This email is already associated with another account.", "error")
                 return redirect(url_for("account.login"))
 
         else:
             customer = Customer(
                 google_sub=google_sub,
                 email=email,
-                name=(user_info.get("name") or "").strip() or None
+                name=(user_info.get("name") or "").strip() or None,
             )
             db.session.add(customer)
 
@@ -195,11 +181,7 @@ def google_callback():
 
     session.clear()
 
-    login_user(
-        customer,
-        remember=False,
-        fresh=True
-    )
+    login_user(customer, remember=False, fresh=True)
 
     session.permanent = True
 
@@ -212,15 +194,12 @@ def google_callback():
 @account_bp.route("/complete-profile", methods=["GET", "POST"])
 @customer_required
 def complete_profile():
-
     if has_complete_profile(current_user):
         return redirect(url_for("account.profile"))
 
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         phone = request.form.get("phone", "").strip()
-        address = request.form.get("delivery_address", "").strip()
-
         normalized_phone = normalize_indian_mobile(phone)
 
         if not name:
@@ -230,30 +209,21 @@ def complete_profile():
             flash("Your name cannot exceed 150 characters.", "error")
 
         elif not normalized_phone:
-            flash("Enter a valid 10-digit Indian mobile number.", "error")
-
-        elif not address:
-            flash("Please enter your delivery address.", "error")
-
-        elif len(address) > 1000:
-            flash("Your delivery address cannot exceed 1000 characters.", "error")
+            flash("Enter a valid 10-digit Indian phone number.", "error")
 
         else:
             current_user.name = name
             current_user.phone = normalized_phone
-            current_user.delivery_address = address
             current_user.profile_completed = True
 
             try:
                 db.session.commit()
             except SQLAlchemyError:
                 db.session.rollback()
-                current_app.logger.exception(
-                    "Failed to save customer profile"
-                )
+                current_app.logger.exception("Failed to save customer profile")
                 flash(
                     "We couldn't save your profile. Please try again.",
-                    "error"
+                    "error",
                 )
             else:
                 flash("Your profile has been saved.", "success")
@@ -265,7 +235,6 @@ def complete_profile():
 @account_bp.route("/profile", methods=["GET", "POST"])
 @customer_required
 def profile():
-
     if not has_complete_profile(current_user):
         return redirect(url_for("account.complete_profile"))
 
@@ -276,19 +245,16 @@ def profile():
             if current_user.phone and current_user.phone.startswith("+91")
             else current_user.phone or ""
         ),
-        "delivery_address": current_user.delivery_address or ""
     }
 
     if request.method == "POST":
         form_data = {
             "name": request.form.get("name", "").strip(),
             "phone": request.form.get("phone", "").strip(),
-            "delivery_address": request.form.get("delivery_address", "").strip()
         }
 
         name = form_data["name"]
         normalized_phone = normalize_indian_mobile(form_data["phone"])
-        address = form_data["delivery_address"]
 
         if not name:
             flash("Name cannot be empty.", "error")
@@ -297,29 +263,20 @@ def profile():
             flash("Your name cannot exceed 150 characters.", "error")
 
         elif not normalized_phone:
-            flash("Enter a valid 10-digit Indian mobile number.", "error")
-
-        elif not address:
-            flash("Delivery address cannot be empty.", "error")
-
-        elif len(address) > 1000:
-            flash("Your delivery address cannot exceed 1000 characters.", "error")
+            flash("Enter a valid 10-digit Indian phone number.", "error")
 
         else:
             current_user.name = name
             current_user.phone = normalized_phone
-            current_user.delivery_address = address
 
             try:
                 db.session.commit()
             except SQLAlchemyError:
                 db.session.rollback()
-                current_app.logger.exception(
-                    "Failed to update customer profile"
-                )
+                current_app.logger.exception("Failed to update customer profile")
                 flash(
                     "Unable to update your profile. Please try again.",
-                    "error"
+                    "error",
                 )
             else:
                 flash("Profile updated successfully.", "success")
@@ -327,7 +284,7 @@ def profile():
 
     return render_template(
         "account/profile.html",
-        form_data=form_data
+        form_data=form_data,
     )
 
 

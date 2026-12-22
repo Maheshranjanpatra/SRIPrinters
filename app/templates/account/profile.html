@@ -1,24 +1,32 @@
-{% extends "base.html" %}
-
-{% block title %}My Profile — SRI Printers{% endblock %}
-{% block page_id %}account{% endblock %}
-
-{% block content %}
-<section class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem;">
-  <div class="surface-card" style="padding: 2rem;">
-    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+{% extends "base.html" %} {% block title %}My Profile — SRI Printers{% endblock
+%} {% block page_id %}account{% endblock %} {% block content %}
+<section
+  class="container"
+  style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem"
+>
+  <div class="surface-card" style="padding: 2rem">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      "
+    >
       <div class="account-avatar" aria-hidden="true">
         {{ current_user.avatar_letter }}
       </div>
       <div>
         <div class="eyebrow-label">YOUR ACCOUNT</div>
-        <h1 class="section-title" style="margin: 0;">My Profile</h1>
-        <p class="hero-subtitle" style="margin: 0.3rem 0 0;">Manage your contact and delivery details.</p>
+        <h1 class="section-title" style="margin: 0">My Profile</h1>
+        <p class="hero-subtitle" style="margin: 0.3rem 0 0">
+          Manage your account and contact details.
+        </p>
       </div>
     </div>
 
     <form method="POST" id="profile-form" novalidate>
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
       <div class="form-group">
         <label for="name">Full name</label>
@@ -30,7 +38,7 @@
           maxlength="150"
           autocomplete="name"
           required
-        >
+        />
       </div>
 
       <div class="form-group">
@@ -49,7 +57,7 @@
             pattern="[6-9][0-9]{9}"
             aria-describedby="phone-error"
             required
-          >
+          />
         </div>
         <small id="phone-error" class="phone-error" aria-live="polite">
           Enter a valid 10-digit phone number.
@@ -64,36 +72,32 @@
           value="{{ current_user.email }}"
           autocomplete="email"
           disabled
-        >
-        <p style="font-size: 0.8rem; margin-top: 0.35rem;">
+        />
+        <p style="font-size: 0.8rem; margin-top: 0.35rem">
           Your Google account email cannot be changed here.
         </p>
       </div>
 
-      <div class="form-group">
-        <label for="delivery_address">Delivery address</label>
-        <textarea
-          id="delivery_address"
-          name="delivery_address"
-          rows="4"
-          maxlength="1000"
-          autocomplete="street-address"
-          placeholder="House number, street, area, city and PIN code"
-          required
-        >{{ form_data.delivery_address }}</textarea>
-        <p style="font-size: 0.8rem; margin-top: 0.35rem;">
-          This address will be used as your default delivery address for future orders. Existing orders keep the address saved when they were placed.
-        </p>
-      </div>
-
-      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+      <button
+        type="submit"
+        class="btn-primary"
+        style="width: 100%; justify-content: center"
+      >
         Save Changes
       </button>
     </form>
 
-    <form method="POST" action="{{ url_for('account.logout') }}" style="margin-top: 1rem;">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="btn-secondary" style="width: 100%; justify-content: center;">
+    <form
+      method="POST"
+      action="{{ url_for('account.logout') }}"
+      style="margin-top: 1rem"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button
+        type="submit"
+        class="btn-secondary"
+        style="width: 100%; justify-content: center"
+      >
         Sign Out
       </button>
     </form>
@@ -101,58 +105,58 @@
 </section>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", () => {
     const phoneInput = document.getElementById("phone");
     const phoneError = document.getElementById("phone-error");
     const form = document.getElementById("profile-form");
 
     function showPhoneError() {
-        phoneInput.classList.add("invalid");
-        phoneError.classList.add("visible");
-        phoneInput.setAttribute("aria-invalid", "true");
+      phoneInput.classList.add("invalid");
+      phoneError.classList.add("visible");
+      phoneInput.setAttribute("aria-invalid", "true");
     }
 
     function hidePhoneError() {
-        phoneInput.classList.remove("invalid");
-        phoneError.classList.remove("visible");
-        phoneInput.removeAttribute("aria-invalid");
+      phoneInput.classList.remove("invalid");
+      phoneError.classList.remove("visible");
+      phoneInput.removeAttribute("aria-invalid");
     }
 
     function showToast(message) {
-        const toast = document.createElement("div");
-        toast.className = "phone-error-toast";
-        toast.textContent = message;
-        document.body.appendChild(toast);
+      const toast = document.createElement("div");
+      toast.className = "phone-error-toast";
+      toast.textContent = message;
+      document.body.appendChild(toast);
 
-        requestAnimationFrame(() => toast.classList.add("show"));
+      requestAnimationFrame(() => toast.classList.add("show"));
 
-        setTimeout(() => {
-            toast.classList.remove("show");
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
     }
 
     phoneInput.addEventListener("input", () => {
-        phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
 
-        if (/^[6-9]\d{9}$/.test(phoneInput.value)) {
-            hidePhoneError();
-        } else {
-            showPhoneError();
-        }
+      if (/^[6-9]\d{9}$/.test(phoneInput.value)) {
+        hidePhoneError();
+      } else {
+        showPhoneError();
+      }
     });
 
     form.addEventListener("submit", (event) => {
-        if (!/^[6-9]\d{9}$/.test(phoneInput.value)) {
-            event.preventDefault();
-            showPhoneError();
-            showToast("Enter a valid 10-digit phone number.");
-            phoneInput.focus();
-            return;
-        }
+      if (!/^[6-9]\d{9}$/.test(phoneInput.value)) {
+        event.preventDefault();
+        showPhoneError();
+        showToast("Enter a valid 10-digit phone number.");
+        phoneInput.focus();
+        return;
+      }
 
-        hidePhoneError();
+      hidePhoneError();
     });
-});
+  });
 </script>
 {% endblock %}

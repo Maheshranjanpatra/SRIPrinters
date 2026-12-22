@@ -1,5 +1,4 @@
 import secrets
-from decimal import ROUND_HALF_UP, Decimal
 
 from flask import (
     Blueprint,
@@ -19,13 +18,11 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.payment import Payment
 from app.models.product import Product
-from app.models.shop_order import ShopOrder
-from app.services.delivery import calculate_road_route
+from app.models.shop_order import SHOP_PICKUP_LABEL, ShopOrder
 from app.services.invoice import generate_shop_invoice
 from app.services.notification import notify_order_created
 from app.services.order import create_shop_order
 from app.services.payment import create_payment
-from app.services.settings import get_numeric_setting
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
 
@@ -137,12 +134,7 @@ def stationery():
 
 @shop_bp.get("/cart")
 def cart():
-    saved_address = ""
-
-    if current_user.is_authenticated:
-        saved_address = current_user.delivery_address or ""
-
-    return render_template("pages/cart.html", saved_address=saved_address)
+    return render_template("pages/cart.html")
 
 
 @shop_bp.get("/checkout")
@@ -150,12 +142,7 @@ def checkout():
     if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
         return redirect(url_for("account.login", next=url_for("shop.checkout")))
 
-    return render_template(
-        "pages/checkout.html",
-        customer=current_user,
-        shop_latitude=current_app.config["SHOP_LATITUDE"],
-        shop_longitude=current_app.config["SHOP_LONGITUDE"],
-    )
+    return render_template("pages/checkout.html")
 
 
 @shop_bp.get("/api/products")
@@ -191,24 +178,6 @@ def product_catalogue():
     return jsonify({"success": True, "products": result})
 
 
-@shop_bp.post("/api/quote")
-def cart_quote():
-    data = request.get_json(silent=True) or {}
-
-    try:
-        quote = build_quote(
-            data.get("items"), data.get("latitude"), data.get("longitude")
-        )
-
-        return jsonify({"success": True, "quote": quote})
-
-    except ValueError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 400
-
-    except RuntimeError as exc:
-        return jsonify({"success": False, "message": str(exc)}), 503
-
-
 @shop_bp.post("/api/place-order")
 def place_order():
     if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
@@ -216,18 +185,12 @@ def place_order():
             {
                 "success": False,
                 "message": "Please sign in to place your order.",
-                "redirect": url_for("account.login", next=url_for("shop.checkout")),
+                "redirect": url_for(
+                    "account.login",
+                    next=url_for("shop.checkout"),
+                ),
             }
         ), 401
-
-    if not getattr(current_user, "profile_completed", False):
-        return jsonify(
-            {
-                "success": False,
-                "message": "Complete your profile before placing an order.",
-                "redirect": url_for("account.complete_profile"),
-            }
-        ), 403
 
     data = request.get_json(silent=True) or {}
 
@@ -235,11 +198,7 @@ def place_order():
 
     customer_phone = str(data.get("customer_phone") or current_user.phone or "").strip()
 
-    address = str(data.get("address") or "").strip()
     note = str(data.get("note") or "").strip()
-
-    latitude = data.get("latitude")
-    longitude = data.get("longitude")
 
     if not customer_name or len(customer_name) > 150:
         return jsonify(
@@ -251,18 +210,19 @@ def place_order():
             {"success": False, "message": "Enter a valid phone number."}
         ), 400
 
-    if not address:
+    if len(note) > 1000:
         return jsonify(
-            {"success": False, "message": "Enter your delivery address."}
+            {"success": False, "message": "The order note is too long."}
         ), 400
 
     try:
         quantities = parse_cart(data.get("items"))
 
-        quote = build_quote(data.get("items"), latitude, longitude)
-
         order_items = [
-            {"product_id": product_id, "quantity": quantity}
+            {
+                "product_id": product_id,
+                "quantity": quantity,
+            }
             for product_id, quantity in quantities.items()
         ]
 
@@ -270,15 +230,9 @@ def place_order():
             customer_name=customer_name,
             customer_phone=customer_phone,
             customer_email=current_user.email,
-            delivery_address=address,
+            delivery_address=SHOP_PICKUP_LABEL,
             customer_note=note or None,
             items=order_items,
-            delivery_latitude=Decimal(str(latitude)),
-            delivery_longitude=Decimal(str(longitude)),
-            road_distance_km=Decimal(str(quote["distance_km"])),
-            estimated_duration_seconds=quote["duration_seconds"],
-            routing_provider=quote["provider"],
-            delivery_charge=Decimal(str(quote["delivery_charge"])),
         )
 
         payment = create_payment(
@@ -298,18 +252,22 @@ def place_order():
                 "order_number": order.order_number,
                 "payment_number": payment.payment_number,
                 "payment_url": url_for(
-                    "demo_payment.gateway_page", payment_number=payment.payment_number
+                    "demo_payment.gateway_page",
+                    payment_number=payment.payment_number,
                 ),
                 "order_url": url_for(
-                    "shop.order_confirmation", order_number=order.order_number
+                    "shop.order_confirmation",
+                    order_number=order.order_number,
                 ),
             }
         )
 
     except ValueError as exc:
+        db.session.rollback()
         return jsonify({"success": False, "message": str(exc)}), 400
 
     except RuntimeError as exc:
+        db.session.rollback()
         return jsonify({"success": False, "message": str(exc)}), 503
 
     except Exception:
@@ -317,7 +275,10 @@ def place_order():
         current_app.logger.exception("Stationery order creation failed")
 
         return jsonify(
-            {"success": False, "message": "Unable to place your order right now."}
+            {
+                "success": False,
+                "message": "Unable to prepare your order right now.",
+            }
         ), 500
 
 

@@ -155,6 +155,11 @@ def _shop_name():
 
 def notify_order_created(order, order_type):
     kind = _order_type_label(order_type)
+    is_store_pickup = (
+        getattr(order, "is_store_pickup", False)
+        or str(getattr(order, "delivery_address", "")).strip()
+        == "In-store pickup at SRI Printers"
+    )
 
     lines = [
         "NEW ORDER RECEIVED",
@@ -202,7 +207,6 @@ def notify_order_created(order, order_type):
 
         if files:
             lines.append("Documents:")
-
             for file in files[:6]:
                 lines.append(f"- {_clean(file.original_filename, 100)}")
 
@@ -219,20 +223,28 @@ def notify_order_created(order, order_type):
             [
                 "",
                 f"Subtotal: {_money(order.subtotal)}",
-                f"Delivery charge: {_money(order.delivery_charge)}",
-                f"Delivery address: {_clean(order.delivery_address, 500)}",
             ]
         )
 
-        if order.road_distance_km is not None:
-            lines.append(f"Road distance: {_clean(order.road_distance_km)} km")
-
-        if order.estimated_duration_seconds is not None:
-            minutes = max(
-                1,
-                round(order.estimated_duration_seconds / 60),
+        if is_store_pickup:
+            lines.append("Fulfilment: Customer pickup at SRI Printers")
+        else:
+            lines.extend(
+                [
+                    f"Delivery charge: {_money(order.delivery_charge)}",
+                    f"Delivery address: {_clean(order.delivery_address, 500)}",
+                ]
             )
-            lines.append(f"Estimated delivery time: {minutes} minutes")
+
+            if order.road_distance_km is not None:
+                lines.append(f"Road distance: {_clean(order.road_distance_km)} km")
+
+            if order.estimated_duration_seconds is not None:
+                minutes = max(
+                    1,
+                    round(order.estimated_duration_seconds / 60),
+                )
+                lines.append(f"Estimated delivery time: {minutes} minutes")
 
         if order.customer_note:
             lines.append(f"Customer note: {_clean(order.customer_note, 400)}")

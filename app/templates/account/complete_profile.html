@@ -1,34 +1,21 @@
-{% extends "base.html" %}
-
-{% block title %}Complete Your Profile — SRI Printers{% endblock %}
-{% block page_id %}account{% endblock %}
-
-{% block content %}
-<section class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem;">
-  <div class="surface-card" style="padding: 2rem;">
+{% extends "base.html" %} {% block title %}Complete Your Profile — SRI
+Printers{% endblock %} {% block page_id %}account{% endblock %} {% block content
+%}
+<section
+  class="container"
+  style="max-width: 600px; padding-top: 3rem; padding-bottom: 4rem"
+>
+  <div class="surface-card" style="padding: 2rem">
     <div class="eyebrow-label">ONE LAST STEP</div>
 
     <h1 class="section-title">Complete your profile.</h1>
 
     <p class="hero-subtitle">
-      Add your contact and delivery details before placing your first stationery order.
+      Add your name and phone number to continue shopping and placing orders.
     </p>
 
-    <form method="POST" style="margin-top: 2rem;">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-      <div class="form-group">
-        <label for="name">Full name</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value="{{ current_user.name or '' }}"
-          maxlength="150"
-          autocomplete="name"
-          required
-        >
-      </div>
+    <form method="POST" style="margin-top: 2rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
       <div class="form-group">
         <label for="phone">Mobile number</label>
@@ -44,7 +31,7 @@
             inputmode="numeric"
             autocomplete="tel-national"
             required
-          >
+          />
         </div>
 
         <small id="phone-error" class="phone-error" aria-live="polite">
@@ -62,17 +49,18 @@
           autocomplete="street-address"
           placeholder="House number, street, area, city and PIN code"
           required
-        >{{ current_user.delivery_address or '' }}</textarea>
+        >
+{{ current_user.delivery_address or '' }}</textarea>
       </div>
 
-      <p style="font-size: 0.85rem; margin: 1rem 0;">
+      <p style="font-size: 0.85rem; margin: 1rem 0">
         Signed in as {{ current_user.email }}
       </p>
 
       <button
         type="submit"
         class="btn-primary"
-        style="width: 100%; justify-content: center;"
+        style="width: 100%; justify-content: center"
       >
         Save and Continue
       </button>
@@ -81,7 +69,7 @@
 </section>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", () => {
     const phoneInput = document.getElementById("phone");
     const phoneError = document.getElementById("phone-error");
     const form = phoneInput.closest("form");
@@ -89,61 +77,59 @@ document.addEventListener("DOMContentLoaded", () => {
     let hasStartedTyping = false;
 
     function showPhoneError() {
-        phoneInput.classList.add("invalid");
-        phoneError.classList.add("visible");
+      phoneInput.classList.add("invalid");
+      phoneError.classList.add("visible");
     }
 
     function hidePhoneError() {
-        phoneInput.classList.remove("invalid");
-        phoneError.classList.remove("visible");
+      phoneInput.classList.remove("invalid");
+      phoneError.classList.remove("visible");
     }
 
     function showToast(message) {
-        const toast = document.createElement("div");
+      const toast = document.createElement("div");
 
-        toast.className = "phone-error-toast";
-        toast.textContent = message;
+      toast.className = "phone-error-toast";
+      toast.textContent = message;
 
-        document.body.appendChild(toast);
+      document.body.appendChild(toast);
 
-        requestAnimationFrame(() => {
-            toast.classList.add("show");
-        });
+      requestAnimationFrame(() => {
+        toast.classList.add("show");
+      });
 
-        setTimeout(() => {
-            toast.classList.remove("show");
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
     }
 
     phoneInput.addEventListener("input", () => {
-        hasStartedTyping = true;
+      hasStartedTyping = true;
 
-        // Allow digits only.
-        phoneInput.value = phoneInput.value
-            .replace(/\D/g, "")
-            .slice(0, 10);
+      // Allow digits only.
+      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
 
-        if (phoneInput.value.length === 10) {
-            hidePhoneError();
-        } else {
-            showPhoneError();
-        }
+      if (phoneInput.value.length === 10) {
+        hidePhoneError();
+      } else {
+        showPhoneError();
+      }
     });
 
     form.addEventListener("submit", (event) => {
-        if (phoneInput.value.length !== 10) {
-            event.preventDefault();
+      if (phoneInput.value.length !== 10) {
+        event.preventDefault();
 
-            showPhoneError();
-            showToast("Enter a valid 10-digit phone number.");
+        showPhoneError();
+        showToast("Enter a valid 10-digit phone number.");
 
-            phoneInput.focus();
-            return;
-        }
+        phoneInput.focus();
+        return;
+      }
 
-        hidePhoneError();
+      hidePhoneError();
     });
-});
+  });
 </script>
 {% endblock %}

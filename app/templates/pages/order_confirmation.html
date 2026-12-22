@@ -33,7 +33,12 @@ content %}
       recorded, but payment is incomplete. {% else %} Your order is recorded and
       payment is awaiting completion. {% endif %}
     </p>
-
+    {% if order.is_store_pickup %}
+    <div class="summary-line">
+      <span>Fulfilment</span>
+      <strong>In-store pickup</strong>
+    </div>
+    {% endif %}
     <div class="confirmation-details">
       <div class="summary-line">
         <span>Order number</span>
@@ -55,8 +60,28 @@ content %}
       </div>
     </div>
 
-    {% if payment and payment.payment_status == "paid" and order.payment_status
-    == "paid" %}
+    {% if order.is_store_pickup %}
+    <div class="checkout-pickup-notice">
+      <h3>Collect your order from our shop</h3>
+      {% if payment and payment.payment_status == "paid" %}
+      <p>
+        Your payment has been confirmed. Visit SRI Printers with your order
+        number to collect your stationery.
+      </p>
+      {% else %}
+      <p>
+        Complete your payment first. You can collect your stationery from SRI
+        Printers after payment confirmation.
+      </p>
+      {% endif %} {% if website_config.get("SHOP_ADDRESS") %}
+      <p>
+        <strong>Shop address:</strong>
+        {{ website_config.get("SHOP_ADDRESS") }}
+      </p>
+      {% endif %}
+    </div>
+    {% endif %} {% if payment and payment.payment_status == "paid" and
+    order.payment_status == "paid" %}
     <div class="invoice-ready">
       <strong>Payment confirmed. Your invoice is ready.</strong>
       <p>You can download and save your invoice as a PDF.</p>

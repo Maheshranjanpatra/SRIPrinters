@@ -27,7 +27,30 @@
 {% if order_type == 'print' %}
 <section class="admin-panel"><h2>Print specifications</h2><p>{{ order.print_type }} / {{ order.sides }} / {{ order.paper_size }} / {{ order.copies }} copies / {{ order.page_count }} pages</p><p>{{ order.instructions or 'No instructions.' }}</p><h3>Documents</h3>{% for file in files %}<a class="admin-btn secondary" href="{{ url_for('print.download_print_file',file_id=file.id) }}">{{ file.original_filename }}</a>{% else %}<p>No documents.</p>{% endfor %}</section>
 {% elif order_type == 'stationery' %}
-<section class="admin-panel"><h2>Stationery items</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>{% else %}<tr><td colspan="4">No items.</td></tr>{% endfor %}</tbody></table></div><p><strong>Delivery:</strong> {{ order.delivery_address }}</p><p><strong>Delivery charge:</strong> Rs. {{ "%.2f"|format(order.delivery_charge) }}</p>{% if order.delivery_latitude %}<p><strong>Coordinates:</strong> {{ order.delivery_latitude }}, {{ order.delivery_longitude }}</p><p><strong>Route:</strong> {{ order.road_distance_km }} km / {{ order.estimated_duration_seconds }} seconds / {{ order.routing_provider }}</p>{% endif %}</section>
+<section class="admin-panel"><h2>Stationery items</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>{% else %}<tr><td colspan="4">No items.</td></tr>{% endfor %}</tbody></table></div>{% if order.is_store_pickup %}
+<p>
+  <strong>Fulfilment:</strong>
+  Customer pickup at {{ website_config.get("SHOP_NAME", "SRI Printers") }}
+</p>
+{% else %}
+<p><strong>Delivery:</strong> {{ order.delivery_address }}</p>
+<p>
+  <strong>Delivery charge:</strong>
+  Rs. {{ "%.2f"|format(order.delivery_charge) }}
+</p>
+{% if order.delivery_latitude %}
+<p>
+  <strong>Coordinates:</strong>
+  {{ order.delivery_latitude }}, {{ order.delivery_longitude }}
+</p>
+<p>
+  <strong>Route:</strong>
+  {{ order.road_distance_km }} km /
+  {{ order.estimated_duration_seconds }} seconds /
+  {{ order.routing_provider }}
+</p>
+{% endif %}
+{% endif %}</section>
 {% else %}
 <section class="admin-panel"><h2>Service request</h2><p><strong>Service:</strong> {{ order.service_name }}</p><p><strong>Request:</strong> {{ order.request_details }}</p></section>
 {% endif %}

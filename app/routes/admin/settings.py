@@ -256,19 +256,6 @@ def settings():
                 "true" if same_as_phone else "false",
             )
 
-            # Preserve the existing optional delivery settings.
-            for key in (
-                "delivery_base_price",
-                "delivery_price_per_km",
-            ):
-                raw_value = request.form.get(key)
-
-                if raw_value is not None:
-                    save_setting(
-                        key,
-                        parse_decimal(raw_value, key),
-                    )
-
             # Preserve the existing maintenance-mode setting behaviour.
             if (
                 "maintenance_mode" in request.form

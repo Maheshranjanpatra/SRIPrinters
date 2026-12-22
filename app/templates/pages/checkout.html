@@ -1,15 +1,7 @@
-
-{% extends "base.html" %}
-
-{% block title %}Checkout — SRI Printers{% endblock %}
-{% block page_id %}shop-checkout{% endblock %}
-
-{% block head_extra %}
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Checkout — SRI Printers{% endblock %}
+{% block page_id %}shop-checkout{% endblock %} {% block head_extra %}
+<meta name="csrf-token" content="{{ csrf_token() }}" />
+{% endblock %} {% block content %}
 <section class="container checkout-page">
   <div class="checkout-heading">
     <a href="{{ url_for('shop.cart') }}" class="back-link">
@@ -17,108 +9,121 @@
     </a>
     <div class="eyebrow-label">FINAL STEP</div>
     <h1 class="page-title">Checkout</h1>
-    <p class="checkout-subtitle">Enter your delivery details and review the final amount.</p>
+    <p class="checkout-subtitle">
+      Confirm your details and pay for your stationery order.
+    </p>
   </div>
 
   {% if not current_user.is_authenticated %}
-    <div class="checkout-login-notice">
-      <div>
-        <strong>Login to place your order</strong>
-        <p>Sign in to continue with checkout.</p>
-      </div>
-      <a class="btn-primary" href="{{ url_for('account.login', next=url_for('shop.checkout')) }}">
-        Login to place order
-      </a>
+  <div class="checkout-login-notice">
+    <div>
+      <strong>Login to place your order</strong>
+      <p>Sign in to continue with checkout.</p>
     </div>
+    <a
+      class="btn-primary"
+      href="{{ url_for('account.login', next=url_for('shop.checkout')) }}"
+    >
+      Login to place order
+    </a>
+  </div>
   {% else %}
-    <div class="checkout-layout" id="checkout-layout">
-      <form id="checkout-form" class="checkout-form" novalidate>
-        <section class="checkout-card">
-          <h2>Delivery details</h2>
+  <div class="checkout-layout" id="checkout-layout">
+    <form id="checkout-form" class="checkout-form" novalidate>
+      <section class="checkout-card">
+        <h2>Customer details</h2>
 
-          <label for="checkout-name">Full name</label>
-          <input id="checkout-name" name="customer_name" type="text"
-                 maxlength="150" required
-                 value="{{ current_user.name or '' }}">
+        <label for="checkout-name">Full name</label>
+        <input
+          id="checkout-name"
+          name="customer_name"
+          type="text"
+          maxlength="150"
+          autocomplete="name"
+          required
+          value="{{ current_user.name or '' }}"
+        />
 
-          <label for="checkout-phone">Phone number</label>
-          <input id="checkout-phone" name="customer_phone" type="tel"
-                 maxlength="20" required
-                 value="{{ current_user.phone or '' }}">
+        <label for="checkout-phone">Phone number</label>
+        <input
+          id="checkout-phone"
+          name="customer_phone"
+          type="tel"
+          maxlength="20"
+          autocomplete="tel"
+          required
+          value="{{ current_user.phone or '' }}"
+        />
 
-          <label for="checkout-address">Delivery address</label>
-          <textarea id="checkout-address" name="delivery_address"
-                    rows="4" maxlength="1000" required>{{ current_user.delivery_address or '' }}</textarea>
+        <label for="checkout-note"> Order note <span>(optional)</span> </label>
+        <textarea
+          id="checkout-note"
+          name="customer_note"
+          rows="3"
+          maxlength="1000"
+          placeholder="Any additional information about your order"
+        ></textarea>
+      </section>
 
-          <section class="delivery-location-card">
-            <div class="delivery-location-heading">
-              <div>
-                <h3>Pin exact delivery location</h3>
-                <p>Pin the building entrance or exact delivery point.</p>
-              </div>
-              <button type="button" class="btn-secondary" id="use-current-location">
-                Use my location
-              </button>
-            </div>
-            <div id="delivery-map"
-                 data-shop-lat="{{ shop_latitude }}"
-                 data-shop-lng="{{ shop_longitude }}"
-                 aria-label="Map for selecting the delivery location"></div>
-            <p id="delivery-location-status" class="delivery-location-status" aria-live="polite">
-              Click the map or drag the marker to select your location.
-            </p>
-            <input type="hidden" id="checkout-latitude" name="latitude">
-            <input type="hidden" id="checkout-longitude" name="longitude">
-          </section>
+      <section class="checkout-pickup-notice">
+        <h3>Pay now, collect from our shop</h3>
+        <p>
+          Complete your online payment. Once payment is confirmed, visit SRI
+          Printers and collect your items using your order number.
+        </p>
 
-          <label for="checkout-note">Additional instructions <span>(optional)</span></label>
-          <textarea id="checkout-note" name="customer_note"
-                    rows="2" maxlength="1000"
-                    placeholder="Landmark, floor, or other delivery instructions"></textarea>
-        </section>
+        {% if website_config.get("SHOP_ADDRESS") %}
+        <p>
+          <strong>Shop address:</strong>
+          {{ website_config.get("SHOP_ADDRESS") }}
+        </p>
+        {% endif %}
 
-        <div id="checkout-error" class="checkout-error" role="alert" hidden></div>
+        <p>
+          <strong>Important:</strong>
+          Stationery orders are for in-store collection only. Home delivery is
+          not available.
+        </p>
+      </section>
 
-        <button type="submit" class="btn-primary checkout-submit" id="checkout-submit">
-          <span id="checkout-submit-label">Proceed to pay</span>
-          <span class="btn-arrow" aria-hidden="true">→</span>
-        </button>
-      </form>
+      <div id="checkout-error" class="checkout-error" role="alert" hidden></div>
 
-      <aside class="checkout-card checkout-order-summary">
-        <h2>Order summary</h2>
-        <div id="checkout-items"></div>
-        <div class="summary-divider"></div>
+      <button
+        type="submit"
+        class="btn-primary checkout-submit"
+        id="checkout-submit"
+      >
+        <span id="checkout-submit-label">Pay now</span>
+        <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+    </form>
 
-        <div class="summary-line">
-          <span>Subtotal</span>
-          <strong id="checkout-subtotal">₹0.00</strong>
-        </div>
-        <div class="summary-line">
-          <span>Delivery distance</span>
-          <strong id="checkout-distance">Enter address</strong>
-        </div>
-        <div class="summary-line">
-          <span>Estimated duration</span>
-          <strong id="checkout-duration">—</strong>
-        </div>
-        <div class="summary-line">
-          <span>Delivery fee</span>
-          <strong id="checkout-delivery">—</strong>
-        </div>
-        <div class="summary-line summary-total">
-          <span>Total</span>
-          <strong id="checkout-total">—</strong>
-        </div>
-        <p class="summary-hint">Delivery fee is calculated using the road distance from the shop.</p>
-      </aside>
-    </div>
+    <aside class="checkout-card checkout-order-summary">
+      <h2>Order summary</h2>
+
+      <div id="checkout-items"></div>
+
+      <div class="summary-divider"></div>
+
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <strong id="checkout-subtotal">₹0.00</strong>
+      </div>
+
+      <div class="summary-line summary-total">
+        <span>Total to pay</span>
+        <strong id="checkout-total">₹0.00</strong>
+      </div>
+
+      <p class="summary-hint">
+        The displayed total is the amount you pay online. Collect your order
+        from SRI Printers after payment confirmation.
+      </p>
+    </aside>
+  </div>
   {% endif %}
 </section>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/shop_cart.js') }}"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="{{ url_for('static', filename='js/shop_checkout.js') }}"></script>
 {% endblock %}

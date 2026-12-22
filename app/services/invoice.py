@@ -57,6 +57,12 @@ def generate_shop_invoice(order, payment):
         current_app.config.get("SHOP_EMAIL", ""),
     )
 
+    is_store_pickup = (
+        getattr(order, "is_store_pickup", False)
+        or str(getattr(order, "delivery_address", "")).strip()
+        == "In-store pickup at SRI Printers"
+    )
+
     styles = getSampleStyleSheet()
 
     styles.add(
@@ -152,7 +158,8 @@ def generate_shop_invoice(order, payment):
             )
 
     invoice_markup = (
-        '<font name="Helvetica-Bold" size="22" color="#172033">INVOICE</font>'
+        '<font name="Helvetica-Bold" size="22" color="#172033">'
+        "INVOICE</font>"
         f'<br/><font size="8.5" color="#687386">'
         f"<b>Invoice:</b> {_clean(invoice_number)}</font>"
         f'<br/><font size="8.5" color="#687386">'
@@ -168,6 +175,7 @@ def generate_shop_invoice(order, payment):
     )
 
     brand_cell = Paragraph(brand_markup, styles["InvoiceBody"])
+
     logo_path = (
         Path(current_app.static_folder) / "images" / "android-chrome-192x192.png"
     )
@@ -224,6 +232,10 @@ def generate_shop_invoice(order, payment):
 
     story.extend([header, Spacer(1, 10)])
 
+    customer_location = (
+        f"Collection at {shop_name}" if is_store_pickup else order.delivery_address
+    )
+
     customer_data = [
         [
             Paragraph("<b>BILL TO</b>", styles["InvoiceSmall"]),
@@ -234,7 +246,7 @@ def generate_shop_invoice(order, payment):
                 f"<b>{_clean(order.customer_name)}</b><br/>"
                 f"{_clean(order.customer_phone)}<br/>"
                 f"{_clean(order.customer_email)}<br/>"
-                f"{_clean(order.delivery_address)}",
+                f"{_clean(customer_location)}",
                 styles["InvoiceBody"],
             ),
             Paragraph(
@@ -316,10 +328,7 @@ def generate_shop_invoice(order, payment):
                     "ROWBACKGROUNDS",
                     (0, 1),
                     (-1, -1),
-                    [
-                        colors.white,
-                        colors.HexColor("#F7F8FC"),
-                    ],
+                    [colors.white, colors.HexColor("#F7F8FC")],
                 ),
             ]
         )
@@ -329,12 +338,27 @@ def generate_shop_invoice(order, payment):
 
     summary_rows = [
         ["Subtotal", _money(order.subtotal)],
-        ["Delivery charge", _money(order.delivery_charge)],
+    ]
+
+    if not is_store_pickup:
+        summary_rows.append(
+            [
+                "Delivery charge",
+                _money(order.delivery_charge),
+            ]
+        )
+
+    total_row_index = len(summary_rows)
+
+    summary_rows.append(
         [
             Paragraph("<b>Total paid</b>", styles["InvoiceBody"]),
-            Paragraph(f"<b>{_money(order.total_amount)}</b>", styles["InvoiceBody"]),
-        ],
-    ]
+            Paragraph(
+                f"<b>{_money(order.total_amount)}</b>",
+                styles["InvoiceBody"],
+            ),
+        ]
+    )
 
     summary_table = Table(
         summary_rows,
@@ -346,8 +370,19 @@ def generate_shop_invoice(order, payment):
         TableStyle(
             [
                 ("ALIGN", (1, 0), (1, -1), "RIGHT"),
-                ("LINEABOVE", (0, 2), (-1, 2), 1, colors.HexColor("#3157D5")),
-                ("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#F0F3FA")),
+                (
+                    "LINEABOVE",
+                    (0, total_row_index),
+                    (-1, total_row_index),
+                    1,
+                    colors.HexColor("#3157D5"),
+                ),
+                (
+                    "BACKGROUND",
+                    (0, total_row_index),
+                    (-1, total_row_index),
+                    colors.HexColor("#F0F3FA"),
+                ),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
                 ("TOPPADDING", (0, 0), (-1, -1), 8),
