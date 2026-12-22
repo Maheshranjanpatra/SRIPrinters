@@ -1,39 +1,42 @@
-import unittest
-import tempfile
 import io
+import tempfile
+import unittest
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+
 from PIL import Image
 from sqlalchemy import select
 
 from app import create_app
 from app.extensions import db
+from app.models.announcement import Announcement
+from app.models.business import BusinessService, Purchase, WebsiteSetting
 from app.models.category import Category
 from app.models.customer import Customer
-from app.models.print_order import PrintOrder
-from app.models.print_file import PrintFile
-from app.models.product import Product
 from app.models.inventory import Inventory, InventoryMovement
 from app.models.payment import Payment
-from app.models.business import WebsiteSetting, BusinessService, Purchase
+from app.models.print_file import PrintFile
+from app.models.print_order import PrintOrder
+from app.models.product import Product
 from app.models.service_order import ServiceOrder
-from app.models.announcement import Announcement
 from app.services.settings import get_numeric_setting, get_website_setting
 
 
 class AdminTestCase(unittest.TestCase):
     def setUp(self):
-        self.app = create_app({
-            "TESTING": True,
-            "SECRET_KEY": "test-secret",
-            "WTF_CSRF_ENABLED": False,
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-            "ADMIN_USERNAME": "admin@example.com",
-            "ADMIN_PASSWORD": "Strong-Test-Password-123!",
-            "ADMIN_LOGIN_MAX_ATTEMPTS": 2,
-            "DELIVERY_ROUTING_PROVIDER": "local",
-        })
+        self.app = create_app(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-secret",
+                "WTF_CSRF_ENABLED": False,
+                "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                "ADMIN_USERNAME": "admin@example.com",
+                "ADMIN_PASSWORD": "Strong-Test-Password-123!",
+                "ADMIN_LOGIN_MAX_ATTEMPTS": 2,
+                "DELIVERY_ROUTING_PROVIDER": "local",
+            }
+        )
         with self.app.app_context():
             db.create_all()
 
@@ -46,10 +49,13 @@ class AdminTestCase(unittest.TestCase):
         denied = client.get("/admin/")
         self.assertIn(denied.status_code, (302, 403))
 
-        response = client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        response = client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         self.assertEqual(response.status_code, 302)
 
         dashboard = client.get("/admin/")
@@ -62,15 +68,19 @@ class AdminTestCase(unittest.TestCase):
 
     def test_all_admin_pages_render_for_authenticated_admin(self):
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         paths = (
             "/admin/",
             "/admin/orders",
             "/admin/products/",
             "/admin/settings",
+            "/admin/services",
         )
         for path in paths:
             with self.subTest(path=path):
@@ -79,7 +89,6 @@ class AdminTestCase(unittest.TestCase):
 
         for path in (
             "/admin/inventory/",
-            "/admin/services",
             "/admin/inquiries/",
             "/admin/announcements",
             "/admin/payments",
@@ -94,13 +103,18 @@ class AdminTestCase(unittest.TestCase):
 
     def test_invalid_credentials_and_desktop_detection_is_not_used(self):
         client = self.app.test_client()
-        response = client.post("/admin/login", data={
-            "email": "wrong@example.com",
-            "password": "wrong",
-        })
+        response = client.post(
+            "/admin/login",
+            data={
+                "email": "wrong@example.com",
+                "password": "wrong",
+            },
+        )
         self.assertEqual(response.status_code, 401)
 
-        mobile = client.get("/admin/login", headers={"User-Agent": "Mozilla/5.0 (iPhone)"})
+        mobile = client.get(
+            "/admin/login", headers={"User-Agent": "Mozilla/5.0 (iPhone)"}
+        )
         self.assertEqual(mobile.status_code, 200)
 
     def test_add_product_creates_public_catalogue_entry(self):
@@ -111,25 +125,33 @@ class AdminTestCase(unittest.TestCase):
             db.session.commit()
             category_id = category.id
 
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        response = client.post("/admin/products/save", data={
-            "name": "Test Notebook",
-            "description": "Test description",
-            "category_id": str(category_id),
-            "price": "125.50",
-            "stock": "12",
-            "reorder_level": "3",
-            "is_active": "on",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
+        response = client.post(
+            "/admin/products/save",
+            data={
+                "name": "Test Notebook",
+                "description": "Test description",
+                "category_id": str(category_id),
+                "price": "125.50",
+                "stock": "12",
+                "reorder_level": "3",
+                "is_active": "on",
+            },
+        )
         self.assertEqual(response.status_code, 302)
 
         catalogue = client.get("/stationery/api/products")
         self.assertEqual(catalogue.status_code, 200)
         products = catalogue.get_json()["products"]
-        self.assertTrue(any(product["title"] == "Test Notebook" for product in products))
+        self.assertTrue(
+            any(product["title"] == "Test Notebook" for product in products)
+        )
 
     def test_product_image_upload_is_validated_and_public(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -141,10 +163,13 @@ class AdminTestCase(unittest.TestCase):
                 category_id = category.id
 
             client = self.app.test_client()
-            client.post("/admin/login", data={
-                "email": "admin@example.com",
-                "password": "Strong-Test-Password-123!",
-            })
+            client.post(
+                "/admin/login",
+                data={
+                    "email": "admin@example.com",
+                    "password": "Strong-Test-Password-123!",
+                },
+            )
             image_stream = io.BytesIO()
             Image.new("RGB", (20, 20), "blue").save(image_stream, format="PNG")
             image_stream.seek(0)
@@ -245,13 +270,19 @@ class AdminTestCase(unittest.TestCase):
                 other_id = other.id
 
             client = self.app.test_client()
-            self.assertEqual(client.get(f"/print/files/{file_id}/download").status_code, 401)
-            self.assertEqual(client.get("/storage/print_files/private.pdf").status_code, 404)
+            self.assertEqual(
+                client.get(f"/print/files/{file_id}/download").status_code, 401
+            )
+            self.assertEqual(
+                client.get("/storage/print_files/private.pdf").status_code, 404
+            )
 
             with client.session_transaction() as session:
                 session["_user_id"] = f"customer:{other_id}"
                 session["_fresh"] = True
-            self.assertEqual(client.get(f"/print/files/{file_id}/download").status_code, 403)
+            self.assertEqual(
+                client.get(f"/print/files/{file_id}/download").status_code, 403
+            )
 
             with client.session_transaction() as session:
                 session["_user_id"] = f"customer:{owner_id}"
@@ -263,33 +294,45 @@ class AdminTestCase(unittest.TestCase):
     def test_login_rate_limit_uses_database_attempts(self):
         client = self.app.test_client()
         for _ in range(2):
-            response = client.post("/admin/login", data={
+            response = client.post(
+                "/admin/login",
+                data={
+                    "email": "wrong@example.com",
+                    "password": "wrong",
+                },
+            )
+            self.assertEqual(response.status_code, 401)
+        blocked = client.post(
+            "/admin/login",
+            data={
                 "email": "wrong@example.com",
                 "password": "wrong",
-            })
-            self.assertEqual(response.status_code, 401)
-        blocked = client.post("/admin/login", data={
-            "email": "wrong@example.com",
-            "password": "wrong",
-        })
+            },
+        )
         self.assertEqual(blocked.status_code, 429)
 
     def test_admin_settings_persist_and_apply_to_backend(self):
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        response = client.post("/admin/settings", data={
-            "shop_name": "Test SRI",
-            "shop_phone": "1234567890",
-            "shop_address": "Test address",
-            "price_bw_per_page": "4.50",
-            "price_color_per_page": "11.25",
-            "delivery_base_price": "25",
-            "delivery_price_per_km": "6",
-            "maintenance_message": "Temporarily unavailable",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
+        response = client.post(
+            "/admin/settings",
+            data={
+                "shop_name": "Test SRI",
+                "shop_phone": "1234567890",
+                "shop_address": "Test address",
+                "price_bw_per_page": "4.50",
+                "price_color_per_page": "11.25",
+                "delivery_base_price": "25",
+                "delivery_price_per_km": "6",
+                "maintenance_message": "Temporarily unavailable",
+            },
+        )
         self.assertEqual(response.status_code, 200)
         with self.app.app_context():
             self.assertEqual(get_website_setting("shop_name"), "Test SRI")
@@ -322,10 +365,13 @@ class AdminTestCase(unittest.TestCase):
             order_id = order.id
 
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         response = client.post(
             f"/admin/orders/print/{order_id}/status",
             data={"order_status": "processing"},
@@ -362,10 +408,13 @@ class AdminTestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 302)
 
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         orders = client.get("/admin/orders?type=service")
         self.assertEqual(orders.status_code, 200)
         self.assertIn(b"Service Customer", orders.data)
@@ -383,62 +432,73 @@ class AdminTestCase(unittest.TestCase):
 
     def test_dashboard_revenue_uses_successful_payments_and_refunds_once(self):
         with self.app.app_context():
-            db.session.add_all([
-                Payment(
-                    payment_number="PAY-PAID",
-                    payment_method="other",
-                    amount=Decimal("100.00"),
-                    payment_status="paid",
-                ),
-                Payment(
-                    payment_number="PAY-PARTIAL",
-                    payment_method="other",
-                    amount=Decimal("50.00"),
-                    refunded_amount=Decimal("10.00"),
-                    payment_status="partially_refunded",
-                ),
-                Payment(
-                    payment_number="PAY-FULL-REFUND",
-                    payment_method="other",
-                    amount=Decimal("20.00"),
-                    refunded_amount=Decimal("20.00"),
-                    payment_status="refunded",
-                ),
-                Payment(
-                    payment_number="PAY-FAILED",
-                    payment_method="other",
-                    amount=Decimal("30.00"),
-                    payment_status="failed",
-                ),
-            ])
+            db.session.add_all(
+                [
+                    Payment(
+                        payment_number="PAY-PAID",
+                        payment_method="other",
+                        amount=Decimal("100.00"),
+                        payment_status="paid",
+                    ),
+                    Payment(
+                        payment_number="PAY-PARTIAL",
+                        payment_method="other",
+                        amount=Decimal("50.00"),
+                        refunded_amount=Decimal("10.00"),
+                        payment_status="partially_refunded",
+                    ),
+                    Payment(
+                        payment_number="PAY-FULL-REFUND",
+                        payment_method="other",
+                        amount=Decimal("20.00"),
+                        refunded_amount=Decimal("20.00"),
+                        payment_status="refunded",
+                    ),
+                    Payment(
+                        payment_number="PAY-FAILED",
+                        payment_method="other",
+                        amount=Decimal("30.00"),
+                        payment_status="failed",
+                    ),
+                ]
+            )
             db.session.commit()
 
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         dashboard = client.get("/admin/")
         self.assertEqual(dashboard.status_code, 200)
         self.assertIn(b"Rs. 140.00", dashboard.data)
 
     def test_maintenance_mode_blocks_public_but_not_admin(self):
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
-        client.post("/admin/settings", data={
-            "shop_name": "Test SRI",
-            "shop_phone": "1234567890",
-            "shop_address": "Test address",
-            "price_bw_per_page": "3",
-            "price_color_per_page": "10",
-            "delivery_base_price": "20",
-            "delivery_price_per_km": "5",
-            "maintenance_mode": "on",
-            "maintenance_message": "Maintenance test",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
+        client.post(
+            "/admin/settings",
+            data={
+                "shop_name": "Test SRI",
+                "shop_phone": "1234567890",
+                "shop_address": "Test address",
+                "price_bw_per_page": "3",
+                "price_color_per_page": "10",
+                "delivery_base_price": "20",
+                "delivery_price_per_km": "5",
+                "maintenance_mode": "on",
+                "maintenance_message": "Maintenance test",
+            },
+        )
         self.assertEqual(client.get("/").status_code, 503)
         self.assertEqual(client.get("/admin/settings").status_code, 200)
 
@@ -495,10 +555,13 @@ class AdminTestCase(unittest.TestCase):
             order_id = order.id
 
         client = self.app.test_client()
-        client.post("/admin/login", data={
-            "email": "admin@example.com",
-            "password": "Strong-Test-Password-123!",
-        })
+        client.post(
+            "/admin/login",
+            data={
+                "email": "admin@example.com",
+                "password": "Strong-Test-Password-123!",
+            },
+        )
         verify = client.post(
             f"/admin/orders/payments/{payment_id}/verify",
             data={"transaction_id": "TX-123", "note": "Test verification"},

@@ -337,6 +337,9 @@ def download_print_file(file_id):
         "guest_print_orders", []
     )
 
+    if not current_user.is_authenticated and not session_owner:
+        abort(401)
+
     if not (is_admin or signed_in_owner or session_owner):
         abort(403)
 

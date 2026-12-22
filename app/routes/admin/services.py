@@ -46,7 +46,7 @@ def render_services_page(service=None):
     )
 
 
-@admin_services_bp.get("/")
+@admin_services_bp.get("/", strict_slashes=False)
 @admin_required
 def list_services():
     return render_services_page()

@@ -393,4 +393,4 @@ def logout():
     session["admin_logged_out"] = True
 
     flash("You have been logged out.", "success")
-    return redirect(url_for("main.home"), code=303)
+    return redirect(url_for("main.home"))
