@@ -675,46 +675,245 @@
         )
         .join("");
     }
-
     const showcase = document.getElementById("home-golden-showcase");
+
     if (showcase) {
       const sc = h.hero.showcase;
+      const adSlots = sc.adSlots || {};
+      const servicesHref = h.hero.primaryCta.href;
+
       showcase.innerHTML = `
-        <div class="showcase-primary-frame">
-          <div class="showcase-frame-header">
-            <span>${sc.primaryLabel}</span>
-            <span class="showcase-status-pill">${sc.primaryStatus}</span>
-          </div>
-          <div class="showcase-doc-illustration">${ICONS.heroDocumentIllustration}</div>
-          <div class="showcase-progress-bars">
-            <div class="showcase-bar"><span style="width: 82%;"></span></div>
-            <div class="showcase-bar"><span style="width: 61.8%;"></span></div>
-          </div>
-        </div>
+        <div
+          class="fib-cell fib-cell--primary"
+          data-ad-slot="primary"
+        ></div>
 
-        <div class="showcase-side-stack">
-          <div class="showcase-mint-card">
-            <div>
-              <div class="mint-card-title">${sc.mintLabel}</div>
-              <div class="mint-card-sub">${sc.mintSub}</div>
-            </div>
-            <div class="mint-placeholder-rows">
-              <div class="mint-row" style="width: 90%;"></div>
-              <div class="mint-row" style="width: 68%;"></div>
-            </div>
-          </div>
+        <div class="fib-right-stack">
+          <div
+            class="fib-cell fib-cell--upper"
+            data-ad-slot="upper"
+          ></div>
 
-          <div class="showcase-bottom-tiles">
-            <a href="${sc.tileHref}" class="showcase-tile-stationery">
-              <span data-icon="store"></span>
-              <span>${sc.tileLabel}</span>
-            </a>
-            <a href="${sc.quickActionHref}" class="showcase-tile-action" aria-label="Go to Print Studio">
-              <span data-icon="arrowRight"></span>
-            </a>
+          <div class="fib-bottom-row">
+            <div
+              class="fib-cell fib-cell--lower"
+              data-ad-slot="lower"
+            ></div>
+
+            <div class="fib-small-stack">
+              <div
+                class="fib-cell fib-cell--small"
+                data-ad-slot="smallest"
+              ></div>
+
+              <a
+                href="${servicesHref}"
+                class="fib-cell fib-services-link"
+                aria-label="Explore SRI Printers services"
+              >
+                <span class="fib-arrow-circle">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="m13 6 6 6-6 6"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       `;
+
+      const escapeAdValue = (value) =>
+        String(value ?? "").replace(
+          /[&<>"']/g,
+          (character) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[character],
+        );
+
+      const getAds = (key) => {
+        const items = Array.isArray(adSlots[key]) ? adSlots[key] : [];
+
+        return items.filter((item) => {
+          return (
+            item &&
+            typeof item.image === "string" &&
+            /^(\/(?!\/)|https?:\/\/)/i.test(item.image.trim())
+          );
+        });
+      };
+
+      const slots = [
+        {
+          key: "primary",
+          element: showcase.querySelector('[data-ad-slot="primary"]'),
+        },
+        {
+          key: "upper",
+          element: showcase.querySelector('[data-ad-slot="upper"]'),
+        },
+        {
+          key: "lower",
+          element: showcase.querySelector('[data-ad-slot="lower"]'),
+        },
+        {
+          key: "smallest",
+          element: showcase.querySelector('[data-ad-slot="smallest"]'),
+        },
+      ];
+
+      const skeleton = `
+        <div class="fib-skeleton" aria-hidden="true">
+          <span class="fib-skeleton-label"></span>
+          <div class="fib-skeleton-content">
+            <span class="fib-skeleton-line fib-line-long"></span>
+            <span class="fib-skeleton-line fib-line-medium"></span>
+            <span class="fib-skeleton-line fib-line-short"></span>
+          </div>
+          <span class="fib-skeleton-media"></span>
+        </div>
+      `;
+
+      const renderSlot = (slot, index, animate = false) => {
+        const ads = getAds(slot.key);
+        const element = slot.element;
+
+        if (!element) return;
+
+        if (!ads.length) {
+          element.innerHTML = skeleton;
+          element.removeAttribute("data-has-ad");
+          return;
+        }
+
+        const ad = ads[index % ads.length];
+        const image = escapeAdValue(ad.image.trim());
+        const title = escapeAdValue(ad.title);
+        const description = escapeAdValue(ad.description);
+        const alt = escapeAdValue(ad.alt || ad.title || "Advertisement");
+        const rawHref = String(ad.href || "").trim();
+
+        const internalLink =
+          rawHref.startsWith("/") && !rawHref.startsWith("//");
+        const externalLink = /^https?:\/\//i.test(rawHref);
+        const safeHref =
+          internalLink || externalLink ? escapeAdValue(rawHref) : "";
+
+        const openingTag = safeHref
+          ? `<a
+              class="fib-ad-link"
+              href="${safeHref}"
+              ${externalLink ? 'target="_blank" rel="noopener noreferrer"' : ""}
+            >`
+          : `<div class="fib-ad-link">`;
+
+        const closingTag = safeHref ? "</a>" : "</div>";
+
+        const caption =
+          title || description
+            ? `
+            <div class="fib-ad-caption">
+              ${title ? `<strong>${title}</strong>` : ""}
+              ${description ? `<span>${description}</span>` : ""}
+            </div>
+          `
+            : "";
+
+        element.innerHTML = `
+          ${openingTag}
+            <img
+              class="fib-ad-image"
+              src="${image}"
+              alt="${alt}"
+              ${slot.key === "primary" ? 'fetchpriority="high"' : 'loading="lazy"'}
+              decoding="async"
+            >
+            ${caption}
+          ${closingTag}
+        `;
+
+        element.setAttribute("data-has-ad", "true");
+
+        if (animate) {
+          element.classList.remove("fib-ad-changing");
+          void element.offsetWidth;
+          element.classList.add("fib-ad-changing");
+        }
+      };
+
+      let currentAd = 0;
+
+      const renderAds = (animate = false) => {
+        slots.forEach((slot) => {
+          const ads = getAds(slot.key);
+          renderSlot(slot, currentAd, animate && ads.length > 1);
+        });
+      };
+
+      renderAds();
+
+      const hasMultipleAds = slots.some((slot) => getAds(slot.key).length > 1);
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (hasMultipleAds && !reducedMotion) {
+        window.setInterval(() => {
+          if (
+            document.hidden ||
+            showcase.matches(":hover") ||
+            showcase.contains(document.activeElement)
+          ) {
+            return;
+          }
+
+          currentAd += 1;
+          renderAds(true);
+        }, 6000);
+      }
+
+      const servicesLink = showcase.querySelector(".fib-services-link");
+
+      servicesLink.addEventListener("click", (event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+
+        if (servicesLink.classList.contains("is-activating")) return;
+
+        if (reducedMotion) {
+          window.location.assign(servicesLink.href);
+          return;
+        }
+
+        servicesLink.classList.add("is-activating");
+
+        window.setTimeout(() => {
+          window.location.assign(servicesLink.href);
+        }, 300);
+      });
     }
 
     const srvEyebrow = document.getElementById("home-services-eyebrow");
@@ -1809,7 +2008,11 @@
       grid.innerHTML = products
         .map((product) => {
           const qty = Number(cart[String(product.id)]) || 0;
-
+          const imagePath = String(product.image || "").trim();
+          const safeImageUrl =
+            imagePath.startsWith("/") && !imagePath.startsWith("//")
+              ? escapeHTML(imagePath)
+              : "";
           const controls =
             qty === 0
               ? `
@@ -1845,9 +2048,29 @@
           return `
              <article class="product-card">
                <div>
-                 <div class="product-visual-box">
+               <div class="product-visual-box">
+                 ${
+                   safeImageUrl
+                     ? `
+                       <img
+                         class="product-image"
+                         src="${safeImageUrl}"
+                         alt="${escapeHTML(product.title)}"
+                         loading="lazy"
+                         decoding="async"
+                       >
+                     `
+                     : ""
+                 }
+
+                 <span
+                   class="product-image-fallback"
+                   ${safeImageUrl ? "hidden" : ""}
+                   aria-hidden="true"
+                 >
                    ${ICONS[product.icon] || ICONS.document}
-                 </div>
+                 </span>
+               </div>
 
                  <div style="margin-top: 0.75rem;">
                    <div class="product-cat-label">
@@ -1875,6 +2098,24 @@
            `;
         })
         .join("");
+
+      grid.querySelectorAll(".product-image").forEach((image) => {
+        image.addEventListener(
+          "error",
+          () => {
+            image.hidden = true;
+
+            const fallback = image.parentElement.querySelector(
+              ".product-image-fallback",
+            );
+
+            if (fallback) {
+              fallback.hidden = false;
+            }
+          },
+          { once: true },
+        );
+      });
 
       updateCartBar();
     }

@@ -17,6 +17,8 @@ build/
 uploads/*
 !uploads/.gitkeep
 private_storage/
+app/static/images/ads/*
+app/static/images/items/*
 
 # Private database files
 instance/*.db

@@ -63,7 +63,9 @@
   background-color: var(--color-surface);
   font-size: 0.94rem;
   outline: none;
-  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
 .shop-search-input:focus {
@@ -145,11 +147,11 @@
 .category-tab.is-active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 [data-theme="dark"] .category-tab.is-active {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -236,8 +238,10 @@
 }
 
 .product-visual-box {
+  position: relative;
   width: 100%;
   height: 134px;
+  overflow: hidden;
   border-radius: var(--radius-md);
   background-color: var(--color-soft-blue);
   color: var(--color-primary);
@@ -246,13 +250,39 @@
   justify-content: center;
 }
 
-.product-visual-box svg {
+.product-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.06);
+}
+
+.product-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-image-fallback[hidden] {
+  display: none;
+}
+
+.product-image-fallback svg {
   width: 44px;
   height: 44px;
   transition: transform 0.34s var(--ease-spring);
 }
 
-.product-card:hover .product-visual-box svg {
+.product-card:hover .product-image-fallback svg {
   transform: scale(1.12);
 }
 
@@ -314,13 +344,13 @@
 
 .add-to-cart-btn:hover {
   background-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
 
 [data-theme="dark"] .add-to-cart-btn:hover {
-  color: #0B1220;
+  color: #0b1220;
 }
 
 .cart-qty-pill {
@@ -328,7 +358,7 @@
   height: 40px;
   border-radius: var(--radius-md);
   background-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -336,7 +366,7 @@
 }
 
 [data-theme="dark"] .cart-qty-pill {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -386,7 +416,9 @@
   justify-content: space-between;
   gap: var(--space-md);
   opacity: 0;
-  transition: transform 0.36s var(--ease-spring), opacity 0.28s ease;
+  transition:
+    transform 0.36s var(--ease-spring),
+    opacity 0.28s ease;
 }
 
 [data-theme="dark"] .shop-cart-bar {

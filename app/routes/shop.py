@@ -178,7 +178,13 @@ def product_catalogue():
                 "category": category.slug if category else "other",
                 "categoryLabel": category.name if category else "OTHER",
                 "icon": "document",
-                "image_url": product.image_path or "",
+                "image_url": (
+                    product.image_path
+                    or url_for(
+                        "static",
+                        filename=f"images/items/{product.slug}.webp",
+                    )
+                ),
             }
         )
 

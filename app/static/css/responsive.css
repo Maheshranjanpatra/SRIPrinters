@@ -111,8 +111,38 @@
 
 @media (max-width: 560px) {
   .golden-showcase {
-    aspect-ratio: auto;
-    grid-template-columns: 1fr;
+    aspect-ratio: 1.618 / 1;
+    min-height: 195px;
+    grid-template-columns: 5fr 3fr;
+    grid-template-rows: minmax(0, 1fr);
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .fib-right-stack {
+    gap: 6px;
+  }
+
+  .fib-bottom-row,
+  .fib-small-stack {
+    gap: 6px;
+  }
+
+  .fib-arrow-circle {
+    width: 29px;
+    height: 29px;
+  }
+
+  .showcase-ad-primary {
+    min-height: 220px;
+  }
+
+  .showcase-ad-side-stack {
+    grid-template-rows: 140px 115px;
+  }
+
+  .showcase-ad-pair {
+    gap: var(--space-sm);
   }
 
   .option-toggle-grid {

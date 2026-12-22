@@ -12,14 +12,6 @@ window.SITE_CONFIG = {
     copyrightYear: "2026",
     copyrightNote: "Made for the neighborhood.",
   },
-  brand: {
-    name: window.PUBLIC_CONTACT_CONFIG.shopName || "SRI Printers",
-    accentDot: ".",
-    eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
-    tagline: window.PUBLIC_CONTACT_CONFIG.shopTagline ?? "",
-    copyrightYear: "2026",
-    copyrightNote: "Made for the neighborhood.",
-  },
 
   goldenRatio: {
     phi: 1.618,
@@ -59,13 +51,28 @@ window.SITE_CONFIG = {
     primaryCta: { label: "Explore services", href: "/services/" },
     secondaryCta: { label: "Talk to us", href: "/contact/" },
     showcase: {
-      primaryLabel: "Print & Finishing",
-      primaryStatus: "Ready for pickup",
-      mintLabel: "Live Order Queue",
-      mintSub: "Same-day dispatch",
-      tileLabel: "Stationery",
-      tileHref: "/stationery/",
-      quickActionHref: "/print/",
+      adSlots: {
+        primary: [
+          // AD FORMAT LIKE THIS
+          // {
+          //   image: "/static/images/ads/ad-01.webp",
+          //   alt: "Special printing offer",
+          //   title: "Special Printing Offer",
+          //   description: "Quality printing at affordable prices.",
+          //   href: "/print/",
+          // },
+          // {
+          //   image: "/static/images/ads/ad-02.webp",
+          //   alt: "Stationery collection",
+          //   title: "Stationery Essentials",
+          //   description: "Explore our stationery collection.",
+          //   href: "/stationery/",
+          // },
+        ],
+        upper: [],
+        lower: [],
+        smallest: [],
+      },
     },
   },
 
