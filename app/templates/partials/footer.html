@@ -1,4 +1,3 @@
-
 <footer class="site-footer">
   <div class="footer-arc footer-arc--top-right" aria-hidden="true"></div>
   <div class="footer-arc footer-arc--bottom-left" aria-hidden="true"></div>
@@ -6,10 +5,20 @@
   <div class="container footer-inner">
     <div class="footer-top">
       <div class="footer-brand-col">
-        <a href="{{ url_for('main.home') }}" class="brand-link" aria-label="SRI Printers Home">
-          <span class="brand-mark" data-icon="brandCheck" aria-hidden="true"></span>
+        <a
+          href="{{ url_for('main.home') }}"
+          class="brand-link"
+          aria-label="SRI Printers Home"
+        >
+          <img
+            class="brand-logo"
+            src="{{ url_for('static', filename='images/logo.svg') }}"
+            alt=""
+            aria-hidden="true"
+          />
           <span>
-            <span data-brand-name>SRI Printers</span><span class="brand-dot" data-brand-dot>.</span>
+            <span data-brand-name>SRI Printers</span
+            ><span class="brand-dot" data-brand-dot>.</span>
           </span>
         </a>
 
@@ -24,7 +33,11 @@
     </div>
 
     <div class="footer-bottom">
-      <nav class="footer-page-links" id="footer-page-links" aria-label="Footer Navigation"></nav>
+      <nav
+        class="footer-page-links"
+        id="footer-page-links"
+        aria-label="Footer Navigation"
+      ></nav>
       <div class="footer-socials" id="footer-socials"></div>
 
       <div class="footer-copy">

@@ -6,6 +6,37 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{% block title %}Admin | SRI Printers{% endblock %}</title>
     <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{{ url_for('static', filename='images/favicon.svg') }}"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="{{ url_for('static', filename='images/favicon-32x32.png') }}"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="{{ url_for('static', filename='images/favicon-16x16.png') }}"
+    />
+    <link
+      rel="shortcut icon"
+      href="{{ url_for('static', filename='images/favicon.ico') }}"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="{{ url_for('static', filename='images/apple-touch-icon.png') }}"
+    />
+    <link
+      rel="manifest"
+      href="{{ url_for('static', filename='site.webmanifest') }}"
+    />
+    <meta name="theme-color" content="#3157D5" />
+    <link
       rel="stylesheet"
       href="{{ url_for('static', filename='css/main.css') }}"
     />
@@ -14,7 +45,13 @@
     <div class="admin-shell">
       <aside class="admin-sidebar">
         <div class="admin-brand">
-          <span class="admin-brand-mark">S</span><span>SRI Printers</span>
+          <img
+            class="admin-brand-logo"
+            src="{{ url_for('static', filename='images/logo.svg') }}"
+            alt=""
+            aria-hidden="true"
+          />
+          <span>SRI Printers</span>
         </div>
         <nav class="admin-nav" aria-label="Admin navigation">
           <a

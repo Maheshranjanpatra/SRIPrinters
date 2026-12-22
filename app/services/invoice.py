@@ -1,5 +1,6 @@
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from flask import current_app
@@ -8,6 +9,7 @@ from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.platypus import Image as ReportLabImage
 from reportlab.platypus import (
     Paragraph,
     SimpleDocTemplate,
@@ -165,10 +167,44 @@ def generate_shop_invoice(order, payment):
         )
     )
 
+    brand_cell = Paragraph(brand_markup, styles["InvoiceBody"])
+    logo_path = (
+        Path(current_app.static_folder) / "images" / "android-chrome-192x192.png"
+    )
+
+    if logo_path.is_file():
+        brand_logo = ReportLabImage(
+            str(logo_path),
+            width=20 * mm,
+            height=20 * mm,
+        )
+
+        brand_cell = Table(
+            [
+                [
+                    brand_logo,
+                    Paragraph(brand_markup, styles["InvoiceBody"]),
+                ]
+            ],
+            colWidths=[24 * mm, 81 * mm],
+        )
+
+        brand_cell.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+
     header = Table(
         [
             [
-                Paragraph(brand_markup, styles["InvoiceBody"]),
+                brand_cell,
                 Paragraph(invoice_markup, styles["InvoiceMeta"]),
             ]
         ],
