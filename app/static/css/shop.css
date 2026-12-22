@@ -239,37 +239,79 @@
 
 .product-visual-box {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 134px;
   overflow: hidden;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-md);
   background-color: var(--color-soft-blue);
   color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+.product-image-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.product-image-trigger:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.product-image-trigger:disabled {
+  cursor: default;
 }
 
 .product-image {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  padding: 10px;
-  object-fit: contain;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  object-fit: cover;
   object-position: center;
-  transition: transform 0.35s var(--ease-spring);
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 0.48s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
 }
 
-.product-card:hover .product-image {
-  transform: scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .product-image-trigger:hover .product-image {
+    transform: scale(1.12);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .product-image-trigger {
+    touch-action: pan-y;
+  }
+
+  .product-image-trigger.is-zoomed .product-image {
+    transform: scale(1.18);
+  }
 }
 
 .product-image-fallback {
-  width: 100%;
-  height: 100%;
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .product-image-fallback[hidden] {

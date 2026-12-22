@@ -1999,10 +1999,10 @@
 
       if (!products.length) {
         grid.innerHTML = `
-             <div class="empty-shop-state">
-               No products found matching your search.
-             </div>
-           `;
+          <div class="empty-shop-state">
+            No products found matching your search.
+          </div>
+        `;
         return;
       }
 
@@ -2010,93 +2010,108 @@
         .map((product) => {
           const qty = Number(cart[String(product.id)]) || 0;
           const imagePath = String(product.image || "").trim();
+
           const safeImageUrl =
             imagePath.startsWith("/") && !imagePath.startsWith("//")
               ? escapeHTML(imagePath)
               : "";
+
           const controls =
             qty === 0
               ? `
-               <button
-                 type="button"
-                 class="add-to-cart-btn"
-                 data-add-id="${product.id}"
-               >
-                 ${ICONS.plus}
-                 <span>Add to cart</span>
-               </button>
-             `
+                <button
+                  type="button"
+                  class="add-to-cart-btn"
+                  data-add-id="${product.id}"
+                >
+                  ${ICONS.plus}
+                  <span>Add to cart</span>
+                </button>
+              `
               : `
-               <div class="cart-qty-pill">
-                 <button
-                   type="button"
-                   class="cart-qty-btn"
-                   data-dec-id="${product.id}"
-                   aria-label="Decrease quantity"
-                 >-</button>
+                <div class="cart-qty-pill">
+                  <button
+                    type="button"
+                    class="cart-qty-btn"
+                    data-dec-id="${product.id}"
+                    aria-label="Decrease quantity"
+                  >-</button>
 
-                 <span class="cart-qty-count">${qty}</span>
+                  <span class="cart-qty-count">${qty}</span>
 
-                 <button
-                   type="button"
-                   class="cart-qty-btn"
-                   data-inc-id="${product.id}"
-                   aria-label="Increase quantity"
-                 >+</button>
-               </div>
-             `;
+                  <button
+                    type="button"
+                    class="cart-qty-btn"
+                    data-inc-id="${product.id}"
+                    aria-label="Increase quantity"
+                  >+</button>
+                </div>
+              `;
+
+          const imageMarkup = safeImageUrl
+            ? `
+              <button
+                type="button"
+                class="product-visual-box product-image-trigger"
+                data-image-zoom
+                data-image-title="${escapeHTML(product.title)}"
+                aria-label="Zoom ${escapeHTML(product.title)} image"
+                aria-pressed="false"
+              >
+                <img
+                  class="product-image"
+                  src="${safeImageUrl}"
+                  alt="${escapeHTML(product.title)}"
+                  loading="lazy"
+                  decoding="async"
+                >
+
+                <span
+                  class="product-image-fallback"
+                  hidden
+                  aria-hidden="true"
+                >
+                  ${ICONS[product.icon] || ICONS.document}
+                </span>
+              </button>
+            `
+            : `
+              <div class="product-visual-box">
+                <span class="product-image-fallback" aria-hidden="true">
+                  ${ICONS[product.icon] || ICONS.document}
+                </span>
+              </div>
+            `;
 
           return `
-             <article class="product-card">
-               <div>
-               <div class="product-visual-box">
-                 ${
-                   safeImageUrl
-                     ? `
-                       <img
-                         class="product-image"
-                         src="${safeImageUrl}"
-                         alt="${escapeHTML(product.title)}"
-                         loading="lazy"
-                         decoding="async"
-                       >
-                     `
-                     : ""
-                 }
+            <article class="product-card">
+              <div>
+                ${imageMarkup}
 
-                 <span
-                   class="product-image-fallback"
-                   ${safeImageUrl ? "hidden" : ""}
-                   aria-hidden="true"
-                 >
-                   ${ICONS[product.icon] || ICONS.document}
-                 </span>
-               </div>
+                <div style="margin-top: 0.75rem;">
+                  <div class="product-cat-label">
+                    ${escapeHTML(product.categoryLabel)}
+                  </div>
 
-                 <div style="margin-top: 0.75rem;">
-                   <div class="product-cat-label">
-                     ${escapeHTML(product.categoryLabel)}
-                   </div>
+                  <h2 class="product-title" style="margin-top: 0.22rem;">
+                    ${escapeHTML(product.title)}
+                  </h2>
 
-                   <h2 class="product-title" style="margin-top: 0.22rem;">
-                     ${escapeHTML(product.title)}
-                   </h2>
+                  <p class="product-desc" style="margin-top: 0.3rem;">
+                    ${escapeHTML(product.description)}
+                  </p>
+                </div>
+              </div>
 
-                   <p class="product-desc" style="margin-top: 0.3rem;">
-                     ${escapeHTML(product.description)}
-                   </p>
-                 </div>
-               </div>
+              <div>
+                <div class="product-price" style="margin-bottom: 0.6rem;">
+                  ${window.SriCart.formatMoney(product.price)}
+                </div>
 
-               <div>
-                 <div class="product-price" style="margin-bottom: 0.6rem;">
-                   ${window.SriCart.formatMoney(product.price)}
-                 </div>
-
-                 ${controls}
-               </div>
-             </article>
-           `;
+                ${controls}
+              </div>
+            </article>
+          `;
         })
         .join("");
 
@@ -2106,12 +2121,19 @@
           () => {
             image.hidden = true;
 
-            const fallback = image.parentElement.querySelector(
-              ".product-image-fallback",
-            );
+            const trigger = image.closest("[data-image-zoom]");
+            const fallback = trigger?.querySelector(".product-image-fallback");
 
             if (fallback) {
               fallback.hidden = false;
+            }
+
+            if (trigger) {
+              trigger.removeAttribute("data-image-zoom");
+              trigger.removeAttribute("data-image-title");
+              trigger.removeAttribute("aria-pressed");
+              trigger.setAttribute("aria-label", "Product image unavailable");
+              trigger.disabled = true;
             }
           },
           { once: true },
@@ -2123,6 +2145,18 @@
 
     // One delegated listener handles all product quantity controls.
     grid.addEventListener("click", (event) => {
+      const imageZoom = event.target.closest("[data-image-zoom]");
+
+      if (
+        imageZoom &&
+        window.matchMedia("(hover: none), (pointer: coarse)").matches
+      ) {
+        const isZoomed = imageZoom.classList.toggle("is-zoomed");
+
+        imageZoom.setAttribute("aria-pressed", String(isZoomed));
+        return;
+      }
+
       const add = event.target.closest("[data-add-id]");
       const increase = event.target.closest("[data-inc-id]");
       const decrease = event.target.closest("[data-dec-id]");
