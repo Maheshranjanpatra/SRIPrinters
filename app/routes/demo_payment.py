@@ -95,7 +95,8 @@ def payment_not_received(payment_number):
 def get_customer_payment(payment_number):
     payment = db.session.scalar(
         select(Payment).where(
-            Payment.payment_number == payment_number, Payment.payment_method == "other"
+            Payment.payment_number == payment_number,
+            Payment.payment_method == "other",
         )
     )
 
@@ -116,12 +117,20 @@ def get_customer_payment(payment_number):
     )
 
     if payment.shop_order is not None:
-        if not signed_in_owner:
+        guest_payments = session.get("guest_shop_payments", [])
+        session_owner = (
+            isinstance(guest_payments, list)
+            and payment.payment_number in guest_payments
+        )
+
+        if not signed_in_owner and not session_owner:
             abort(404)
 
     else:
-        session_owner = payment.payment_number in session.get(
-            "guest_print_payments", []
+        guest_payments = session.get("guest_print_payments", [])
+        session_owner = (
+            isinstance(guest_payments, list)
+            and payment.payment_number in guest_payments
         )
 
         if not signed_in_owner and not session_owner:

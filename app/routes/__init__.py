@@ -1,4 +1,3 @@
-from .account import account_bp
 from .admin import register_admin_routes
 from .contact import contact_bp
 from .demo_payment import demo_payment_bp
@@ -19,7 +18,6 @@ def register_routes(app):
         services_bp,
         contact_bp,
         payment_bp,
-        account_bp,
         demo_payment_bp,
     )
 

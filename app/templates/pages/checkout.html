@@ -1,7 +1,10 @@
-{% extends "base.html" %} {% block title %}Checkout — SRI Printers{% endblock %}
-{% block page_id %}shop-checkout{% endblock %} {% block head_extra %}
+{% extends "base.html" %}
+{% block title %}Checkout — SRI Printers{% endblock %}
+{% block page_id %}shop-checkout{% endblock %}
+{% block head_extra %}
 <meta name="csrf-token" content="{{ csrf_token() }}" />
-{% endblock %} {% block content %}
+{% endblock %}
+{% block content %}
 <section class="container checkout-page">
   <div class="checkout-heading">
     <a href="{{ url_for('shop.cart') }}" class="back-link">
@@ -10,24 +13,10 @@
     <div class="eyebrow-label">FINAL STEP</div>
     <h1 class="page-title">Checkout</h1>
     <p class="checkout-subtitle">
-      Confirm your details and pay for your stationery order.
+      Enter your details and pay for your stationery order.
     </p>
   </div>
 
-  {% if not current_user.is_authenticated %}
-  <div class="checkout-login-notice">
-    <div>
-      <strong>Login to place your order</strong>
-      <p>Sign in to continue with checkout.</p>
-    </div>
-    <a
-      class="btn-primary"
-      href="{{ url_for('account.login', next=url_for('shop.checkout')) }}"
-    >
-      Login to place order
-    </a>
-  </div>
-  {% else %}
   <div class="checkout-layout" id="checkout-layout">
     <form id="checkout-form" class="checkout-form" novalidate>
       <section class="checkout-card">
@@ -40,29 +29,21 @@
           type="text"
           maxlength="150"
           autocomplete="name"
+          placeholder="Enter your full name"
           required
-          value="{{ current_user.name or '' }}"
         />
 
-        <label for="checkout-phone">Phone number</label>
+        <label for="checkout-phone">Mobile number</label>
         <input
           id="checkout-phone"
           name="customer_phone"
           type="tel"
           maxlength="20"
+          inputmode="tel"
           autocomplete="tel"
+          placeholder="+91 98765 43210"
           required
-          value="{{ current_user.phone or '' }}"
         />
-
-        <label for="checkout-note"> Order note <span>(optional)</span> </label>
-        <textarea
-          id="checkout-note"
-          name="customer_note"
-          rows="3"
-          maxlength="1000"
-          placeholder="Any additional information about your order"
-        ></textarea>
       </section>
 
       <section class="checkout-pickup-notice">
@@ -116,14 +97,13 @@
       </div>
 
       <p class="summary-hint">
-        The displayed total is the amount you pay online. Collect your order
-        from SRI Printers after payment confirmation.
+        Collect your order from SRI Printers after payment confirmation.
       </p>
     </aside>
   </div>
-  {% endif %}
 </section>
-{% endblock %} {% block scripts %}
+{% endblock %}
+{% block scripts %}
 <script src="{{ url_for('static', filename='js/shop_cart.js') }}"></script>
 <script src="{{ url_for('static', filename='js/shop_checkout.js') }}"></script>
 {% endblock %}

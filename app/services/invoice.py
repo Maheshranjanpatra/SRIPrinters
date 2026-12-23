@@ -236,6 +236,16 @@ def generate_shop_invoice(order, payment):
         f"Collection at {shop_name}" if is_store_pickup else order.delivery_address
     )
 
+    customer_details = (
+        f"<b>{_clean(order.customer_name)}</b><br/>"
+        f"Phone: {_clean(order.customer_phone)}"
+    )
+
+    if order.customer_email:
+        customer_details += f"<br/>{_clean(order.customer_email)}"
+
+    customer_details += f"<br/>{_clean(customer_location)}"
+
     customer_data = [
         [
             Paragraph("<b>BILL TO</b>", styles["InvoiceSmall"]),
@@ -243,10 +253,7 @@ def generate_shop_invoice(order, payment):
         ],
         [
             Paragraph(
-                f"<b>{_clean(order.customer_name)}</b><br/>"
-                f"{_clean(order.customer_phone)}<br/>"
-                f"{_clean(order.customer_email)}<br/>"
-                f"{_clean(customer_location)}",
+                customer_details,
                 styles["InvoiceBody"],
             ),
             Paragraph(

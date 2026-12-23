@@ -199,10 +199,6 @@ class Config:
     TELEGRAM_ORDER_NOTIFICATIONS = env_bool("TELEGRAM_ORDER_NOTIFICATIONS", True)
     NOTIFICATION_TIMEOUT = env_int("NOTIFICATION_TIMEOUT", 10)
 
-    # Google authentication
-    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
-
     # Email
     MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
     MAIL_PORT = env_int("MAIL_PORT", 587)

@@ -10,7 +10,6 @@
 
     const nameInput = document.getElementById("checkout-name");
     const phoneInput = document.getElementById("checkout-phone");
-    const noteInput = document.getElementById("checkout-note");
     const submitButton = document.getElementById("checkout-submit");
     const submitLabel = document.getElementById("checkout-submit-label");
     const errorBox = document.getElementById("checkout-error");
@@ -45,19 +44,29 @@
       errorBox.hidden = true;
     }
 
+    function isValidIndianPhone(value) {
+      let digits = value.replace(/\D/g, "");
+
+      if (digits.length === 12 && digits.startsWith("91")) {
+        digits = digits.slice(2);
+      }
+
+      return /^[6-9]\d{9}$/.test(digits);
+    }
+
     function renderItems() {
       const container = document.getElementById("checkout-items");
 
       container.innerHTML = cartItems
         .map(
           (item) => `
-        <div class="summary-line checkout-product-line">
-          <span>
-            ${escapeHTML(item.product.name)} × ${item.quantity}
-          </span>
-          <strong>${money(item.line_total)}</strong>
-        </div>
-      `,
+            <div class="summary-line checkout-product-line">
+              <span>
+                ${escapeHTML(item.product.name)} × ${item.quantity}
+              </span>
+              <strong>${money(item.line_total)}</strong>
+            </div>
+          `,
         )
         .join("");
 
@@ -105,7 +114,6 @@
 
       const name = nameInput.value.trim();
       const phone = phoneInput.value.trim();
-      const note = noteInput.value.trim();
 
       if (!name || name.length > 150) {
         showError("Please enter your full name.");
@@ -113,15 +121,9 @@
         return;
       }
 
-      if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
-        showError("Please enter a valid phone number.");
+      if (!isValidIndianPhone(phone)) {
+        showError("Please enter a valid 10-digit Indian mobile number.");
         phoneInput.focus();
-        return;
-      }
-
-      if (note.length > 1000) {
-        showError("Your order note is too long.");
-        noteInput.focus();
         return;
       }
 
@@ -138,7 +140,6 @@
       const payload = {
         customer_name: name,
         customer_phone: phone,
-        note,
         items: cartItems.map((item) => ({
           id: item.product_id,
           quantity: item.quantity,
@@ -166,11 +167,6 @@
         }
 
         if (!response.ok || !data.success) {
-          if (data.redirect) {
-            window.location.assign(data.redirect);
-            return;
-          }
-
           throw new Error(data.message || "Unable to prepare your order.");
         }
 

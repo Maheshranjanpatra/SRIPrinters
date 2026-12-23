@@ -5,7 +5,7 @@ from markupsafe import escape
 
 from config import Config
 
-from .extensions import csrf, db, login_manager, mail, migrate, oauth
+from .extensions import csrf, db, login_manager, mail, migrate
 from .routes import register_routes
 
 
@@ -52,7 +52,6 @@ def create_app(config=None):
     login_manager.session_protection = "basic"
     csrf.init_app(app)
     mail.init_app(app)
-    oauth.init_app(app)
 
     # Keep the admin login as the default for admin-protected routes.
     login_manager.login_view = "auth.login"
@@ -60,26 +59,11 @@ def create_app(config=None):
 
     @login_manager.unauthorized_handler
     def handle_unauthorized():
-        if request.blueprint == "account":
-            return redirect(url_for("account.login", next=request.url))
-
         if request.path.startswith("/admin/"):
             if session.pop("admin_logged_out", False):
                 return redirect(url_for("main.home"))
 
         return redirect(url_for("auth.login"))
-
-    # Register Google OAuth only when credentials are configured.
-    if app.config.get("GOOGLE_CLIENT_ID") and app.config.get("GOOGLE_CLIENT_SECRET"):
-        oauth.register(
-            name="google",
-            client_id=app.config["GOOGLE_CLIENT_ID"],
-            client_secret=app.config["GOOGLE_CLIENT_SECRET"],
-            server_metadata_url=(
-                "https://accounts.google.com/.well-known/openid-configuration"
-            ),
-            client_kwargs={"scope": "openid email profile"},
-        )
 
     register_routes(app)
 

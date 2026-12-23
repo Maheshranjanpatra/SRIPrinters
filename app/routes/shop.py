@@ -1,3 +1,4 @@
+import re
 import secrets
 
 from flask import (
@@ -25,6 +26,23 @@ from app.services.order import create_shop_order
 from app.services.payment import create_payment
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
+
+
+def remember_shop_access(order_number, payment_number):
+    order_access = session.get("guest_shop_orders", [])
+    payment_access = session.get("guest_shop_payments", [])
+
+    if not isinstance(order_access, list):
+        order_access = []
+
+    if not isinstance(payment_access, list):
+        payment_access = []
+
+    session["guest_shop_orders"] = (order_access + [str(order_number)])[-12:]
+
+    session["guest_shop_payments"] = (payment_access + [str(payment_number)])[-12:]
+
+    session["last_shop_order"] = str(order_number)
 
 
 def money(value):
@@ -71,17 +89,6 @@ def get_cart_products(quantities):
         raise ValueError("One or more products are no longer available.")
 
     return product_map
-
-
-def calculate_delivery_charge(distance_km):
-    base = get_numeric_setting(
-        "delivery_base_price", current_app.config["DELIVERY_BASE_PRICE"]
-    )
-    per_km = get_numeric_setting(
-        "delivery_price_per_km", current_app.config["DELIVERY_PRICE_PER_KM"]
-    )
-
-    return money(base + distance_km * per_km)
 
 
 def build_quote(items, latitude, longitude):
@@ -139,9 +146,6 @@ def cart():
 
 @shop_bp.get("/checkout")
 def checkout():
-    if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
-        return redirect(url_for("account.login", next=url_for("shop.checkout")))
-
     return render_template("pages/checkout.html")
 
 
@@ -180,40 +184,30 @@ def product_catalogue():
 
 @shop_bp.post("/api/place-order")
 def place_order():
-    if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
-        return jsonify(
-            {
-                "success": False,
-                "message": "Please sign in to place your order.",
-                "redirect": url_for(
-                    "account.login",
-                    next=url_for("shop.checkout"),
-                ),
-            }
-        ), 401
-
     data = request.get_json(silent=True) or {}
 
-    customer_name = str(data.get("customer_name") or current_user.name or "").strip()
-
-    customer_phone = str(data.get("customer_phone") or current_user.phone or "").strip()
-
-    note = str(data.get("note") or "").strip()
+    customer_name = str(data.get("customer_name") or "").strip()
+    customer_phone = str(data.get("customer_phone") or "").strip()
 
     if not customer_name or len(customer_name) > 150:
         return jsonify(
             {"success": False, "message": "Enter a valid customer name."}
         ), 400
 
-    if not customer_phone or len(customer_phone) > 20:
+    phone_digits = re.sub(r"\D", "", customer_phone)
+
+    if len(phone_digits) == 12 and phone_digits.startswith("91"):
+        phone_digits = phone_digits[2:]
+
+    if not re.fullmatch(r"[6-9]\d{9}", phone_digits):
         return jsonify(
-            {"success": False, "message": "Enter a valid phone number."}
+            {
+                "success": False,
+                "message": "Enter a valid 10-digit Indian mobile number.",
+            }
         ), 400
 
-    if len(note) > 1000:
-        return jsonify(
-            {"success": False, "message": "The order note is too long."}
-        ), 400
+    customer_phone = f"+91{phone_digits}"
 
     try:
         quantities = parse_cart(data.get("items"))
@@ -229,9 +223,9 @@ def place_order():
         order = create_shop_order(
             customer_name=customer_name,
             customer_phone=customer_phone,
-            customer_email=current_user.email,
+            customer_email=None,
             delivery_address=SHOP_PICKUP_LABEL,
-            customer_note=note or None,
+            customer_note=None,
             items=order_items,
         )
 
@@ -242,9 +236,12 @@ def place_order():
             shop_order_id=order.id,
         )
 
-        notify_order_created(order, "shop")
+        remember_shop_access(
+            order.order_number,
+            payment.payment_number,
+        )
 
-        session["last_shop_order"] = order.order_number
+        notify_order_created(order, "shop")
 
         return jsonify(
             {
@@ -284,47 +281,71 @@ def place_order():
 
 @shop_bp.get("/order/<string:order_number>")
 def order_confirmation(order_number):
-    if not current_user.is_authenticated:
-        return redirect(url_for("account.login", next=request.url))
-
-    if session.get("last_shop_order") != order_number:
-        return "Order not found.", 404
-
     order = db.session.scalar(
         select(ShopOrder).where(ShopOrder.order_number == order_number)
     )
 
     if order is None:
-        return "Order not found.", 404
+        abort(404)
+
+    guest_orders = session.get("guest_shop_orders", [])
+    session_owner = (
+        isinstance(guest_orders, list) and order.order_number in guest_orders
+    )
+
+    if session.get("last_shop_order") == order.order_number:
+        session_owner = True
+
+    legacy_owner = (
+        current_user.is_authenticated
+        and not getattr(current_user, "is_admin", False)
+        and bool(order.customer_email)
+        and order.customer_email.strip().lower()
+        == str(getattr(current_user, "email", "") or "").strip().lower()
+    )
+
+    if not session_owner and not legacy_owner:
+        abort(404)
 
     payment = db.session.scalar(
         select(Payment).where(Payment.shop_order_id == order.id)
     )
 
     return render_template(
-        "pages/order_confirmation.html", order=order, payment=payment
+        "pages/order_confirmation.html",
+        order=order,
+        payment=payment,
     )
 
 
 @shop_bp.get("/order/<string:order_number>/invoice")
 def download_invoice(order_number):
-    if not current_user.is_authenticated or getattr(current_user, "is_admin", False):
-        abort(404)
-
-    customer_email = str(getattr(current_user, "email", "") or "").strip().lower()
-
-    if not customer_email:
+    if current_user.is_authenticated and getattr(current_user, "is_admin", False):
         abort(404)
 
     order = db.session.scalar(
         select(ShopOrder).where(ShopOrder.order_number == order_number)
     )
 
-    if (
-        order is None
-        or not order.customer_email
-        or order.customer_email.strip().lower() != customer_email
-    ):
+    if order is None:
+        abort(404)
+
+    guest_orders = session.get("guest_shop_orders", [])
+    session_owner = (
+        isinstance(guest_orders, list) and order.order_number in guest_orders
+    )
+
+    if session.get("last_shop_order") == order.order_number:
+        session_owner = True
+
+    legacy_owner = (
+        current_user.is_authenticated
+        and bool(order.customer_email)
+        and order.customer_email.strip().lower()
+        == str(getattr(current_user, "email", "") or "").strip().lower()
+    )
+
+    if not session_owner and not legacy_owner:
         abort(404)
 
     payment = db.session.scalar(
