@@ -322,7 +322,6 @@
   gap: var(--space-md);
   transition:
     transform 0.32s var(--ease-spring),
-    border-color 0.28s ease,
     box-shadow 0.28s ease;
 }
 
