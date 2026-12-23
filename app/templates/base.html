@@ -11,6 +11,11 @@
       name="description"
       content="{% block meta_description %}Fast document printing, curated stationery essentials, and guided online services right in your neighborhood.{% endblock %}"
     />
+    <meta
+      name="robots"
+      content="{% block robots %}index, follow{% endblock %}"
+    />
+
     <link
       rel="icon"
       type="image/svg+xml"
@@ -61,21 +66,31 @@
       rel="stylesheet"
     />
 
+    {% block stylesheets %}
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/main.css') if url_for is defined else '../static/css/main.css' }}"
+      href="{{ url_for('static', filename='css/main.css') }}"
     />
-    {% block head_extra %}{% endblock %}
+    {% endblock %} {% block head_extra %}{% endblock %}
   </head>
-  <body data-page="{% block page_id %}home{% endblock %}">
-    {% include "partials/navbar.html" %} {% include "partials/skeleton.html" %}
-    {% include "partials/error_toast.html" %}
 
-    <main class="page-shell is-loading" id="main-content">
+  <body
+    class="{% block body_class %}{% endblock %}"
+    data-page="{% block page_id %}home{% endblock %}"
+  >
+    {% block site_header %} {% include "partials/navbar.html" %} {% include
+    "partials/skeleton.html" %} {% include "partials/error_toast.html" %} {%
+    endblock %}
+
+    <main
+      class="{% block main_class %}page-shell is-loading{% endblock %}"
+      id="main-content"
+    >
       {% block content %}{% endblock %}
     </main>
 
-    {% include "partials/footer.html" %}
+    {% block site_footer %} {% include "partials/footer.html" %} {% endblock %}
+    {% block public_config %}
     <script>
       window.PUBLIC_CONTACT_CONFIG = {{ {
         "shopName": website_config.get("SHOP_NAME", ""),
@@ -97,9 +112,9 @@
         "currencySymbol": website_config["CURRENCY_SYMBOL"]
       } | tojson }};
     </script>
-
+    {% endblock %} {% block base_scripts %}
     <script src="{{ url_for('static', filename='js/config.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    {% block scripts %}{% endblock %}
+    {% endblock %} {% block scripts %}{% endblock %}
   </body>
 </html>

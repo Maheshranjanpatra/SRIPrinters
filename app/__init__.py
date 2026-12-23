@@ -1,10 +1,10 @@
 from pathlib import Path
 
 from flask import Flask, abort, redirect, request, send_file, session, url_for
-from markupsafe import escape
 
 from config import Config
 
+from .errors import register_error_handlers
 from .extensions import csrf, db, login_manager, mail, migrate
 from .routes import register_routes
 
@@ -66,6 +66,7 @@ def create_app(config=None):
         return redirect(url_for("auth.login"))
 
     register_routes(app)
+    register_error_handlers(app)
 
     @app.context_processor
     def inject_website_config():
@@ -146,12 +147,7 @@ def create_app(config=None):
                     message = get_website_setting(
                         "maintenance_message", "The website is temporarily unavailable."
                     )
-                    return (
-                        "<!doctype html><html><body style='font-family:sans-serif;padding:48px;text-align:center'><h1>Temporarily unavailable</h1><p>"
-                        + str(escape(message))
-                        + "</p></body></html>",
-                        503,
-                    )
+                    abort(503)
 
         if "admin_last_activity" not in session:
             return None

@@ -1,0 +1,330 @@
+{% extends "base.html" %} {% block title %}{{ error.heading }} ({{ error.code
+}}) — SRI Printers{% endblock %} {% block meta_description %}{{
+error.description }}{% endblock %} {% block robots %}noindex, nofollow{%
+endblock %} {% block page_id %}error-page{% endblock %} {% block body_class
+%}page-error{% endblock %} {% block main_class %}error-main-shell{% endblock %}
+{% block stylesheets %}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/tokens.css') }}"
+/>
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/base.css') }}"
+/>
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/error.css') }}"
+/>
+{% endblock %} {% block head_extra %}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+{% endblock %} {% block site_header %}{% endblock %} {% block site_footer %}{%
+endblock %} {% block public_config %}{% endblock %} {% block base_scripts %}{%
+endblock %} {% block content %}
+<div class="error-background" aria-hidden="true">
+  <div class="error-orb error-orb--blue"></div>
+  <div class="error-orb error-orb--mint"></div>
+  <div class="error-grid"></div>
+  <span class="error-decoration error-decoration--ring"></span>
+  <span class="error-decoration error-decoration--square"></span>
+  <span class="error-decoration error-decoration--cross"></span>
+</div>
+
+<div class="error-layout" data-error-code="{{ error.code }}">
+  <header class="error-header">
+    <a
+      class="error-brand"
+      href="{{ url_for('main.home') }}"
+      aria-label="SRI Printers homepage"
+    >
+      <img
+        src="{{ url_for('static', filename='images/logo.svg') }}"
+        alt="SRI Printers"
+        width="148"
+        height="38"
+      />
+    </a>
+
+    <div class="error-header-actions">
+      <a class="error-home-link" href="{{ url_for('main.home') }}">Home</a>
+
+      <button
+        type="button"
+        class="error-theme-toggle"
+        data-error-action="theme"
+        aria-label="Switch theme"
+        aria-pressed="false"
+      >
+        <svg
+          class="error-theme-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+          ></path>
+        </svg>
+
+        <svg
+          class="error-theme-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <section
+    class="error-card error-card--{{ error.kind }}"
+    aria-labelledby="error-heading"
+  >
+    <div class="error-content">
+      <div class="error-badge">
+        <span class="error-badge-dot" aria-hidden="true"></span>
+        {{ error.label }}
+      </div>
+
+      <div class="error-code-stage">
+        <span class="error-code">{{ error.code }}</span>
+        <span class="error-code-caption">SRI PRINTERS · SYSTEM NOTICE</span>
+      </div>
+
+      <h1 class="error-heading" id="error-heading">{{ error.heading }}</h1>
+
+      <p class="error-description">{{ error.description }}</p>
+
+      {% if error.code == 413 %}
+      <p class="error-extra">
+        Maximum upload size: <strong>{{ max_upload_mb }} MB</strong>.
+      </p>
+      {% endif %}
+
+      <div class="error-actions">
+        <a
+          class="error-button error-button--primary"
+          href="{{ url_for('main.home') }}"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 9.5 10 3l7 6.5M5 8.5V17h10V8.5"></path>
+          </svg>
+          Homepage
+        </a>
+
+        {% if error.code == 413 %}
+        <a
+          class="error-button error-button--secondary"
+          href="{{ url_for('print.print_page') }}"
+        >
+          Return to printing
+        </a>
+        {% elif error.retry %}
+        <button
+          type="button"
+          class="error-button error-button--secondary"
+          data-error-action="retry"
+          {%
+          if
+          error.cooldown
+          %}
+          data-cooldown="{{ error.cooldown }}"
+          {%
+          endif
+          %}
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17 10a7 7 0 1 1-2.05-4.95M17 3v4h-4"></path>
+          </svg>
+          <span data-label>
+            {% if error.cooldown %} Try again in {{ error.cooldown }}s {% else
+            %} Try again {% endif %}
+          </span>
+        </button>
+        {% endif %}
+
+        <button
+          type="button"
+          class="error-button error-button--text"
+          data-error-action="back"
+          data-home-url="{{ url_for('main.home') }}"
+        >
+          Go back
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M16 10H4M9 5l-5 5 5 5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p class="error-tip">{{ error.tip }}</p>
+    </div>
+
+    <div class="error-art-stage">
+      <span class="error-art-corner error-art-corner--tl"></span>
+      <span class="error-art-corner error-art-corner--br"></span>
+
+      <svg
+        class="error-art"
+        viewBox="0 0 420 320"
+        role="img"
+        aria-labelledby="error-art-title"
+      >
+        <title id="error-art-title">
+          SRI Printers {{ error.code }} error illustration
+        </title>
+
+        <ellipse
+          class="art-shadow"
+          cx="210"
+          cy="278"
+          rx="125"
+          ry="13"
+        ></ellipse>
+
+        <g class="art-paper">
+          <rect
+            class="art-paper-back"
+            x="127"
+            y="54"
+            width="156"
+            height="194"
+            rx="17"
+            transform="rotate(-7 205 151)"
+          ></rect>
+          <path
+            class="art-paper-front"
+            d="M163 39h91l34 34v158a14 14 0 0 1-14 14H163a14 14 0 0 1-14-14V53a14 14 0 0 1 14-14z"
+          ></path>
+          <path class="art-paper-fold" d="M254 39v25a9 9 0 0 0 9 9h25z"></path>
+          <rect
+            class="art-line art-line--accent"
+            x="174"
+            y="103"
+            width="92"
+            height="9"
+            rx="4.5"
+          ></rect>
+          <rect
+            class="art-line"
+            x="174"
+            y="128"
+            width="116"
+            height="7"
+            rx="3.5"
+          ></rect>
+          <rect
+            class="art-line"
+            x="174"
+            y="148"
+            width="98"
+            height="7"
+            rx="3.5"
+          ></rect>
+          <rect
+            class="art-line"
+            x="174"
+            y="168"
+            width="108"
+            height="7"
+            rx="3.5"
+          ></rect>
+          <rect
+            class="art-line"
+            x="174"
+            y="188"
+            width="70"
+            height="7"
+            rx="3.5"
+          ></rect>
+        </g>
+
+        <g class="art-badge">
+          <circle class="art-badge-glow" cx="292" cy="210" r="49"></circle>
+          <circle class="art-badge-circle" cx="292" cy="210" r="35"></circle>
+
+          {% if error.kind == "access" %}
+          <rect
+            class="art-symbol"
+            x="279"
+            y="207"
+            width="26"
+            height="20"
+            rx="4"
+          ></rect>
+          <path class="art-symbol-line" d="M284 207v-8a8 8 0 0 1 16 0v8"></path>
+          <circle class="art-symbol-dot" cx="292" cy="216" r="2.5"></circle>
+
+          {% elif error.kind == "upload" %}
+          <path
+            class="art-symbol-line"
+            d="M292 226v-30M281 207l11-11 11 11"
+          ></path>
+          <path class="art-symbol-line" d="M278 222v7h28v-7"></path>
+
+          {% elif error.kind == "server" %}
+          <path class="art-symbol-line" d="M292 188v26M292 226v2"></path>
+          <circle class="art-symbol-line" cx="292" cy="210" r="19"></circle>
+
+          {% else %}
+          <path class="art-symbol-line" d="M292 192v22M292 225v2"></path>
+          {% endif %}
+        </g>
+
+        <g class="art-sparkles">
+          <circle cx="105" cy="102" r="5"></circle>
+          <circle cx="325" cy="93" r="4"></circle>
+          <path d="M95 205h18M104 196v18M335 157h15M342.5 149.5v15"></path>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <footer class="error-footer">
+    <span
+      >© <span data-error-year></span> SRI Printers. All rights reserved.</span
+    >
+    <a href="{{ url_for('main.home') }}">Return to SRI Printers</a>
+  </footer>
+</div>
+{% endblock %} {% block scripts %}
+<script src="{{ url_for('static', filename='js/error.js') }}" defer></script>
+{% endblock %}
