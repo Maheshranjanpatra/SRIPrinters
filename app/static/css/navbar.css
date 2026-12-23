@@ -302,3 +302,21 @@
   margin-top: var(--space-xs);
   border-top: 1px solid var(--color-border);
 }
+[data-theme-toggle] {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+[data-theme="dark"] [data-theme-toggle] {
+  background: #f7f8fc;
+  color: #2343b5;
+  border-color: #f7f8fc;
+}
+
+[data-theme="light"] [data-theme-toggle] {
+  background: #0f1523;
+  color: #f7f8fc;
+  border-color: #0f1523;
+}
