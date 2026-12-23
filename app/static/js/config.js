@@ -46,77 +46,88 @@ window.SITE_CONFIG = {
   homeServices: [
     {
       title: "Digital & Colour Printing",
-      description: "Print documents, assignments, projects, and presentations with convenient online ordering.",
+      description:
+        "Print documents, assignments, projects, and presentations with convenient online ordering.",
       actionLabel: "Start printing",
       href: "/print/",
       icon: "printer",
     },
     {
       title: "Stationery Essentials",
-      description: "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
+      description:
+        "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
       actionLabel: "Explore stationery",
       href: "/stationery/",
       icon: "store",
     },
     {
       title: "Online Form Assistance",
-      description: "Get help with online applications, document preparation, scanning, and other digital services.",
+      description:
+        "Get help with online applications, document preparation, scanning, and other digital services.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "grid",
     },
     {
       title: "Bulk Orders & Finishing",
-      description: "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
+      description:
+        "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
       actionLabel: "Contact us",
       href: "/contact/",
       icon: "chat",
     },
     {
       title: "Aadhaar Services",
-      description: "Get guided assistance with Aadhaar enrolment, updates, and corrections.",
+      description:
+        "Get guided assistance with Aadhaar enrolment, updates, and corrections.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "aadhaar",
     },
     {
       title: "PAN Card",
-      description: "Get help with new PAN card applications, corrections, and reprint requests.",
+      description:
+        "Get help with new PAN card applications, corrections, and reprint requests.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "pan",
     },
     {
       title: "Voter Card",
-      description: "Get help with voter ID registration, corrections, and details updates.",
+      description:
+        "Get help with voter ID registration, corrections, and details updates.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "voter",
     },
     {
       title: "PVC Card",
-      description: "Get durable PVC card prints for supported identity and document cards.",
+      description:
+        "Get durable PVC card prints for supported identity and document cards.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "pvc",
     },
     {
       title: "Lamination",
-      description: "Protect important documents with pouch and roll lamination services.",
+      description:
+        "Protect important documents with pouch and roll lamination services.",
       actionLabel: "Laminate documents",
       href: "/contact/",
       icon: "lamination",
     },
     {
       title: "Driving Licence",
-      description: "Get assistance with two-wheeler and four-wheeler driving licence applications and renewals.",
+      description:
+        "Get assistance with two-wheeler and four-wheeler driving licence applications and renewals.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "driving",
     },
     {
       title: "Insurance",
-      description: "Get guidance and assistance for available insurance services.",
+      description:
+        "Get guidance and assistance for available insurance services.",
       actionLabel: "Ask about insurance",
       href: "/contact/",
       icon: "insurance",
@@ -130,7 +141,8 @@ window.SITE_CONFIG = {
     },
     {
       title: "Money Transfer",
-      description: "Use the money transfer service available at the shop counter.",
+      description:
+        "Use the money transfer service available at the shop counter.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "money",
@@ -144,14 +156,16 @@ window.SITE_CONFIG = {
     },
     {
       title: "Flight & Train Ticket Booking",
-      description: "Get help with flight and train ticket booking, including Tatkal train tickets.",
+      description:
+        "Get help with flight and train ticket booking, including Tatkal train tickets.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "ticket",
     },
     {
       title: "Aadhaar-Enabled Money Transfer",
-      description: "Get assistance with Aadhaar-enabled money transfer at the shop counter.",
+      description:
+        "Get assistance with Aadhaar-enabled money transfer at the shop counter.",
       actionLabel: "Get assistance",
       href: "/contact/",
       icon: "aadhaarMoney",
@@ -432,70 +446,234 @@ window.SITE_CONFIG = {
   },
 
   servicesPage: {
-    eyebrow: "SERVICES",
-    title: "Crafted for daily clarity.",
+    eyebrow: "OUR SERVICES",
+    title: "Everyday services, made simpler.",
     subtitle:
-      "Every service at SRI Printers is structured around speed, transparent pricing, and personal care.",
+      "Explore printing, stationery, document assistance, banking support, and other useful services available at SRI Printers.",
     catalog: [
       {
         code: "01",
-        title: "High-Speed Digital & Colour Printing",
+        title: "Digital & Colour Printing",
         summary:
-          "From single-page urgent resumes to 300-page bound dissertations, printed on calibrated high-opacity paper.",
+          "Get documents, assignments, project reports, presentations, and other files printed with convenient online ordering.",
         highlights: [
-          "Instant online upload with live per-page pricing",
-          "75 GSM, 100 GSM, and 300 GSM art card stock",
-          "Spiral, soft-cover thermal, and hard-case binding",
+          "Black-and-white and colour printing",
+          "Upload supported files online",
+          "Review print options and pricing before payment",
         ],
-        turnaround: "Ready in 15 - 30 mins",
-        ctaLabel: "Start print order",
+        ctaLabel: "Start printing",
         ctaHref: "/print/",
         icon: "printer",
       },
       {
         code: "02",
-        title: "Curated Academic & Office Stationery",
+        title: "Stationery Essentials",
         summary:
-          "Stock up on tested notebooks, archival pens, presentation folders, and desk hardware without retail clutter.",
+          "Find everyday stationery for academic work, office tasks, and personal use in one convenient place.",
         highlights: [
-          "Bulk student and office supply packs",
-          "Pre-assembled exam and lab record kits",
-          "Same-day neighborhood doorstep delivery",
+          "Notebooks, pens, pencils, and paper",
+          "Files, folders, and desk essentials",
+          "Ask about item availability and orders",
         ],
-        turnaround: "In-stock daily",
         ctaLabel: "Explore stationery",
         ctaHref: "/stationery/",
         icon: "store",
       },
       {
         code: "03",
-        title: "Online Form & Portal Assistance",
+        title: "Online Form Assistance",
         summary:
-          "Hands-on help with university admissions, scholarship portals, document resizing, scanning, and digital signatures.",
+          "Get practical help navigating online applications and preparing the digital files required for form submission.",
         highlights: [
-          "High-DPI flatbed scanning & PDF compression",
-          "Exact photo and signature dimension formatting",
-          "Step-by-step form verification before submission",
+          "Online application and portal assistance",
+          "Document scanning and file preparation",
+          "Review entered details before submission",
         ],
-        turnaround: "Walk-in or WhatsApp",
         ctaLabel: "Request assistance",
         ctaHref: "/contact/",
         icon: "grid",
       },
       {
         code: "04",
-        title: "Bulk Orders & Custom Finishing",
+        title: "Bulk Orders & Finishing",
         summary:
-          "Event flyers, certificates, laminated ID cards, and custom batch printing tailored for colleges and local businesses.",
+          "Discuss larger printing requirements for institutions, offices, events, and other group or business needs.",
         highlights: [
-          "Dedicated WhatsApp coordinator for batch proofs",
-          "Matte and gloss pouch/roll lamination",
-          "Priority bulk pricing tiers",
+          "Bulk document and print orders",
+          "Lamination and finishing requirements",
+          "Discuss specifications before confirming",
         ],
-        turnaround: "Same-day turnaround",
-        ctaLabel: "Request bulk quote",
+        ctaLabel: "Request a quote",
         ctaHref: "/contact/",
         icon: "chat",
+      },
+      {
+        code: "05",
+        title: "Aadhaar Services",
+        summary:
+          "Get guidance with Aadhaar-related online requests and help preparing the information and documents needed for the process.",
+        highlights: [
+          "Assistance understanding available requests",
+          "Help organising the required documents",
+          "Process depends on official eligibility and rules",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "aadhaar",
+      },
+      {
+        code: "06",
+        title: "PAN Card Services",
+        summary:
+          "Get help understanding PAN application processes and preparing details for new applications, corrections, or reprint requests.",
+        highlights: [
+          "New PAN application guidance",
+          "Correction and reprint assistance",
+          "Document and application detail preparation",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "pan",
+      },
+      {
+        code: "07",
+        title: "Voter Card Services",
+        summary:
+          "Get assistance navigating voter registration and voter detail update processes through the relevant official services.",
+        highlights: [
+          "New voter registration guidance",
+          "Correction and detail update assistance",
+          "Help preparing application information",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "voter",
+      },
+      {
+        code: "08",
+        title: "PVC Card Printing",
+        summary:
+          "Ask about durable PVC card printing for eligible customer-provided designs and documents.",
+        highlights: [
+          "PVC card print assistance",
+          "Check size and layout before printing",
+          "Reproduction subject to applicable permissions",
+        ],
+        ctaLabel: "Discuss your requirement",
+        ctaHref: "/contact/",
+        icon: "pvc",
+      },
+      {
+        code: "09",
+        title: "Lamination",
+        summary:
+          "Protect frequently handled documents and other suitable printed materials with available lamination options.",
+        highlights: [
+          "Lamination for suitable documents",
+          "Pouch and other available formats",
+          "Check document size before the order",
+        ],
+        ctaLabel: "Ask about lamination",
+        ctaHref: "/contact/",
+        icon: "lamination",
+      },
+      {
+        code: "10",
+        title: "Driving Licence Assistance",
+        summary:
+          "Get help understanding online learner and driving licence application or renewal processes and preparing the required details.",
+        highlights: [
+          "Learner and driving licence guidance",
+          "Application and renewal assistance",
+          "Tests and approval remain with the authority",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "driving",
+      },
+      {
+        code: "11",
+        title: "Insurance Assistance",
+        summary:
+          "Ask about available insurance-related services and get help understanding the documentation required for supported processes.",
+        highlights: [
+          "Information about available services",
+          "Documentation and form assistance",
+          "Coverage and approval depend on the insurer",
+        ],
+        ctaLabel: "Ask about insurance",
+        ctaHref: "/contact/",
+        icon: "insurance",
+      },
+      {
+        code: "12",
+        title: "Income Tax Return Filing",
+        summary:
+          "Get assistance organising tax-related information and working through the online income tax return filing process.",
+        highlights: [
+          "Help organising relevant documents",
+          "Guidance through the online filing process",
+          "Review information before final submission",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "itr",
+      },
+      {
+        code: "13",
+        title: "Money Transfer",
+        summary:
+          "Ask at the shop counter about available domestic money transfer services and the requirements for completing a transaction.",
+        highlights: [
+          "Assistance with available transfer services",
+          "Information about transaction requirements",
+          "Provider limits and verification may apply",
+        ],
+        ctaLabel: "Enquire at the shop",
+        ctaHref: "/contact/",
+        icon: "money",
+      },
+      {
+        code: "14",
+        title: "Canara Bank Account Opening",
+        summary:
+          "Get guidance with the account opening process and help preparing the information and KYC documents requested by the bank.",
+        highlights: [
+          "Account opening process guidance",
+          "Help organising KYC documents",
+          "Final approval depends on bank verification",
+        ],
+        ctaLabel: "Get assistance",
+        ctaHref: "/contact/",
+        icon: "bank",
+      },
+      {
+        code: "15",
+        title: "Flight & Train Ticket Booking",
+        summary:
+          "Get assistance checking travel options and working through flight or train ticket bookings, including Tatkal enquiries.",
+        highlights: [
+          "Flight and train booking assistance",
+          "Help entering passenger and travel details",
+          "Fares and availability depend on the provider",
+        ],
+        ctaLabel: "Plan your booking",
+        ctaHref: "/contact/",
+        icon: "ticket",
+      },
+      {
+        code: "16",
+        title: "Aadhaar-Enabled Money Transfer",
+        summary:
+          "Ask about available Aadhaar-enabled banking services and the requirements for eligible Aadhaar-linked transactions.",
+        highlights: [
+          "Guidance about available AEPS services",
+          "Aadhaar-based authentication may be required",
+          "Provider limits and service availability apply",
+        ],
+        ctaLabel: "Enquire at the shop",
+        ctaHref: "/contact/",
+        icon: "aadhaarMoney",
       },
     ],
   },

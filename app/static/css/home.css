@@ -386,14 +386,6 @@
   height: 22px;
 }
 
-.service-number {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--color-text-secondary);
-  opacity: 0.65;
-}
-
 .service-card-title {
   font-size: 1.24rem;
   font-weight: 700;

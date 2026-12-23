@@ -14,24 +14,28 @@
     const cardContents = [0, 1, 2, 3].map((index) =>
       document.getElementById(`card-content-${index}`),
     );
+
     if (cardContents.some((card) => !card)) return;
 
     const previousButton = document.getElementById("prev-btn");
     const nextButton = document.getElementById("next-btn");
+
     if (!previousButton || !nextButton) return;
 
-    const ROTATION_INTERVAL = 3200;
-    const CARD_STAGGER = 150;
+    const ROTATION_INTERVAL = 4200;
     const OUT_DURATION = 300;
-    const IN_DURATION = 600;
+    const IN_DURATION = 420;
     const REDUCED_MOTION = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     const serviceIndices = [0, 1, 2, 3];
+    let remainingServices = [];
     let autoTimer = null;
     let paused = false;
     let animating = false;
+    let lastRandomCard = -1;
+    let manualCardIndex = 3;
 
     function escapeHTML(value) {
       return String(value ?? "").replace(
@@ -47,29 +51,55 @@
       );
     }
 
+    function shuffle(items) {
+      const shuffled = [...items];
+
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [
+          shuffled[randomIndex],
+          shuffled[index],
+        ];
+      }
+
+      return shuffled;
+    }
+
+    function refillRemainingServices() {
+      const visibleServices = new Set(serviceIndices);
+
+      remainingServices = shuffle(
+        services
+          .map((_, index) => index)
+          .filter((index) => !visibleServices.has(index)),
+      );
+    }
+
     function renderCardContent(cardIndex) {
       const container = cardContents[cardIndex];
-      const serviceIndex = serviceIndices[cardIndex];
-      const service = services[serviceIndex];
+      const service = services[serviceIndices[cardIndex]];
+
       if (!container || !service) return;
 
       const href =
-        typeof service.href === "string" &&
-        service.href.startsWith("/") &&
-        !service.href.startsWith("//")
+        typeof service.href === "string" && /^\/(?!\/)/.test(service.href)
           ? service.href
           : "/contact/";
+
+      const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(service.icon || "")
+        ? service.icon
+        : "grid";
 
       container.innerHTML = `
         <div class="service-card-body">
           <div>
             <div class="service-card-top">
-              <span class="service-icon-badge" data-icon="${escapeHTML(service.icon)}" aria-hidden="true"></span>
-              <span class="service-number">${String(serviceIndex + 1).padStart(2, "0")}</span>
+              <span class="service-icon-badge" data-icon="${icon}" aria-hidden="true"></span>
             </div>
             <h3 class="service-card-title">${escapeHTML(service.title)}</h3>
             <p class="service-card-desc">${escapeHTML(service.description)}</p>
           </div>
+
           <a class="action-link" href="${escapeHTML(href)}">
             <span>${escapeHTML(service.actionLabel || "Get assistance")}</span>
             <span class="link-arrow" data-icon="arrowRight" aria-hidden="true"></span>
@@ -83,13 +113,41 @@
     }
 
     function renderAllCards() {
-      cardContents.forEach((_, cardIndex) => renderCardContent(cardIndex));
+      cardContents.forEach((_, cardIndex) => {
+        renderCardContent(cardIndex);
+      });
     }
 
-    const order = [0, 1, 2, 3];
+    function replaceCardContent(cardIndex) {
+      const previousIndex = serviceIndices[cardIndex];
 
-    function animateSingleCard(cardIndex, direction) {
+      if (!remainingServices.length) {
+        refillRemainingServices();
+      }
+
+      const nextIndex = remainingServices.shift();
+
+      if (typeof nextIndex !== "number") return;
+
+      serviceIndices[cardIndex] = nextIndex;
+      remainingServices.push(previousIndex);
+      renderCardContent(cardIndex);
+    }
+
+    function swapCard(cardIndex, direction = 1) {
+      if (animating) return false;
+
       const container = cardContents[cardIndex];
+
+      if (!container) return false;
+
+      if (REDUCED_MOTION) {
+        replaceCardContent(cardIndex);
+        return true;
+      }
+
+      animating = true;
+
       const outgoingClass =
         direction > 0 ? "is-slide-out" : "is-slide-out--back";
       const incomingClass = direction > 0 ? "is-slide-in" : "is-slide-in--back";
@@ -100,53 +158,37 @@
         "is-slide-in",
         "is-slide-in--back",
       );
+
       void container.offsetWidth;
       container.classList.add(outgoingClass);
 
       window.setTimeout(() => {
-        serviceIndices[cardIndex] =
-          (serviceIndices[cardIndex] + direction + services.length) %
-          services.length;
-        renderCardContent(cardIndex);
+        replaceCardContent(cardIndex);
+
         container.classList.remove(outgoingClass);
         container.classList.add(incomingClass);
+
         void container.offsetWidth;
-        window.requestAnimationFrame(() =>
-          container.classList.remove(incomingClass),
-        );
-      }, OUT_DURATION);
-    }
 
-    function advanceAllCards(direction) {
-      if (animating) return false;
-
-      if (REDUCED_MOTION) {
-        order.forEach((cardIndex) => {
-          serviceIndices[cardIndex] =
-            (serviceIndices[cardIndex] + direction + services.length) %
-            services.length;
-          renderCardContent(cardIndex);
+        window.requestAnimationFrame(() => {
+          container.classList.remove(incomingClass);
         });
-        return true;
-      }
 
-      animating = true;
-      const sequence = direction > 0 ? order : [...order].reverse();
-      sequence.forEach((cardIndex, step) => {
-        window.setTimeout(
-          () => animateSingleCard(cardIndex, direction),
-          step * CARD_STAGGER,
-        );
-      });
-
-      window.setTimeout(
-        () => {
+        window.setTimeout(() => {
           animating = false;
-        },
-        3 * CARD_STAGGER + OUT_DURATION + IN_DURATION,
-      );
+        }, IN_DURATION);
+      }, OUT_DURATION);
 
       return true;
+    }
+
+    function chooseRandomCard() {
+      const choices = [0, 1, 2, 3].filter((index) => index !== lastRandomCard);
+
+      const selected = choices[Math.floor(Math.random() * choices.length)];
+
+      lastRandomCard = selected;
+      return selected;
     }
 
     function stopAutoRotation() {
@@ -158,36 +200,54 @@
 
     function startAutoRotation() {
       stopAutoRotation();
+
       if (REDUCED_MOTION || services.length <= 4) return;
 
       autoTimer = window.setInterval(() => {
-        if (!paused && !animating && !document.hidden) {
-          advanceAllCards(1);
-        }
+        if (paused || animating || document.hidden) return;
+
+        swapCard(chooseRandomCard(), 1);
       }, ROTATION_INTERVAL);
+    }
+
+    function advanceManually(direction) {
+      if (animating) return;
+
+      manualCardIndex =
+        (manualCardIndex + direction + cardContents.length) %
+        cardContents.length;
+
+      if (swapCard(manualCardIndex, direction)) {
+        startAutoRotation();
+      }
     }
 
     [rows, section.querySelector(".offer-nav")].forEach((element) => {
       if (!element) return;
+
       element.addEventListener("mouseenter", () => {
         paused = true;
       });
+
       element.addEventListener("mouseleave", () => {
         paused = false;
       });
+
       element.addEventListener("focusin", () => {
         paused = true;
       });
+
       element.addEventListener("focusout", () => {
         paused = false;
       });
     });
 
     previousButton.addEventListener("click", () => {
-      if (advanceAllCards(-1)) startAutoRotation();
+      advanceManually(-1);
     });
+
     nextButton.addEventListener("click", () => {
-      if (advanceAllCards(1)) startAutoRotation();
+      advanceManually(1);
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -198,6 +258,7 @@
       }
     });
 
+    refillRemainingServices();
     renderAllCards();
     startAutoRotation();
   }

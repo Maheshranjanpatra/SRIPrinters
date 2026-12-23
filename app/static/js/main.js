@@ -931,7 +931,6 @@
 
     const srvEyebrow = document.getElementById("home-services-eyebrow");
     const srvTitle = document.getElementById("home-services-title");
-
   }
 
   /* ------------------------------------------------------------------------
@@ -2179,76 +2178,107 @@
   /* ------------------------------------------------------------------------
      11. SERVICES CATALOG PAGE HYDRATION
      ------------------------------------------------------------------------ */
-     function initServicesPage() {
-       if (document.body.getAttribute("data-page") !== "services") return;
-       const sp = CFG.servicesPage;
-       const eyebrow = document.getElementById("services-page-eyebrow");
-       const title = document.getElementById("services-page-title");
-       const subtitle = document.getElementById("services-page-subtitle");
-       const stack = document.getElementById("services-catalog-stack");
-       if (eyebrow) eyebrow.textContent = sp.eyebrow;
-       if (title) title.textContent = sp.title;
-       if (subtitle) subtitle.textContent = sp.subtitle;
-       if (!stack) return;
-       const services = Array.isArray(CFG.homeServices) ? CFG.homeServices : [];
-       const legacyDetails = new Map(
-         (Array.isArray(sp.catalog) ? sp.catalog : []).map(service => [service.icon, service])
-       );
-       function escapeHTML(value) {
-         return String(value ?? "").replace(/[&<>"']/g, character => ({
-           "&": "&amp;",
-           "<": "&lt;",
-           ">": "&gt;",
-           '"': "&quot;",
-           "'": "&#39;"
-         })[character]);
-       }
-       stack.innerHTML = services.map((service, index) => {
-         const legacy = legacyDetails.get(service.icon) || {};
-         const code = String(index + 1).padStart(2, "0");
-         const summary = legacy.summary || service.description || "";
-         const highlights = Array.isArray(legacy.highlights) ? legacy.highlights : [];
-         const icon = Object.prototype.hasOwnProperty.call(ICONS, service.icon)
-           ? service.icon
-           : "info";
-         const href = typeof service.href === "string" &&
-           service.href.startsWith("/") &&
-           !service.href.startsWith("//")
-           ? service.href
-           : "/contact/";
-         return `
-           <article class="surface-card service-detail-card reveal-up" style="transition-delay: ${Math.min(index * 0.04, 0.4)}s;">
-             <div class="service-detail-main">
-               <div class="service-code-row">
-                 <span class="service-code-pill">${code}</span>
-                 ${legacy.turnaround ? `<span class="service-turnaround-badge">${escapeHTML(legacy.turnaround)}</span>` : ""}
-               </div>
-               <h2 class="service-detail-title">${escapeHTML(service.title)}</h2>
-               <p class="service-detail-summary">${escapeHTML(summary)}</p>
-               ${highlights.length ? `
-                 <ul class="service-highlights-list">
-                   ${highlights.map(point => `
-                     <li>
-                       <span data-icon="check"></span>
-                       <span>${escapeHTML(point)}</span>
-                     </li>
-                   `).join("")}
-                 </ul>
-               ` : ""}
-               <a href="${escapeHTML(href)}" class="btn-primary" data-ripple-white>
-                 <span>${escapeHTML(service.actionLabel || "Get assistance")}</span>
-                 <span class="btn-arrow" data-icon="arrowRight"></span>
-               </a>
-             </div>
-             <div class="service-detail-aside">
-               <span data-icon="${icon}" aria-hidden="true"></span>
-               <span class="service-aside-caption">SERVICE ${code}</span>
-             </div>
-           </article>
-         `;
-       }).join("");
-       hydrateIcons(stack);
-     }
+  function initServicesPage() {
+    if (document.body.getAttribute("data-page") !== "services") return;
+
+    const sp = CFG.servicesPage;
+    const eyebrow = document.getElementById("services-page-eyebrow");
+    const title = document.getElementById("services-page-title");
+    const subtitle = document.getElementById("services-page-subtitle");
+    const stack = document.getElementById("services-catalog-stack");
+
+    if (!sp || !stack) return;
+
+    if (eyebrow) eyebrow.textContent = sp.eyebrow;
+    if (title) title.textContent = sp.title;
+    if (subtitle) subtitle.textContent = sp.subtitle;
+
+    const escapeHTML = (value) =>
+      String(value ?? "").replace(
+        /[&<>"']/g,
+        (character) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[character],
+      );
+
+    const catalog = Array.isArray(sp.catalog) ? sp.catalog : [];
+
+    stack.innerHTML = "";
+
+    for (let index = 0; index < catalog.length; index += 2) {
+      const row = document.createElement("div");
+      const rowNumber = Math.floor(index / 2);
+
+      row.className = `services-catalog-row ${
+        rowNumber % 2 === 0
+          ? "services-catalog-row--major-first"
+          : "services-catalog-row--minor-first"
+      }`;
+
+      row.innerHTML = catalog
+        .slice(index, index + 2)
+        .map((srv) => {
+          const code = escapeHTML(srv.code);
+          const serviceTitle = escapeHTML(srv.title);
+          const summary = escapeHTML(srv.summary);
+          const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(srv.icon || "")
+            ? srv.icon
+            : "grid";
+          const href =
+            typeof srv.ctaHref === "string" && /^\/(?!\/)/.test(srv.ctaHref)
+              ? srv.ctaHref
+              : "/contact/";
+          const ctaLabel = escapeHTML(srv.ctaLabel || "Get assistance");
+          const highlights = Array.isArray(srv.highlights)
+            ? srv.highlights
+            : [];
+
+          return `
+               <article class="surface-card service-detail-card reveal-up">
+                 <div class="service-detail-card-top">
+                   <span class="service-icon-badge" data-icon="${icon}" aria-hidden="true"></span>
+                   <span class="service-code-pill">${code}</span>
+                 </div>
+
+                 <div class="service-detail-card-content">
+                   <h2 class="service-detail-title">${serviceTitle}</h2>
+                   <p class="service-detail-summary">${summary}</p>
+
+                   <ul class="service-highlights-list">
+                     ${highlights
+                       .map(
+                         (point) => `
+                           <li>
+                             <span data-icon="check" aria-hidden="true"></span>
+                             <span>${escapeHTML(point)}</span>
+                           </li>
+                         `,
+                       )
+                       .join("")}
+                   </ul>
+                 </div>
+
+                 <a
+                   href="${href}"
+                   class="action-link service-detail-link"
+                   aria-label="${ctaLabel} - ${serviceTitle}"
+                 >
+                   <span>${ctaLabel}</span>
+                   <span data-icon="arrowRight" aria-hidden="true"></span>
+                 </a>
+               </article>
+             `;
+        })
+        .join("");
+
+      stack.appendChild(row);
+    }
+  }
 
   /* ------------------------------------------------------------------------
      12. CONTACT PAGE & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH
