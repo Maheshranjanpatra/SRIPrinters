@@ -5,7 +5,9 @@
     const section = document.getElementById("home-services-section");
     const rows = document.getElementById("home-services-rows");
     const config = window.SITE_CONFIG;
-    const services = Array.isArray(config?.homeServices) ? config.homeServices : [];
+    const services = Array.isArray(config?.homeServices)
+      ? config.homeServices
+      : [];
 
     if (!section || !rows || services.length < 4) return;
 
@@ -19,26 +21,30 @@
     if (!previousButton || !nextButton) return;
 
     const ROTATION_INTERVAL = 3200;
+    const CARD_STAGGER = 150;
     const OUT_DURATION = 300;
-    const IN_DURATION = 500;
+    const IN_DURATION = 600;
     const REDUCED_MOTION = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
     const serviceIndices = [0, 1, 2, 3];
-    let nextCardIndex = 0;
     let autoTimer = null;
     let paused = false;
     let animating = false;
 
     function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (character) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[character]);
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        (character) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[character],
+      );
     }
 
     function renderCardContent(cardIndex) {
@@ -47,9 +53,12 @@
       const service = services[serviceIndex];
       if (!container || !service) return;
 
-      const href = typeof service.href === "string" && service.href.startsWith("/") && !service.href.startsWith("//")
-        ? service.href
-        : "/contact/";
+      const href =
+        typeof service.href === "string" &&
+        service.href.startsWith("/") &&
+        !service.href.startsWith("//")
+          ? service.href
+          : "/contact/";
 
       container.innerHTML = `
         <div class="service-card-body">
@@ -77,20 +86,14 @@
       cardContents.forEach((_, cardIndex) => renderCardContent(cardIndex));
     }
 
-    function changeCard(cardIndex, direction) {
+    const order = [0, 1, 2, 3];
+
+    function animateSingleCard(cardIndex, direction) {
       const container = cardContents[cardIndex];
-      if (!container) return;
-
-      serviceIndices[cardIndex] =
-        (serviceIndices[cardIndex] + direction + services.length) % services.length;
-
-      if (REDUCED_MOTION) {
-        renderCardContent(cardIndex);
-        return;
-      }
-
-      const outgoingClass = direction > 0 ? "is-slide-out" : "is-slide-out--back";
+      const outgoingClass =
+        direction > 0 ? "is-slide-out" : "is-slide-out--back";
       const incomingClass = direction > 0 ? "is-slide-in" : "is-slide-in--back";
+
       container.classList.remove(
         "is-slide-out",
         "is-slide-out--back",
@@ -101,34 +104,47 @@
       container.classList.add(outgoingClass);
 
       window.setTimeout(() => {
+        serviceIndices[cardIndex] =
+          (serviceIndices[cardIndex] + direction + services.length) %
+          services.length;
         renderCardContent(cardIndex);
         container.classList.remove(outgoingClass);
         container.classList.add(incomingClass);
         void container.offsetWidth;
-        window.requestAnimationFrame(() => container.classList.remove(incomingClass));
+        window.requestAnimationFrame(() =>
+          container.classList.remove(incomingClass),
+        );
       }, OUT_DURATION);
     }
 
-    function advanceOneCard(direction) {
+    function advanceAllCards(direction) {
       if (animating) return false;
 
-      const cardIndex = direction > 0
-        ? nextCardIndex
-        : (nextCardIndex + cardContents.length - 1) % cardContents.length;
+      if (REDUCED_MOTION) {
+        order.forEach((cardIndex) => {
+          serviceIndices[cardIndex] =
+            (serviceIndices[cardIndex] + direction + services.length) %
+            services.length;
+          renderCardContent(cardIndex);
+        });
+        return true;
+      }
 
       animating = true;
-      changeCard(cardIndex, direction);
-      nextCardIndex = direction > 0
-        ? (cardIndex + 1) % cardContents.length
-        : cardIndex;
+      const sequence = direction > 0 ? order : [...order].reverse();
+      sequence.forEach((cardIndex, step) => {
+        window.setTimeout(
+          () => animateSingleCard(cardIndex, direction),
+          step * CARD_STAGGER,
+        );
+      });
 
-      if (REDUCED_MOTION) {
-        animating = false;
-      } else {
-        window.setTimeout(() => {
+      window.setTimeout(
+        () => {
           animating = false;
-        }, OUT_DURATION + IN_DURATION);
-      }
+        },
+        3 * CARD_STAGGER + OUT_DURATION + IN_DURATION,
+      );
 
       return true;
     }
@@ -145,36 +161,33 @@
       if (REDUCED_MOTION || services.length <= 4) return;
 
       autoTimer = window.setInterval(() => {
-        if (!paused && !document.hidden) {
-          advanceOneCard(1);
+        if (!paused && !animating && !document.hidden) {
+          advanceAllCards(1);
         }
       }, ROTATION_INTERVAL);
     }
 
-    function resetAutoRotation() {
-      startAutoRotation();
-    }
-
-    section.addEventListener("pointerenter", () => {
-      paused = true;
-    });
-    section.addEventListener("pointerleave", () => {
-      paused = false;
-    });
-    section.addEventListener("focusin", () => {
-      paused = true;
-    });
-    section.addEventListener("focusout", () => {
-      window.setTimeout(() => {
-        paused = section.matches(":hover") || section.contains(document.activeElement);
-      }, 0);
+    [rows, section.querySelector(".offer-nav")].forEach((element) => {
+      if (!element) return;
+      element.addEventListener("mouseenter", () => {
+        paused = true;
+      });
+      element.addEventListener("mouseleave", () => {
+        paused = false;
+      });
+      element.addEventListener("focusin", () => {
+        paused = true;
+      });
+      element.addEventListener("focusout", () => {
+        paused = false;
+      });
     });
 
     previousButton.addEventListener("click", () => {
-      if (advanceOneCard(-1)) resetAutoRotation();
+      if (advanceAllCards(-1)) startAutoRotation();
     });
     nextButton.addEventListener("click", () => {
-      if (advanceOneCard(1)) resetAutoRotation();
+      if (advanceAllCards(1)) startAutoRotation();
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -190,7 +203,9 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initHomeServiceRotation, { once: true });
+    document.addEventListener("DOMContentLoaded", initHomeServiceRotation, {
+      once: true,
+    });
   } else {
     initHomeServiceRotation();
   }

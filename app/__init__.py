@@ -95,7 +95,7 @@ def create_app(config=None):
             website_config[config_key] = get_website_setting(
                 setting_key,
                 app.config.get(config_key, ""),
-            )
+            ) or app.config.get(config_key, "")
 
         website_config["PRICE_BW_PER_PAGE"] = float(
             get_numeric_setting(
@@ -170,11 +170,19 @@ def create_app(config=None):
         response.headers["Permissions-Policy"] = (
             "geolocation=(self), camera=(), microphone=()"
         )
+        # Elfsight (Google Reviews widget) is allowed on the home page only
+        elfsight = (
+            " https://elfsightcdn.com https://*.elfsightcdn.com https://*.elfsight.com"
+            if request.path == "/"
+            else ""
+        )
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data: https:; "
-            "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; "
-            "script-src 'self' 'unsafe-inline' https://unpkg.com; "
-            "font-src 'self' https://fonts.gstatic.com data:"
+            f"style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com{elfsight}; "
+            f"script-src 'self' 'unsafe-inline' https://unpkg.com{elfsight}; "
+            f"font-src 'self' https://fonts.gstatic.com data:{elfsight}; "
+            f"connect-src 'self'{elfsight}; "
+            f"frame-src 'self'{elfsight}"
         )
 
         if request.path == "/admin" or request.path.startswith("/admin/"):

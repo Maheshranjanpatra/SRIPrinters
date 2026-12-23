@@ -189,7 +189,7 @@ class Config:
     SHOP_INSTAGRAM_URL = ""
 
     SHOP_ADDRESS = ""
-    SHOP_MAP_URL = ""
+    SHOP_MAP_URL = os.getenv("SHOP_MAP_URL", "")
 
     # Telegram notifications
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
