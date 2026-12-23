@@ -191,18 +191,6 @@ class Config:
     SHOP_ADDRESS = ""
     SHOP_MAP_URL = ""
 
-    # Delivery routing
-    DELIVERY_ROUTING_PROVIDER = (
-        os.getenv("DELIVERY_ROUTING_PROVIDER", "local").strip().lower()
-    )
-    DELIVERY_MAX_DISTANCE_KM = env_float("DELIVERY_MAX_DISTANCE_KM", 30)
-    DELIVERY_ROUTING_TIMEOUT = env_float("DELIVERY_ROUTING_TIMEOUT", 15)
-    DELIVERY_LOCAL_ROAD_FACTOR = env_float("DELIVERY_LOCAL_ROAD_FACTOR", 1.25)
-    DELIVERY_LOCAL_AVERAGE_SPEED_KMH = env_float("DELIVERY_LOCAL_AVERAGE_SPEED_KMH", 25)
-    SHOP_LATITUDE = env_float("SHOP_LATITUDE", 19.9060168)
-    SHOP_LONGITUDE = env_float("SHOP_LONGITUDE", 83.1523823)
-    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
-
     # Telegram notifications
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
@@ -214,14 +202,6 @@ class Config:
         "INVOICE_LINK_MAX_AGE_SECONDS",
         31536000,
     )
-    # Email
-    MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
-    MAIL_PORT = env_int("MAIL_PORT", 587)
-    MAIL_USE_TLS = env_bool("MAIL_USE_TLS", True)
-    MAIL_USE_SSL = env_bool("MAIL_USE_SSL", False)
-    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
-    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
-    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
 
     # Session and security
     SESSION_COOKIE_HTTPONLY = True
@@ -256,3 +236,5 @@ class Config:
 
     # Flask
     JSON_SORT_KEYS = False
+    # Payment settings
+    PAYMENT_MODE = os.getenv("PAYMENT_MODE", "disabled").strip().lower()
