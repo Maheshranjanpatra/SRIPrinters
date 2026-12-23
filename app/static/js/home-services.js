@@ -4,10 +4,7 @@
   function initHomeServiceRotation() {
     const section = document.getElementById("home-services-section");
     const rows = document.getElementById("home-services-rows");
-    const config = window.SITE_CONFIG;
-    const services = Array.isArray(config?.homeServices)
-      ? config.homeServices
-      : [];
+    const services = window.SITE_CONFIG?.homeServices || [];
 
     if (!section || !rows || services.length < 4) return;
 
@@ -22,20 +19,22 @@
 
     if (!previousButton || !nextButton) return;
 
-    const ROTATION_INTERVAL = 4200;
+    const ROTATION_INTERVAL = 3200;
+    const CARD_STAGGER = 150;
     const OUT_DURATION = 300;
-    const IN_DURATION = 420;
+    const IN_DURATION = 600;
+
     const REDUCED_MOTION = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    const order = [0, 1, 2, 3];
     const serviceIndices = [0, 1, 2, 3];
-    let remainingServices = [];
+
     let autoTimer = null;
     let paused = false;
     let animating = false;
     let lastRandomCard = -1;
-    let manualCardIndex = 3;
 
     function escapeHTML(value) {
       return String(value ?? "").replace(
@@ -51,30 +50,6 @@
       );
     }
 
-    function shuffle(items) {
-      const shuffled = [...items];
-
-      for (let index = shuffled.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [shuffled[index], shuffled[randomIndex]] = [
-          shuffled[randomIndex],
-          shuffled[index],
-        ];
-      }
-
-      return shuffled;
-    }
-
-    function refillRemainingServices() {
-      const visibleServices = new Set(serviceIndices);
-
-      remainingServices = shuffle(
-        services
-          .map((_, index) => index)
-          .filter((index) => !visibleServices.has(index)),
-      );
-    }
-
     function renderCardContent(cardIndex) {
       const container = cardContents[cardIndex];
       const service = services[serviceIndices[cardIndex]];
@@ -82,24 +57,21 @@
       if (!container || !service) return;
 
       const href =
-        typeof service.href === "string" && /^\/(?!\/)/.test(service.href)
+        typeof service.href === "string" &&
+        service.href.startsWith("/") &&
+        !service.href.startsWith("//")
           ? service.href
           : "/contact/";
-
-      const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(service.icon || "")
-        ? service.icon
-        : "grid";
 
       container.innerHTML = `
         <div class="service-card-body">
           <div>
             <div class="service-card-top">
-              <span class="service-icon-badge" data-icon="${icon}" aria-hidden="true"></span>
+              <span class="service-icon-badge" data-icon="${escapeHTML(service.icon)}" aria-hidden="true"></span>
             </div>
             <h3 class="service-card-title">${escapeHTML(service.title)}</h3>
             <p class="service-card-desc">${escapeHTML(service.description)}</p>
           </div>
-
           <a class="action-link" href="${escapeHTML(href)}">
             <span>${escapeHTML(service.actionLabel || "Get assistance")}</span>
             <span class="link-arrow" data-icon="arrowRight" aria-hidden="true"></span>
@@ -113,43 +85,50 @@
     }
 
     function renderAllCards() {
-      cardContents.forEach((_, cardIndex) => {
-        renderCardContent(cardIndex);
-      });
+      cardContents.forEach((_, index) => renderCardContent(index));
     }
 
-    function replaceCardContent(cardIndex) {
-      const previousIndex = serviceIndices[cardIndex];
+    function getDirectionalServiceIndex(cardIndex, direction) {
+      const occupied = new Set(
+        serviceIndices.filter((_, index) => index !== cardIndex),
+      );
 
-      if (!remainingServices.length) {
-        refillRemainingServices();
+      let candidate = serviceIndices[cardIndex];
+
+      for (let step = 0; step < services.length; step++) {
+        candidate = (candidate + direction + services.length) % services.length;
+
+        if (!occupied.has(candidate)) return candidate;
       }
 
-      const nextIndex = remainingServices.shift();
-
-      if (typeof nextIndex !== "number") return;
-
-      serviceIndices[cardIndex] = nextIndex;
-      remainingServices.push(previousIndex);
-      renderCardContent(cardIndex);
+      return serviceIndices[cardIndex];
     }
 
-    function swapCard(cardIndex, direction = 1) {
-      if (animating) return false;
+    function getRandomServiceIndex(cardIndex) {
+      const occupied = new Set(
+        serviceIndices.filter((_, index) => index !== cardIndex),
+      );
 
+      const available = services
+        .map((_, index) => index)
+        .filter(
+          (index) =>
+            index !== serviceIndices[cardIndex] && !occupied.has(index),
+        );
+
+      if (!available.length) return serviceIndices[cardIndex];
+
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function animateSingleCard(cardIndex, direction, random = false) {
       const container = cardContents[cardIndex];
 
-      if (!container) return false;
-
-      if (REDUCED_MOTION) {
-        replaceCardContent(cardIndex);
-        return true;
-      }
-
-      animating = true;
+      if (!container) return;
 
       const outgoingClass =
         direction > 0 ? "is-slide-out" : "is-slide-out--back";
+
       const incomingClass = direction > 0 ? "is-slide-in" : "is-slide-in--back";
 
       container.classList.remove(
@@ -163,7 +142,11 @@
       container.classList.add(outgoingClass);
 
       window.setTimeout(() => {
-        replaceCardContent(cardIndex);
+        serviceIndices[cardIndex] = random
+          ? getRandomServiceIndex(cardIndex)
+          : getDirectionalServiceIndex(cardIndex, direction);
+
+        renderCardContent(cardIndex);
 
         container.classList.remove(outgoingClass);
         container.classList.add(incomingClass);
@@ -173,22 +156,70 @@
         window.requestAnimationFrame(() => {
           container.classList.remove(incomingClass);
         });
-
-        window.setTimeout(() => {
-          animating = false;
-        }, IN_DURATION);
       }, OUT_DURATION);
+    }
+
+    function advanceAllCards(direction) {
+      if (animating) return false;
+
+      const sequence = direction > 0 ? order : [...order].reverse();
+
+      if (REDUCED_MOTION) {
+        sequence.forEach((cardIndex) => {
+          serviceIndices[cardIndex] = getDirectionalServiceIndex(
+            cardIndex,
+            direction,
+          );
+          renderCardContent(cardIndex);
+        });
+
+        return true;
+      }
+
+      animating = true;
+
+      sequence.forEach((cardIndex, step) => {
+        window.setTimeout(() => {
+          animateSingleCard(cardIndex, direction);
+        }, step * CARD_STAGGER);
+      });
+
+      window.setTimeout(
+        () => {
+          animating = false;
+        },
+        3 * CARD_STAGGER + OUT_DURATION + IN_DURATION,
+      );
 
       return true;
     }
 
     function chooseRandomCard() {
-      const choices = [0, 1, 2, 3].filter((index) => index !== lastRandomCard);
+      const choices = order.filter((index) => index !== lastRandomCard);
 
       const selected = choices[Math.floor(Math.random() * choices.length)];
 
       lastRandomCard = selected;
       return selected;
+    }
+
+    function advanceRandomCard() {
+      if (animating) return;
+
+      const cardIndex = chooseRandomCard();
+
+      if (REDUCED_MOTION) {
+        serviceIndices[cardIndex] = getRandomServiceIndex(cardIndex);
+        renderCardContent(cardIndex);
+        return;
+      }
+
+      animating = true;
+      animateSingleCard(cardIndex, 1, true);
+
+      window.setTimeout(() => {
+        animating = false;
+      }, OUT_DURATION + IN_DURATION);
     }
 
     function stopAutoRotation() {
@@ -204,22 +235,10 @@
       if (REDUCED_MOTION || services.length <= 4) return;
 
       autoTimer = window.setInterval(() => {
-        if (paused || animating || document.hidden) return;
-
-        swapCard(chooseRandomCard(), 1);
+        if (!paused && !animating && !document.hidden) {
+          advanceRandomCard();
+        }
       }, ROTATION_INTERVAL);
-    }
-
-    function advanceManually(direction) {
-      if (animating) return;
-
-      manualCardIndex =
-        (manualCardIndex + direction + cardContents.length) %
-        cardContents.length;
-
-      if (swapCard(manualCardIndex, direction)) {
-        startAutoRotation();
-      }
     }
 
     [rows, section.querySelector(".offer-nav")].forEach((element) => {
@@ -243,11 +262,11 @@
     });
 
     previousButton.addEventListener("click", () => {
-      advanceManually(-1);
+      if (advanceAllCards(-1)) startAutoRotation();
     });
 
     nextButton.addEventListener("click", () => {
-      advanceManually(1);
+      if (advanceAllCards(1)) startAutoRotation();
     });
 
     document.addEventListener("visibilitychange", () => {
@@ -258,7 +277,6 @@
       }
     });
 
-    refillRemainingServices();
     renderAllCards();
     startAutoRotation();
   }

@@ -2206,78 +2206,65 @@
           })[character],
       );
 
-    const catalog = Array.isArray(sp.catalog) ? sp.catalog : [];
+    stack.innerHTML = (sp.catalog || [])
+      .map((srv, idx) => {
+        const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(srv.icon || "")
+          ? srv.icon
+          : "grid";
 
-    stack.innerHTML = "";
+        const href =
+          typeof srv.ctaHref === "string" && /^\/(?!\/)/.test(srv.ctaHref)
+            ? srv.ctaHref
+            : "/contact/";
 
-    for (let index = 0; index < catalog.length; index += 2) {
-      const row = document.createElement("div");
-      const rowNumber = Math.floor(index / 2);
+        const highlights = Array.isArray(srv.highlights) ? srv.highlights : [];
 
-      row.className = `services-catalog-row ${
-        rowNumber % 2 === 0
-          ? "services-catalog-row--major-first"
-          : "services-catalog-row--minor-first"
-      }`;
+        const asideCaption = srv.asideCaption || srv.turnaround || "";
 
-      row.innerHTML = catalog
-        .slice(index, index + 2)
-        .map((srv) => {
-          const code = escapeHTML(srv.code);
-          const serviceTitle = escapeHTML(srv.title);
-          const summary = escapeHTML(srv.summary);
-          const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(srv.icon || "")
-            ? srv.icon
-            : "grid";
-          const href =
-            typeof srv.ctaHref === "string" && /^\/(?!\/)/.test(srv.ctaHref)
-              ? srv.ctaHref
-              : "/contact/";
-          const ctaLabel = escapeHTML(srv.ctaLabel || "Get assistance");
-          const highlights = Array.isArray(srv.highlights)
-            ? srv.highlights
-            : [];
-
-          return `
-               <article class="surface-card service-detail-card reveal-up">
-                 <div class="service-detail-card-top">
-                   <span class="service-icon-badge" data-icon="${icon}" aria-hidden="true"></span>
-                   <span class="service-code-pill">${code}</span>
+        return `
+             <article
+               class="surface-card service-detail-card reveal-up"
+               style="transition-delay: ${idx * 0.08}s;"
+             >
+               <div class="service-detail-main">
+                 <div class="service-code-row">
+                   <span class="service-code-pill">${escapeHTML(srv.code)}</span>
+                   ${
+                     asideCaption
+                       ? `<span class="service-turnaround-badge">${escapeHTML(asideCaption)}</span>`
+                       : ""
+                   }
                  </div>
 
-                 <div class="service-detail-card-content">
-                   <h2 class="service-detail-title">${serviceTitle}</h2>
-                   <p class="service-detail-summary">${summary}</p>
+                 <h2 class="service-detail-title">${escapeHTML(srv.title)}</h2>
+                 <p class="service-detail-summary">${escapeHTML(srv.summary)}</p>
 
-                   <ul class="service-highlights-list">
-                     ${highlights
-                       .map(
-                         (point) => `
-                           <li>
-                             <span data-icon="check" aria-hidden="true"></span>
-                             <span>${escapeHTML(point)}</span>
-                           </li>
-                         `,
-                       )
-                       .join("")}
-                   </ul>
-                 </div>
+                 <ul class="service-highlights-list">
+                   ${highlights
+                     .map(
+                       (point) => `
+                         <li>
+                           <span data-icon="check" aria-hidden="true"></span>
+                           <span>${escapeHTML(point)}</span>
+                         </li>
+                       `,
+                     )
+                     .join("")}
+                 </ul>
 
-                 <a
-                   href="${href}"
-                   class="action-link service-detail-link"
-                   aria-label="${ctaLabel} - ${serviceTitle}"
-                 >
-                   <span>${ctaLabel}</span>
-                   <span data-icon="arrowRight" aria-hidden="true"></span>
+                 <a href="${href}" class="btn-primary" data-ripple-white>
+                   <span>${escapeHTML(srv.ctaLabel || "Get assistance")}</span>
+                   <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
                  </a>
-               </article>
-             `;
-        })
-        .join("");
+               </div>
 
-      stack.appendChild(row);
-    }
+               <div class="service-detail-aside">
+                 <span data-icon="${icon}" aria-hidden="true"></span>
+               </div>
+             </article>
+           `;
+      })
+      .join("");
   }
 
   /* ------------------------------------------------------------------------
