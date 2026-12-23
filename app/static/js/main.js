@@ -105,6 +105,18 @@
       <path fill="#FBBC05" d="M11.35 29.86A14.4 14.4 0 0 1 10.6 25c0-1.68.29-3.3.75-4.86v-6.5H2.82A24.98 24.98 0 0 0 0 25c0 4.03.97 7.85 2.82 11.36l8.53-6.5z"/>
       <path fill="#EA4335" d="M24 9.84c3.53 0 6.7 1.22 9.2 3.6l6.9-6.9C35.92 2.5 30.48 0 24 0 14.73 0 6.77 5.1 2.82 13.64l8.53 6.5C13.14 14.8 18.12 9.84 24 9.84z"/>
     </svg>`,
+    aadhaar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="12" cy="10" r="3"></circle><path d="M7 17h10"></path><path d="M9 17v-1a3 3 0 0 1 6 0v1"></path></svg>`,
+    pan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><circle cx="8" cy="11" r="2"></circle><path d="M12 11h6"></path><path d="M12 15h4"></path></svg>`,
+    voter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M15 10h3"></path><path d="M15 14h3"></path><path d="M7 14h4"></path></svg>`,
+    pvc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 9h3"></path><path d="M6 13h5"></path><path d="M15 9h3"></path><circle cx="17" cy="14" r="1.5"></circle></svg>`,
+    lamination: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 3v18"></path><path d="M16 3v18"></path><path d="M12 8v8"></path><path d="M9 11h6"></path></svg>`,
+    driving: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><circle cx="8" cy="12" r="2"></circle><path d="M12 9h6"></path><path d="M12 13h4"></path><path d="M15 17h3"></path></svg>`,
+    insurance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v5c0 5 4 9 9 10 5-1 9-5 9-10V7l-9-5z"></path><path d="M12 8v4"></path><circle cx="12" cy="15" r="1"></circle></svg>`,
+    itr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M8 6h8"></path><path d="M8 10h8"></path><path d="M8 14h4"></path></svg>`,
+    money: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path><path d="M12 8v8"></path><path d="M8 9l4-4 4 4"></path></svg>`,
+    bank: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h4"></path><path d="M15 15h2"></path><circle cx="8" cy="8" r="1"></circle></svg>`,
+    ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l2 2 4-4"></path><path d="M21 9l-2 2-4-4"></path><path d="M12 2v6"></path><path d="M12 18v4"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+    aadhaarMoney: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><circle cx="8" cy="12" r="2"></circle><path d="M12 8h4"></path><path d="M12 12h6"></path><path d="M12 16h4"></path></svg>`,
   };
 
   function hydrateIcons(root = document) {
@@ -919,69 +931,7 @@
 
     const srvEyebrow = document.getElementById("home-services-eyebrow");
     const srvTitle = document.getElementById("home-services-title");
-    const srvRows = document.getElementById("home-services-rows");
 
-    if (srvEyebrow) srvEyebrow.textContent = h.servicesSection.eyebrow;
-    if (srvTitle) srvTitle.textContent = h.servicesSection.title;
-
-    if (srvRows) {
-      const items = h.servicesSection.items;
-      const renderCard = (item, delay) => {
-        const hasPanel = Boolean(item.illustration && ICONS[item.illustration]);
-        return `
-          <article class="service-card ${hasPanel ? "service-card--with-panel" : ""} reveal-up" style="transition-delay: ${delay}s;">
-            <div class="service-card-body">
-              <div>
-                <div class="service-card-top">
-                  <span class="service-icon-badge" data-icon="${item.icon}"></span>
-                  <span class="service-number">${item.number}</span>
-                </div>
-                <h3 class="service-card-title" style="margin-top: var(--space-md);">${item.title}</h3>
-                <p class="service-card-desc">${item.description}</p>
-              </div>
-              <a href="${item.href}" class="action-link">
-                <span>${item.actionLabel}</span>
-                <span class="link-arrow" data-icon="arrowRight"></span>
-              </a>
-            </div>
-            ${
-              hasPanel
-                ? `<div class="service-illustration-panel service-illustration-panel--${item.panelTone}">${ICONS[item.illustration]}</div>`
-                : ""
-            }
-          </article>
-        `;
-      };
-
-      srvRows.innerHTML = `
-        <div class="services-row services-row--major-first">
-          ${renderCard(items[0], 0.05)}
-          ${renderCard(items[1], 0.14)}
-        </div>
-        <div class="services-row services-row--minor-first">
-          ${renderCard(items[2], 0.08)}
-          ${renderCard(items[3], 0.16)}
-        </div>
-      `;
-    }
-
-    const ctaBanner = document.getElementById("home-cta-banner");
-    if (ctaBanner) {
-      ctaBanner.innerHTML = `
-        <div class="cta-circle cta-circle--1" aria-hidden="true"></div>
-        <div class="cta-circle cta-circle--2" aria-hidden="true"></div>
-        <div class="cta-banner-text">
-          <h2 class="cta-banner-title">${h.ctaBanner.title}</h2>
-          <p class="cta-banner-sub">${h.ctaBanner.subtitle}</p>
-        </div>
-        <div class="cta-banner-action">
-          <a href="${h.ctaBanner.buttonHref}" class="btn-white-pill">
-            <span>${h.ctaBanner.buttonLabel}</span>
-            <span data-icon="arrowRight"></span>
-          </a>
-        </div>
-      `;
-    }
   }
 
   /* ------------------------------------------------------------------------

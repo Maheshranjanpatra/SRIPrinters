@@ -48,18 +48,11 @@
   </div>
 </section>
 
-<section class="services-section">
-  <div class="container">
-    <div class="section-header-center reveal-up">
-      <div class="eyebrow-label" id="home-services-eyebrow"></div>
-      <h2 class="section-title" id="home-services-title"></h2>
-    </div>
+{% include "partials/home_services.html" %}
+{% include "partials/home_reviews.html" %}
+{% endblock %}
 
-    <div class="services-rows" id="home-services-rows"></div>
-  </div>
-</section>
-
-<section class="container">
-  <div class="cta-banner reveal-up" id="home-cta-banner"></div>
-</section>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home-services.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home-reviews.js') }}"></script>
 {% endblock %}
