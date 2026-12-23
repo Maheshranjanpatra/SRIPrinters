@@ -112,8 +112,9 @@
 }
 
 .service-detail-aside svg {
-  width: 52px;
-  height: 52px;
+  width: 68px;
+  height: 68px;
+  max-width: 100%;
   transition: transform 0.34s var(--ease-spring);
 }
 

@@ -2179,54 +2179,76 @@
   /* ------------------------------------------------------------------------
      11. SERVICES CATALOG PAGE HYDRATION
      ------------------------------------------------------------------------ */
-  function initServicesPage() {
-    if (document.body.getAttribute("data-page") !== "services") return;
-
-    const sp = CFG.servicesPage;
-    document.getElementById("services-page-eyebrow").textContent = sp.eyebrow;
-    document.getElementById("services-page-title").textContent = sp.title;
-    document.getElementById("services-page-subtitle").textContent = sp.subtitle;
-
-    const stack = document.getElementById("services-catalog-stack");
-    if (!stack) return;
-
-    stack.innerHTML = sp.catalog
-      .map(
-        (srv, idx) => `
-        <article class="surface-card service-detail-card reveal-up" style="transition-delay: ${idx * 0.08}s;">
-          <div class="service-detail-main">
-            <div class="service-code-row">
-              <span class="service-code-pill">${srv.code}</span>
-              <span class="service-turnaround-badge">${srv.turnaround}</span>
-            </div>
-            <h2 class="service-detail-title">${srv.title}</h2>
-            <p class="service-detail-summary">${srv.summary}</p>
-            <ul class="service-highlights-list">
-              ${srv.highlights
-                .map(
-                  (pt) => `
-                  <li>
-                    <span data-icon="check"></span>
-                    <span>${pt}</span>
-                  </li>
-                `,
-                )
-                .join("")}
-            </ul>
-            <a href="${srv.ctaHref}" class="btn-primary" data-ripple-white>
-              <span>${srv.ctaLabel}</span>
-              <span class="btn-arrow" data-icon="arrowRight"></span>
-            </a>
-          </div>
-          <div class="service-detail-aside">
-            <span data-icon="${srv.icon}"></span>
-            <span class="service-aside-caption">${srv.turnaround}</span>
-          </div>
-        </article>
-      `,
-      )
-      .join("");
-  }
+     function initServicesPage() {
+       if (document.body.getAttribute("data-page") !== "services") return;
+       const sp = CFG.servicesPage;
+       const eyebrow = document.getElementById("services-page-eyebrow");
+       const title = document.getElementById("services-page-title");
+       const subtitle = document.getElementById("services-page-subtitle");
+       const stack = document.getElementById("services-catalog-stack");
+       if (eyebrow) eyebrow.textContent = sp.eyebrow;
+       if (title) title.textContent = sp.title;
+       if (subtitle) subtitle.textContent = sp.subtitle;
+       if (!stack) return;
+       const services = Array.isArray(CFG.homeServices) ? CFG.homeServices : [];
+       const legacyDetails = new Map(
+         (Array.isArray(sp.catalog) ? sp.catalog : []).map(service => [service.icon, service])
+       );
+       function escapeHTML(value) {
+         return String(value ?? "").replace(/[&<>"']/g, character => ({
+           "&": "&amp;",
+           "<": "&lt;",
+           ">": "&gt;",
+           '"': "&quot;",
+           "'": "&#39;"
+         })[character]);
+       }
+       stack.innerHTML = services.map((service, index) => {
+         const legacy = legacyDetails.get(service.icon) || {};
+         const code = String(index + 1).padStart(2, "0");
+         const summary = legacy.summary || service.description || "";
+         const highlights = Array.isArray(legacy.highlights) ? legacy.highlights : [];
+         const icon = Object.prototype.hasOwnProperty.call(ICONS, service.icon)
+           ? service.icon
+           : "info";
+         const href = typeof service.href === "string" &&
+           service.href.startsWith("/") &&
+           !service.href.startsWith("//")
+           ? service.href
+           : "/contact/";
+         return `
+           <article class="surface-card service-detail-card reveal-up" style="transition-delay: ${Math.min(index * 0.04, 0.4)}s;">
+             <div class="service-detail-main">
+               <div class="service-code-row">
+                 <span class="service-code-pill">${code}</span>
+                 ${legacy.turnaround ? `<span class="service-turnaround-badge">${escapeHTML(legacy.turnaround)}</span>` : ""}
+               </div>
+               <h2 class="service-detail-title">${escapeHTML(service.title)}</h2>
+               <p class="service-detail-summary">${escapeHTML(summary)}</p>
+               ${highlights.length ? `
+                 <ul class="service-highlights-list">
+                   ${highlights.map(point => `
+                     <li>
+                       <span data-icon="check"></span>
+                       <span>${escapeHTML(point)}</span>
+                     </li>
+                   `).join("")}
+                 </ul>
+               ` : ""}
+               <a href="${escapeHTML(href)}" class="btn-primary" data-ripple-white>
+                 <span>${escapeHTML(service.actionLabel || "Get assistance")}</span>
+                 <span class="btn-arrow" data-icon="arrowRight"></span>
+               </a>
+             </div>
+             <div class="service-detail-aside">
+               <span data-icon="${icon}" aria-hidden="true"></span>
+               <span class="service-aside-caption">SERVICE ${code}</span>
+             </div>
+           </article>
+         `;
+       }).join("");
+       hydrateIcons(stack);
+     }
 
   /* ------------------------------------------------------------------------
      12. CONTACT PAGE & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH

@@ -113,3 +113,6 @@
     filter: none;
   }
 }
+.card-content .service-card-top {
+  margin-bottom: var(--space-md);
+}
