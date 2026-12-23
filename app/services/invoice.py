@@ -1,9 +1,11 @@
+import hmac
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 from flask import current_app
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
@@ -35,6 +37,52 @@ def _format_date(value):
         return "-"
 
     return value.strftime("%d %b %Y, %I:%M %p")
+
+
+def _invoice_token_serializer():
+    return URLSafeTimedSerializer(
+        current_app.config["SECRET_KEY"],
+        salt="sri-printers-invoice-download",
+    )
+
+
+def create_invoice_access_token(order, payment):
+    return _invoice_token_serializer().dumps(
+        {
+            "order_number": order.order_number,
+            "payment_number": payment.payment_number,
+        }
+    )
+
+
+def verify_invoice_access_token(token, order_number, payment_number):
+    if not token or len(token) > 1000:
+        return False
+
+    try:
+        max_age = max(
+            1,
+            int(current_app.config.get("INVOICE_LINK_MAX_AGE_SECONDS", 31536000)),
+        )
+
+        payload = _invoice_token_serializer().loads(
+            token,
+            max_age=max_age,
+        )
+
+    except (BadSignature, TypeError, ValueError):
+        return False
+
+    if not isinstance(payload, dict):
+        return False
+
+    return hmac.compare_digest(
+        str(payload.get("order_number", "")),
+        str(order_number),
+    ) and hmac.compare_digest(
+        str(payload.get("payment_number", "")),
+        str(payment_number),
+    )
 
 
 def generate_shop_invoice(order, payment):

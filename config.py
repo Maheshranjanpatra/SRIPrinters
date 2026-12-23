@@ -209,7 +209,11 @@ class Config:
 
     TELEGRAM_ORDER_NOTIFICATIONS = env_bool("TELEGRAM_ORDER_NOTIFICATIONS", True)
     NOTIFICATION_TIMEOUT = env_int("NOTIFICATION_TIMEOUT", 10)
-
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    INVOICE_LINK_MAX_AGE_SECONDS = env_int(
+        "INVOICE_LINK_MAX_AGE_SECONDS",
+        31536000,
+    )
     # Email
     MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
     MAIL_PORT = env_int("MAIL_PORT", 587)

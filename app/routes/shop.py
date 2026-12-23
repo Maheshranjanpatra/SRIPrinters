@@ -1,6 +1,6 @@
 import re
 import secrets
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 from flask import (
     Blueprint,
@@ -21,7 +21,10 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.product import Product
 from app.models.shop_order import SHOP_PICKUP_LABEL, ShopOrder
-from app.services.invoice import generate_shop_invoice
+from app.services.invoice import (
+    generate_shop_invoice,
+    verify_invoice_access_token,
+)
 from app.services.notification import notify_order_created
 from app.services.order import create_shop_order
 from app.services.payment import create_payment
@@ -341,6 +344,23 @@ def download_invoice(order_number):
     if order is None:
         abort(404)
 
+    payment = db.session.scalar(
+        select(Payment).where(Payment.shop_order_id == order.id)
+    )
+
+    if (
+        payment is None
+        or payment.payment_status != "paid"
+        or order.payment_status != "paid"
+    ):
+        abort(404)
+
+    token_owner = verify_invoice_access_token(
+        request.args.get("token", ""),
+        order.order_number,
+        payment.payment_number,
+    )
+
     guest_orders = session.get("guest_shop_orders", [])
     session_owner = (
         isinstance(guest_orders, list) and order.order_number in guest_orders
@@ -356,25 +376,19 @@ def download_invoice(order_number):
         == str(getattr(current_user, "email", "") or "").strip().lower()
     )
 
-    if not session_owner and not legacy_owner:
-        abort(404)
-
-    payment = db.session.scalar(
-        select(Payment).where(Payment.shop_order_id == order.id)
-    )
-
-    if (
-        payment is None
-        or payment.payment_status != "paid"
-        or order.payment_status != "paid"
-    ):
+    if not (token_owner or session_owner or legacy_owner):
         abort(404)
 
     invoice_pdf = generate_shop_invoice(order, payment)
 
-    return send_file(
+    response = send_file(
         invoice_pdf,
         mimetype="application/pdf",
         as_attachment=True,
         download_name=f"INV-{order.order_number}.pdf",
     )
+
+    response.headers["Cache-Control"] = "private, no-store, max-age=0"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response
