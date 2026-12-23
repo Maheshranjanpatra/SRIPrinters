@@ -7,6 +7,10 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.print_order import PrintOrder
 from app.models.shop_order import ShopOrder
+from app.services.inventory import (
+    deduct_stock_for_order,
+    restore_stock_for_order,
+)
 from app.services.notification import notify_payment_status
 
 VALID_PAYMENT_METHODS = {"upi", "cash", "card", "other"}
@@ -71,6 +75,7 @@ def create_payment(
     print_order_id=None,
     shop_order_id=None,
     transaction_id=None,
+    commit=True,
 ):
     payment_number = str(payment_number).strip()
     payment_method = str(payment_method).strip().lower()
@@ -116,13 +121,18 @@ def create_payment(
         payment_status="pending",
     )
 
-    try:
-        db.session.add(payment)
-        db.session.commit()
-        return payment
-    except Exception:
-        db.session.rollback()
-        raise
+    db.session.add(payment)
+
+    if commit:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+    else:
+        db.session.flush()
+
+    return payment
 
 
 def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=None):
@@ -175,6 +185,9 @@ def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=
         raise ValueError("Associated order not found.")
 
     order.payment_status = "paid"
+
+    if payment.shop_order_id is not None:
+        deduct_stock_for_order(order.id, commit=False)
 
     try:
         db.session.commit()
@@ -286,6 +299,12 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
 
     if order is not None:
         order.payment_status = payment.payment_status
+
+        if (
+            payment.shop_order_id is not None
+            and payment.payment_status == "refunded"
+        ):
+            restore_stock_for_order(order.id, commit=False)
 
     try:
         db.session.commit()

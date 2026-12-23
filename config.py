@@ -191,6 +191,22 @@ class Config:
     SHOP_ADDRESS = ""
     SHOP_MAP_URL = os.getenv("SHOP_MAP_URL", "")
 
+    # Delivery routing
+    DELIVERY_ROUTING_PROVIDER = os.getenv(
+        "DELIVERY_ROUTING_PROVIDER", "local"
+    ).strip().lower()
+    DELIVERY_MAX_DISTANCE_KM = env_float("DELIVERY_MAX_DISTANCE_KM", 30)
+    DELIVERY_ROUTING_TIMEOUT = env_float("DELIVERY_ROUTING_TIMEOUT", 15)
+    DELIVERY_LOCAL_ROAD_FACTOR = env_float(
+        "DELIVERY_LOCAL_ROAD_FACTOR", 1.25
+    )
+    DELIVERY_LOCAL_AVERAGE_SPEED_KMH = env_float(
+        "DELIVERY_LOCAL_AVERAGE_SPEED_KMH", 25
+    )
+    SHOP_LATITUDE = env_float("SHOP_LATITUDE", 19.9060168)
+    SHOP_LONGITUDE = env_float("SHOP_LONGITUDE", 83.1523823)
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "").strip()
+
     # Telegram notifications
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
@@ -230,6 +246,7 @@ class Config:
     ORDER_ID_PREFIX = os.getenv("ORDER_ID_PREFIX", "SRI")
     INQUIRY_ID_PREFIX = os.getenv("INQUIRY_ID_PREFIX", "INQ")
     PAYMENT_ID_PREFIX = os.getenv("PAYMENT_ID_PREFIX", "PAY")
+    PAYMENT_MODE = os.getenv("PAYMENT_MODE", "demo").strip().lower()
 
     # File retention
     PRINT_FILE_RETENTION_HOURS = env_int("PRINT_FILE_RETENTION_HOURS", 72)

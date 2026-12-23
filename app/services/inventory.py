@@ -151,7 +151,7 @@ def remove_stock(
     )
 
 
-def deduct_stock_for_order(order_id):
+def deduct_stock_for_order(order_id, commit=True):
     if isinstance(order_id, bool) or not isinstance(order_id, int) or order_id < 1:
         raise ValueError("Invalid order ID.")
 
@@ -207,7 +207,7 @@ def deduct_stock_for_order(order_id):
     ).all()
 
     if existing_movements:
-        raise ValueError("Stock has already been deducted for this order.")
+        return existing_movements
 
     movements = []
 
@@ -238,11 +238,102 @@ def deduct_stock_for_order(order_id):
 
     try:
         db.session.add_all(movements)
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
         return movements
     except Exception:
         db.session.rollback()
         raise
+
+
+def restore_stock_for_order(order_id, commit=True):
+    if isinstance(order_id, bool) or not isinstance(order_id, int) or order_id < 1:
+        raise ValueError("Invalid order ID.")
+
+    order = db.session.scalar(
+        select(ShopOrder)
+        .where(ShopOrder.id == order_id)
+        .with_for_update()
+    )
+
+    if order is None:
+        raise ValueError("Shop order not found.")
+
+    reference = order.order_number
+    existing_sale = db.session.scalar(
+        select(InventoryMovement.id)
+        .where(
+            InventoryMovement.reference == reference,
+            InventoryMovement.movement_type == "sale",
+        )
+        .limit(1)
+    )
+
+    if existing_sale is None:
+        raise ValueError("Stock was not deducted for this order.")
+
+    existing_return = db.session.scalars(
+        select(InventoryMovement)
+        .where(
+            InventoryMovement.reference == reference,
+            InventoryMovement.movement_type == "return",
+        )
+    ).all()
+
+    if existing_return:
+        return existing_return
+
+    product_quantities = {}
+
+    for item in order.items:
+        if item.product_id is None:
+            raise ValueError("A product is no longer available.")
+        product_quantities[item.product_id] = (
+            product_quantities.get(item.product_id, 0) + item.quantity
+        )
+
+    inventories = db.session.scalars(
+        select(Inventory)
+        .where(Inventory.product_id.in_(product_quantities))
+        .order_by(Inventory.product_id.asc())
+        .with_for_update()
+    ).all()
+
+    inventory_by_product = {
+        inventory.product_id: inventory
+        for inventory in inventories
+    }
+
+    movements = []
+
+    for product_id, quantity in product_quantities.items():
+        inventory = inventory_by_product.get(product_id)
+        if inventory is None:
+            raise ValueError("Inventory record missing for one or more products.")
+
+        previous_quantity = inventory.quantity
+        new_quantity = previous_quantity + quantity
+        inventory.quantity = new_quantity
+        movements.append(
+            InventoryMovement(
+                inventory=inventory,
+                movement_type="return",
+                quantity_change=quantity,
+                previous_quantity=previous_quantity,
+                new_quantity=new_quantity,
+                reference=reference,
+                note="Stock restored for refunded shop order.",
+            )
+        )
+
+    db.session.add_all(movements)
+    if commit:
+        db.session.commit()
+    else:
+        db.session.flush()
+    return movements
 
 
 def restock_returned_items(

@@ -1,5 +1,6 @@
 import re
 import secrets
+from decimal import Decimal, ROUND_HALF_UP
 
 from flask import (
     Blueprint,
@@ -176,6 +177,12 @@ def product_catalogue():
                         filename=f"images/items/{product.slug}.webp",
                     )
                 ),
+                "stock": (
+                    product.inventory_record.quantity
+                    if product.inventory_record is not None
+                    else 0
+                ),
+                "available": product.is_in_stock,
             }
         )
 
@@ -227,6 +234,7 @@ def place_order():
             delivery_address=SHOP_PICKUP_LABEL,
             customer_note=None,
             items=order_items,
+            commit=False,
         )
 
         payment = create_payment(
@@ -234,7 +242,10 @@ def place_order():
             payment_method="other",
             amount=order.total_amount,
             shop_order_id=order.id,
+            commit=False,
         )
+
+        db.session.commit()
 
         remember_shop_access(
             order.order_number,

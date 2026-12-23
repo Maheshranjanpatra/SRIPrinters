@@ -9,6 +9,10 @@ class Payment(db.Model):
     __table_args__ = (
         CheckConstraint("amount >= 0", name="ck_payment_amount_nonnegative"),
         CheckConstraint("refunded_amount >= 0", name="ck_payment_refunded_nonnegative"),
+        CheckConstraint(
+            "(print_order_id IS NOT NULL) <> (shop_order_id IS NOT NULL)",
+            name="ck_payment_exactly_one_order",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

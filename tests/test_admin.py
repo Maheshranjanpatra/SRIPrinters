@@ -432,16 +432,25 @@ class AdminTestCase(unittest.TestCase):
 
     def test_dashboard_revenue_uses_successful_payments_and_refunds_once(self):
         with self.app.app_context():
+            payment_order = PrintOrder(
+                order_number="PAYMENT-TEST",
+                total_amount=Decimal("100.00"),
+            )
+            db.session.add(payment_order)
+            db.session.flush()
+
             db.session.add_all(
                 [
                     Payment(
                         payment_number="PAY-PAID",
+                        print_order_id=payment_order.id,
                         payment_method="other",
                         amount=Decimal("100.00"),
                         payment_status="paid",
                     ),
                     Payment(
                         payment_number="PAY-PARTIAL",
+                        print_order_id=payment_order.id,
                         payment_method="other",
                         amount=Decimal("50.00"),
                         refunded_amount=Decimal("10.00"),
@@ -449,6 +458,7 @@ class AdminTestCase(unittest.TestCase):
                     ),
                     Payment(
                         payment_number="PAY-FULL-REFUND",
+                        print_order_id=payment_order.id,
                         payment_method="other",
                         amount=Decimal("20.00"),
                         refunded_amount=Decimal("20.00"),
@@ -456,6 +466,7 @@ class AdminTestCase(unittest.TestCase):
                     ),
                     Payment(
                         payment_number="PAY-FAILED",
+                        print_order_id=payment_order.id,
                         payment_method="other",
                         amount=Decimal("30.00"),
                         payment_status="failed",

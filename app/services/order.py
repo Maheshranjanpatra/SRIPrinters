@@ -11,6 +11,7 @@ from app.models.shop_order import ShopOrder
 from app.models.shop_order_item import ShopOrderItem
 from app.models.service_order import ServiceOrder
 from app.models.business import BusinessService
+from app.models.inventory import Inventory
 from app.models.product import Product
 
 from .print import prepare_print_order_data
@@ -117,7 +118,8 @@ def create_shop_order(
     delivery_longitude=None,
     road_distance_km=None,
     estimated_duration_seconds=None,
-    routing_provider=None
+    routing_provider=None,
+    commit=True,
 ):
     customer_name = str(customer_name).strip()
     customer_phone = str(customer_phone).strip()
@@ -234,6 +236,18 @@ def create_shop_order(
         .with_for_update()
     ).all()
 
+    inventories = db.session.scalars(
+        select(Inventory)
+        .where(Inventory.product_id.in_(product_ids))
+        .order_by(Inventory.product_id.asc())
+        .with_for_update()
+    ).all()
+
+    inventories_by_product = {
+        inventory.product_id: inventory
+        for inventory in inventories
+    }
+
     products_by_id = {
         product.id: product
         for product in products
@@ -247,6 +261,15 @@ def create_shop_order(
 
     for product_id, quantity in requested_quantities.items():
         product = products_by_id[product_id]
+        inventory = inventories_by_product.get(product_id)
+
+        if inventory is None:
+            raise ValueError("Inventory record missing for one or more products.")
+
+        if inventory.quantity < quantity:
+            raise ValueError(
+                f"Insufficient stock for product: {product.name}."
+            )
 
         if product.price is None or product.price < 0:
             raise ValueError(
@@ -298,4 +321,15 @@ def create_shop_order(
         routing_provider=routing_provider,
     )
 
-    return _save_order(order)
+    db.session.add(order)
+
+    if commit:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+    else:
+        db.session.flush()
+
+    return order

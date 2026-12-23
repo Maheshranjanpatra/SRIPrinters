@@ -11,6 +11,7 @@ from app.models.category import Category
 from app.models.inventory import Inventory
 from . import admin_required
 from app.services.admin import audit_action
+from app.services.inventory import adjust_stock
 from app.utils.images import save_image, delete_image
 
 products_bp = Blueprint(
@@ -135,10 +136,31 @@ def save_product():
         db.session.flush()
         inventory = product.inventory_record
         if inventory is None:
-            inventory = Inventory(product_id=product.id, quantity=stock, reorder_level=reorder_level)
+            inventory = Inventory(
+                product_id=product.id,
+                quantity=0,
+                reorder_level=reorder_level,
+            )
             db.session.add(inventory)
+            db.session.flush()
+            if stock:
+                adjust_stock(
+                    product.id,
+                    stock,
+                    movement_type="adjustment",
+                    note="Initial stock recorded by administrator.",
+                    commit=False,
+                )
         else:
-            inventory.quantity = stock
+            quantity_change = stock - inventory.quantity
+            if quantity_change:
+                adjust_stock(
+                    product.id,
+                    quantity_change,
+                    movement_type="adjustment",
+                    note="Stock adjusted by administrator.",
+                    commit=False,
+                )
             inventory.reorder_level = reorder_level
 
         audit_action(

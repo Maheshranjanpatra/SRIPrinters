@@ -18,11 +18,9 @@ def create_app(config=None):
         app.config.update(config)
 
     if not app.config.get("TESTING") and not app.config.get("DEBUG"):
-        if not app.config.get("ADMIN_PASSWORD_HASH") and not app.config.get(
-            "ADMIN_PASSWORD"
-        ):
+        if not app.config.get("ADMIN_PASSWORD_HASH"):
             raise RuntimeError(
-                "Administrator credentials are missing. Configure ADMIN_USERNAME and ADMIN_PASSWORD_HASH or ADMIN_PASSWORD."
+                "Administrator credentials are missing. Configure ADMIN_USERNAME and ADMIN_PASSWORD_HASH."
             )
         if not app.config.get("ADMIN_USERNAME"):
             raise RuntimeError(
@@ -67,6 +65,18 @@ def create_app(config=None):
 
     register_routes(app)
     register_error_handlers(app)
+
+    @app.cli.command("cleanup-files")
+    def cleanup_files_command():
+        from app.services.file_cleanup import cleanup_files
+
+        result = cleanup_files()
+        print(
+            "Deleted "
+            f"{result['expired']} expired, "
+            f"{result['abandoned']} abandoned, "
+            f"and {result['orphaned']} orphaned files."
+        )
 
     @app.context_processor
     def inject_website_config():

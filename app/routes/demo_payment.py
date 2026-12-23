@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     redirect,
     render_template,
@@ -16,6 +17,7 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.payment import Payment
 from app.models.shop_order import ShopOrder
+from app.services.inventory import deduct_stock_for_order
 from app.services.notification import notify_payment_status
 from app.services.payment import reject_payment, verify_payment
 from app.utils.decorators import admin_required
@@ -141,6 +143,9 @@ def get_customer_payment(payment_number):
 
 @demo_payment_bp.get("/gateway/<string:payment_number>")
 def gateway_page(payment_number):
+    if current_app.config["PAYMENT_MODE"] != "demo":
+        abort(404)
+
     payment, order = get_customer_payment(payment_number)
 
     return render_template(
@@ -154,10 +159,19 @@ def gateway_page(payment_number):
 
 @demo_payment_bp.post("/gateway/<string:payment_number>/complete/<string:result>")
 def gateway_complete(payment_number, result):
+    if current_app.config["PAYMENT_MODE"] != "demo":
+        abort(404)
+
     if result not in {"success", "failed"}:
         abort(404)
 
     payment, order = get_customer_payment(payment_number)
+
+    payment = db.session.scalar(
+        select(Payment)
+        .where(Payment.id == payment.id)
+        .with_for_update()
+    )
 
     if payment.payment_status != "pending":
         abort(409)
@@ -171,6 +185,9 @@ def gateway_complete(payment_number, result):
             "Payment completed using the demo gateway simulation."
         )
         order.payment_status = "paid"
+
+        if payment.shop_order_id is not None:
+            deduct_stock_for_order(order.id, commit=False)
 
     else:
         payment.payment_status = "failed"
@@ -206,7 +223,16 @@ def gateway_complete(payment_number, result):
 
 @demo_payment_bp.post("/gateway/<string:payment_number>/retry")
 def gateway_retry(payment_number):
+    if current_app.config["PAYMENT_MODE"] != "demo":
+        abort(404)
+
     payment, order = get_customer_payment(payment_number)
+
+    payment = db.session.scalar(
+        select(Payment)
+        .where(Payment.id == payment.id)
+        .with_for_update()
+    )
 
     if payment.payment_status != "failed":
         abort(409)

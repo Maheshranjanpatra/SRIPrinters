@@ -244,15 +244,16 @@ def create_print_payment_order():
             expires_at=now + timedelta(hours=retention_hours),
         )
 
-        db.session.add(print_file)
-        db.session.commit()
-
         payment = create_payment(
             payment_number=f"DEMO-{secrets.token_hex(10).upper()}",
             payment_method="other",
             amount=order.total_amount,
             print_order_id=order.id,
+            commit=False,
         )
+
+        db.session.add(print_file)
+        db.session.commit()
 
         remember_print_access(order.order_number, payment.payment_number)
 

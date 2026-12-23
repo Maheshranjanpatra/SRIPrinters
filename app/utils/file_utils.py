@@ -1,10 +1,21 @@
 
 import uuid
+import zipfile
 from pathlib import Path
 
 from flask import current_app
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
+
+
+SIGNATURES = {
+    "pdf": (b"%PDF-",),
+    "jpg": (b"\xff\xd8\xff",),
+    "jpeg": (b"\xff\xd8\xff",),
+    "png": (b"\x89PNG\r\n\x1a\n",),
+    "doc": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+    "ppt": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+}
 
 
 def get_file_extension(filename):
@@ -71,11 +82,38 @@ def validate_file(file, allowed_extensions, max_size_mb):
             f"File exceeds the maximum size of {max_size_mb} MB."
         )
 
+    _validate_file_signature(file, extension)
+
     return {
         "original_filename": original_filename,
         "file_extension": extension,
         "file_size": file_size
     }
+
+
+def _validate_file_signature(file, extension):
+    file.stream.seek(0)
+    header = file.stream.read(16)
+    file.stream.seek(0)
+
+    if extension in SIGNATURES:
+        if not any(header.startswith(signature) for signature in SIGNATURES[extension]):
+            raise ValueError("The uploaded file content does not match its format.")
+        return
+
+    if extension in {"docx", "pptx"}:
+        if not header.startswith(b"PK\x03\x04"):
+            raise ValueError("The uploaded file content does not match its format.")
+
+        try:
+            file.stream.seek(0)
+            with zipfile.ZipFile(file.stream) as archive:
+                if archive.testzip() is not None:
+                    raise ValueError("The uploaded document is corrupt.")
+        except (OSError, zipfile.BadZipFile):
+            raise ValueError("The uploaded document is corrupt.")
+        finally:
+            file.stream.seek(0)
 
 
 def generate_stored_filename(extension):
