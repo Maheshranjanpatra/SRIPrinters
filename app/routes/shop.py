@@ -1,6 +1,5 @@
 import re
 import secrets
-from decimal import ROUND_HALF_UP, Decimal
 
 from flask import (
     Blueprint,
@@ -49,10 +48,6 @@ def remember_shop_access(order_number, payment_number):
     session["last_shop_order"] = str(order_number)
 
 
-def money(value):
-    return Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
 def parse_cart(items):
     if not isinstance(items, list) or not items:
         raise ValueError("Your cart is empty.")
@@ -78,64 +73,6 @@ def parse_cart(items):
         raise ValueError("Too many different products in your cart.")
 
     return quantities
-
-
-def get_cart_products(quantities):
-    products = db.session.scalars(
-        select(Product).where(
-            Product.id.in_(list(quantities)), Product.is_active.is_(True)
-        )
-    ).all()
-
-    product_map = {product.id: product for product in products}
-
-    if len(product_map) != len(quantities):
-        raise ValueError("One or more products are no longer available.")
-
-    return product_map
-
-
-def build_quote(items, latitude, longitude):
-    quantities = parse_cart(items)
-    products = get_cart_products(quantities)
-
-    subtotal = Decimal("0.00")
-    quote_items = []
-
-    for product_id, quantity in quantities.items():
-        product = products[product_id]
-        unit_price = money(product.price)
-        line_total = money(unit_price * quantity)
-        subtotal += line_total
-
-        quote_items.append(
-            {
-                "id": product.id,
-                "name": product.name,
-                "quantity": quantity,
-                "unit_price": float(unit_price),
-                "line_total": float(line_total),
-            }
-        )
-
-    subtotal = money(subtotal)
-
-    route = calculate_road_route(latitude, longitude)
-    delivery_charge = calculate_delivery_charge(route["distance_km"])
-
-    total = money(subtotal + delivery_charge)
-
-    return {
-        "items": quote_items,
-        "subtotal": float(subtotal),
-        "distance_km": float(route["distance_km"]),
-        "duration_seconds": route["duration_seconds"],
-        "delivery_charge": float(delivery_charge),
-        "total": float(total),
-        "provider": route["provider"],
-        "is_estimate": route["is_estimate"],
-        "encoded_polyline": route["encoded_polyline"],
-    }
 
 
 @shop_bp.get("/")

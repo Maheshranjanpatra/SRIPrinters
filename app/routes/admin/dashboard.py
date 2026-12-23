@@ -16,7 +16,6 @@ from app.models.service_order import ServiceOrder
 from app.services.admin import audit_action
 from app.services.notification import notify_order_status
 from app.services.payment import record_refund, reject_payment, verify_payment
-from app.services.notification import notify_order_status
 
 from . import admin_required
 

@@ -4,9 +4,6 @@ from html import escape
 
 import requests
 from flask import current_app, url_for
-from flask_mail import Message
-
-from app.extensions import mail
 
 logger = logging.getLogger(__name__)
 
@@ -153,39 +150,7 @@ def send_telegram_message(message):
         return False
 
 
-def send_email(subject, recipients, body, html=None):
-    if isinstance(recipients, str):
-        recipients = [recipients]
 
-    recipients = [
-        str(address).strip()
-        for address in recipients
-        if address and str(address).strip()
-    ]
-
-    if not recipients:
-        return False
-
-    sender = current_app.config.get("MAIL_DEFAULT_SENDER")
-
-    if not sender or not current_app.config.get("MAIL_USERNAME"):
-        return False
-
-    try:
-        message = Message(
-            subject=str(subject),
-            recipients=recipients,
-            body=str(body),
-            html=html,
-            sender=sender,
-        )
-
-        mail.send(message)
-        return True
-
-    except Exception:
-        logger.exception("Failed to send email notification.")
-        return False
 
 
 def _shop_name():
