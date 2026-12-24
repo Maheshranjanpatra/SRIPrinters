@@ -967,6 +967,10 @@
 
     const srvEyebrow = document.getElementById("home-services-eyebrow");
     const srvTitle = document.getElementById("home-services-title");
+    const servicesSection = CFG.servicesSection;
+
+    if (srvEyebrow) srvEyebrow.textContent = servicesSection.eyebrow;
+    if (srvTitle) srvTitle.textContent = servicesSection.title;
   }
 
   /* ------------------------------------------------------------------------
