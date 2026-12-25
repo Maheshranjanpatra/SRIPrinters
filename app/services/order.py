@@ -1,4 +1,3 @@
-
 import secrets
 from decimal import Decimal, InvalidOperation
 
@@ -6,92 +5,15 @@ from flask import current_app
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models.print_order import PrintOrder
-from app.models.shop_order import ShopOrder
-from app.models.shop_order_item import ShopOrderItem
-from app.models.service_order import ServiceOrder
 from app.models.business import BusinessService
 from app.models.inventory import Inventory
+from app.models.print_order import PrintOrder
 from app.models.product import Product
+from app.models.service_order import ServiceOrder
+from app.models.shop_order import ShopOrder
+from app.models.shop_order_item import ShopOrderItem
 
 from .print import prepare_print_order_data
-
-
-def _generate_order_number():
-    prefix = current_app.config["ORDER_ID_PREFIX"]
-
-    return f"{prefix}-{secrets.token_hex(6).upper()}"
-
-
-def _save_order(order):
-    try:
-        db.session.add(order)
-        db.session.commit()
-        return order
-    except Exception:
-        db.session.rollback()
-        raise
-
-
-def create_print_order(commit=True, **order_data):
-    order_number = _generate_order_number()
-
-    prepared_data = prepare_print_order_data(
-        order_number=order_number,
-        **order_data
-    )
-
-    order = PrintOrder(**prepared_data)
-
-    if commit:
-        return _save_order(order)
-
-    db.session.add(order)
-    db.session.flush()
-    return order
-
-
-def create_service_order(
-    service_id,
-    customer_name,
-    customer_phone,
-    request_details,
-    customer_email=None,
-):
-    service = db.session.get(BusinessService, service_id)
-    if service is None or not service.is_active:
-        raise ValueError("Select a valid active service.")
-
-    customer_name = str(customer_name).strip()
-    customer_phone = str(customer_phone).strip()
-    request_details = str(request_details).strip()
-
-    if not customer_name or len(customer_name) > 150:
-        raise ValueError("A valid customer name is required.")
-    if not customer_phone or len(customer_phone) > 20:
-        raise ValueError("A valid customer phone number is required.")
-    if not request_details or len(request_details) > 5000:
-        raise ValueError("Please provide the service request details.")
-
-    if customer_email:
-        customer_email = str(customer_email).strip().lower()
-        if len(customer_email) > 255:
-            raise ValueError("Email address is too long.")
-    else:
-        customer_email = None
-
-    order = ServiceOrder(
-        order_number=_generate_order_number(),
-        service_id=service.id,
-        service_name=service.name,
-        customer_name=customer_name,
-        customer_phone=customer_phone,
-        customer_email=customer_email,
-        request_details=request_details,
-    )
-    db.session.add(order)
-    db.session.commit()
-    return order
 
 
 def _to_decimal(value, field_name):
@@ -152,16 +74,13 @@ def create_shop_order(
     if not isinstance(items, (list, tuple)) or not items:
         raise ValueError("The shopping cart is empty.")
 
-    delivery_charge = _to_decimal(
-        delivery_charge,
-        "Delivery charge"
-    )
+    delivery_charge = _to_decimal(delivery_charge, "Delivery charge")
 
     route_values = (
         delivery_latitude,
         delivery_longitude,
         road_distance_km,
-        estimated_duration_seconds
+        estimated_duration_seconds,
     )
 
     if any(value is not None for value in route_values):
@@ -174,22 +93,17 @@ def create_shop_order(
         except (InvalidOperation, TypeError, ValueError):
             raise ValueError("Invalid delivery coordinates.")
 
-        if (
-            not delivery_latitude.is_finite()
-            or not Decimal("-90") <= delivery_latitude <= Decimal("90")
-        ):
+        if not delivery_latitude.is_finite() or not Decimal(
+            "-90"
+        ) <= delivery_latitude <= Decimal("90"):
             raise ValueError("Invalid delivery latitude.")
 
-        if (
-            not delivery_longitude.is_finite()
-            or not Decimal("-180") <= delivery_longitude <= Decimal("180")
-        ):
+        if not delivery_longitude.is_finite() or not Decimal(
+            "-180"
+        ) <= delivery_longitude <= Decimal("180"):
             raise ValueError("Invalid delivery longitude.")
 
-        road_distance_km = _to_decimal(
-            road_distance_km,
-            "Road distance"
-        )
+        road_distance_km = _to_decimal(road_distance_km, "Road distance")
 
         if (
             isinstance(estimated_duration_seconds, bool)
@@ -229,10 +143,7 @@ def create_shop_order(
 
     products = db.session.scalars(
         select(Product)
-        .where(
-            Product.id.in_(product_ids),
-            Product.is_active.is_(True)
-        )
+        .where(Product.id.in_(product_ids), Product.is_active.is_(True))
         .with_for_update()
     ).all()
 
@@ -244,14 +155,10 @@ def create_shop_order(
     ).all()
 
     inventories_by_product = {
-        inventory.product_id: inventory
-        for inventory in inventories
+        inventory.product_id: inventory for inventory in inventories
     }
 
-    products_by_id = {
-        product.id: product
-        for product in products
-    }
+    products_by_id = {product.id: product for product in products}
 
     if len(products_by_id) != len(product_ids):
         raise ValueError("One or more products are unavailable.")
@@ -267,23 +174,14 @@ def create_shop_order(
             raise ValueError("Inventory record missing for one or more products.")
 
         if inventory.quantity < quantity:
-            raise ValueError(
-                f"Insufficient stock for product: {product.name}."
-            )
+            raise ValueError(f"Insufficient stock for product: {product.name}.")
 
         if product.price is None or product.price < 0:
-            raise ValueError(
-                f"Invalid price for product: {product.name}."
-            )
+            raise ValueError(f"Invalid price for product: {product.name}.")
 
-        unit_price = _to_decimal(
-            product.price,
-            "Product price"
-        )
+        unit_price = _to_decimal(product.price, "Product price")
 
-        line_total = (unit_price * quantity).quantize(
-            Decimal("0.01")
-        )
+        line_total = (unit_price * quantity).quantize(Decimal("0.01"))
 
         subtotal += line_total
 
@@ -294,14 +192,12 @@ def create_shop_order(
                 product_sku=product.sku,
                 quantity=quantity,
                 unit_price=unit_price,
-                line_total=line_total
+                line_total=line_total,
             )
         )
 
     subtotal = subtotal.quantize(Decimal("0.01"))
-    total_amount = (subtotal + delivery_charge).quantize(
-        Decimal("0.01")
-    )
+    total_amount = (subtotal + delivery_charge).quantize(Decimal("0.01"))
 
     order = ShopOrder(
         order_number=_generate_order_number(),

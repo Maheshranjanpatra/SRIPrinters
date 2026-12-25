@@ -1,5 +1,5 @@
 {% extends "base.html" %} {% block title %}Your Cart — SRI Printers{% endblock
-%} {% block page_id %}shop-cart{% endblock %} {% block head_extra %}
+%} {% block page_id %}shop-cart{% endblock %} {% block content %}
 <section class="container cart-page" id="cart-page">
   <div id="cart-loading" class="cart-loading-state" aria-label="Loading cart">
     <div class="cart-loading-card"></div>
@@ -9,11 +9,7 @@
 
   <div id="cart-empty" class="cart-empty-state" hidden>
     <div class="cart-empty-art">
-      <svg
-        viewBox="0 0 240 190"
-        role="img"
-        aria-label="Sad empty shopping cart"
-      >
+      <svg viewBox="0 0 240 190" role="img" aria-label="Empty shopping cart">
         <path
           d="M31 32h22l19 94h112l23-70H63"
           fill="none"
@@ -67,12 +63,14 @@
   <div id="cart-content" hidden>
     <header class="cart-heading">
       <a href="{{ url_for('shop.stationery') }}" class="back-link">
-        <span aria-hidden="true">←</span> Continue shopping
+        <span aria-hidden="true">←</span>
+        Continue shopping
       </a>
+
       <div class="eyebrow-label">YOUR SELECTION</div>
       <h1 class="page-title">Shopping cart</h1>
-      <p class="checkout-subtitle">
-        Review your items and check your order total.
+      <p class="cart-subtitle">
+        Review your selected stationery before sending your order request.
       </p>
     </header>
 
@@ -83,6 +81,7 @@
             <h2>Your items</h2>
             <p id="cart-items-caption">Your selected stationery</p>
           </div>
+
           <button type="button" class="text-button" id="cart-clear-btn">
             Clear cart
           </button>
@@ -108,27 +107,35 @@
         </div>
 
         <div class="cart-pickup-note">
-          Pay online and collect your order from SRI Printers. We do not offer
-          delivery for stationery orders.
+          Your order request will open in WhatsApp. Our team will confirm
+          product availability and collection details with you.
         </div>
 
         <div class="cart-total-line">
-          <span>Total</span>
+          <span>Estimated total</span>
           <strong id="cart-total">—</strong>
         </div>
 
-        <a
-          href="{{ url_for('shop.checkout') }}"
-          class="btn-primary checkout-action"
-          id="cart-checkout-btn"
+        <p
+          class="cart-order-error"
+          id="cart-order-error"
+          role="alert"
+          hidden
+        ></p>
+
+        <button
+          type="button"
+          class="btn-primary cart-whatsapp-order"
+          id="cart-order-now-btn"
+          aria-label="Send your stationery order to SRI Printers on WhatsApp"
         >
-          Proceed to checkout
-          <span aria-hidden="true">→</span>
-        </a>
+          <span>Order now</span>
+          <span data-icon="whatsapp" aria-hidden="true"></span>
+        </button>
 
         <p class="cart-secure-note">
-          Your order total is final. Please collect your items from our shop
-          after payment confirmation.
+          No online payment is required. Please review your items before
+          sending. Your order will be confirmed by our team on WhatsApp.
         </p>
       </aside>
     </div>

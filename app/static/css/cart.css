@@ -811,8 +811,7 @@
 .cart-summary-panel .cart-whatsapp-order {
   width: 100%;
   min-height: 52px;
-  margin-top: 1.5rem;
-  border-radius: 9999px;
+  margin-top: 1.35rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;

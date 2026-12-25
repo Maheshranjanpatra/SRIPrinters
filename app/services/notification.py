@@ -3,7 +3,7 @@ from decimal import Decimal, InvalidOperation
 from html import escape
 
 import requests
-from flask import current_app, url_for
+from flask import current_app
 
 logger = logging.getLogger(__name__)
 
@@ -47,40 +47,6 @@ def _order_type_label(order_type):
     }
 
     return labels.get(str(order_type).lower(), "ORDER")
-
-
-def _invoice_download_url(order, payment):
-    if order is None or not payment.shop_order_id:
-        return None
-
-    try:
-        from app.services.invoice import create_invoice_access_token
-
-        token = create_invoice_access_token(order, payment)
-
-        path = url_for(
-            "shop.download_invoice",
-            order_number=order.order_number,
-            token=token,
-        )
-
-        public_base_url = (
-            str(current_app.config.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
-        )
-
-        if public_base_url:
-            return f"{public_base_url}{path}"
-
-        return url_for(
-            "shop.download_invoice",
-            order_number=order.order_number,
-            token=token,
-            _external=True,
-        )
-
-    except Exception:
-        logger.exception("Unable to create the invoice download link.")
-        return None
 
 
 def send_telegram_message(message):
@@ -148,9 +114,6 @@ def send_telegram_message(message):
             type(exc).__name__,
         )
         return False
-
-
-
 
 
 def _shop_name():
@@ -357,19 +320,6 @@ def notify_payment_status(order, payment):
     )
 
     lines.append(f"🕒 <b>Updated:</b> {_format_time(event_time)}")
-
-    if status == "paid" and payment.shop_order_id and order is not None:
-        invoice_url = _invoice_download_url(order, payment)
-
-        if invoice_url:
-            lines.extend(
-                [
-                    "",
-                    "📄 <b>INVOICE READY</b>",
-                    f'📥 <a href="{escape(invoice_url, quote=True)}">Download Invoice PDF</a>',
-                    "<i>Open the link to download the paid order invoice.</i>",
-                ]
-            )
 
     if status == "paid":
         lines.extend(
