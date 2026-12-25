@@ -9,7 +9,10 @@ from flask import (
 )
 
 from app.extensions import db
-from app.services.catalog import get_active_business_services
+from app.services.catalog import (
+    SERVICE_PRESENTATION,
+    get_active_business_services,
+)
 from app.services.notification import notify_order_created
 from app.services.order import create_service_order
 
@@ -19,7 +22,12 @@ services_bp = Blueprint("services", __name__, url_prefix="/services")
 @services_bp.get("/")
 def services_page():
     services = get_active_business_services()
-    return render_template("pages/services.html", managed_services=services)
+
+    return render_template(
+        "pages/services.html",
+        managed_services=services,
+        service_presentation=SERVICE_PRESENTATION,
+    )
 
 
 @services_bp.post("/request")
