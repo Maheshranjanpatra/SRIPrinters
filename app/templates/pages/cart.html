@@ -1,7 +1,5 @@
 {% extends "base.html" %} {% block title %}Your Cart — SRI Printers{% endblock
 %} {% block page_id %}shop-cart{% endblock %} {% block head_extra %}
-<meta name="csrf-token" content="{{ csrf_token() }}" />
-{% endblock %} {% block content %}
 <section class="container cart-page" id="cart-page">
   <div id="cart-loading" class="cart-loading-state" aria-label="Loading cart">
     <div class="cart-loading-card"></div>

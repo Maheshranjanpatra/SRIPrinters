@@ -77,10 +77,6 @@
     document.cookie = `${COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax`;
   }
 
-  function getCsrfToken() {
-    return document.querySelector('meta[name="csrf-token"]')?.content || "";
-  }
-
   async function getProducts() {
     const response = await fetch(PRODUCTS_URL, {
       headers: { Accept: "application/json" },
@@ -145,13 +141,71 @@
       minimumFractionDigits: 2,
     }).format(Number(value) || 0);
   }
+  function buildWhatsAppOrderMessage(items) {
+    const shopName = window.PUBLIC_CONTACT_CONFIG?.shopName || "SRI Printers";
+
+    const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+
+    const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
+
+    const itemLines = items.map((item, index) =>
+      [
+        `${index + 1}. *${item.product.name}*`,
+        `   ${item.quantity} × ${formatMoney(item.product.price)} = *${formatMoney(item.line_total)}*`,
+      ].join("\n"),
+    );
+
+    return [
+      `Hello ${shopName},`,
+      "",
+      "I'd like to place a stationery order with the following items:",
+      "",
+      "*STATIONERY ORDER REQUEST*",
+      "━━━━━━━━━━━━━━━━━━━━",
+      ...itemLines,
+      "━━━━━━━━━━━━━━━━━━━━",
+      "",
+      `*Total quantity:* ${totalQuantity} items`,
+      `*Estimated total:* ${formatMoney(subtotal)}`,
+      "",
+      "Please confirm the availability of these items and the final amount.",
+      "Also, kindly let me know when I can collect the order.",
+      "",
+      "Thank you!",
+    ].join("\n");
+  }
+
+  function sendWhatsAppOrder(items) {
+    const number = String(
+      window.PUBLIC_CONTACT_CONFIG?.whatsappNumber || "",
+    ).replace(/\D/g, "");
+
+    if (!/^\d{10,15}$/.test(number)) {
+      throw new Error(
+        "The shop WhatsApp number is not configured. Please contact the shop directly.",
+      );
+    }
+
+    const message = buildWhatsAppOrderMessage(items);
+    const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+
+    const whatsappWindow = window.open("about:blank", "_blank");
+
+    if (!whatsappWindow) {
+      throw new Error(
+        "Your browser blocked the WhatsApp window. Please allow pop-ups and try again.",
+      );
+    }
+
+    whatsappWindow.opener = null;
+    whatsappWindow.location.href = whatsappUrl;
+  }
 
   window.SriCart = {
     getCart,
     setQuantity,
     changeQuantity,
     clearCart,
-    getCsrfToken,
     getProducts,
     getCartItems,
     formatMoney,
@@ -181,6 +235,8 @@
     const list = document.getElementById("cart-items-list");
     const error = document.getElementById("cart-error");
     const errorMessage = document.getElementById("cart-error-message");
+    const orderButton = document.getElementById("cart-order-now-btn");
+    const orderError = document.getElementById("cart-order-error");
 
     let products = [];
 
@@ -290,6 +346,27 @@
       .addEventListener("click", loadCart);
 
     await loadCart();
+    if (orderButton && orderError) {
+      orderButton.addEventListener("click", () => {
+        orderError.hidden = true;
+        orderError.textContent = "";
+
+        const items = getCartItems(products);
+
+        if (!items.length) {
+          showState("empty");
+          return;
+        }
+
+        try {
+          sendWhatsAppOrder(items);
+        } catch (error) {
+          orderError.textContent = error.message || "Unable to open WhatsApp.";
+
+          orderError.hidden = false;
+        }
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", initCartPage);

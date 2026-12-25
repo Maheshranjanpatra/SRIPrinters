@@ -102,13 +102,10 @@ def get_customer_payment(payment_number):
         )
     )
 
-    if payment is None:
+    if payment is None or payment.print_order is None:
         abort(404)
 
-    order = payment.shop_order or payment.print_order
-
-    if order is None:
-        abort(404)
+    order = payment.print_order
 
     signed_in_owner = (
         current_user.is_authenticated
@@ -118,25 +115,13 @@ def get_customer_payment(payment_number):
         == str(getattr(current_user, "email", "") or "").strip().lower()
     )
 
-    if payment.shop_order is not None:
-        guest_payments = session.get("guest_shop_payments", [])
-        session_owner = (
-            isinstance(guest_payments, list)
-            and payment.payment_number in guest_payments
-        )
+    guest_payments = session.get("guest_print_payments", [])
+    session_owner = (
+        isinstance(guest_payments, list) and payment.payment_number in guest_payments
+    )
 
-        if not signed_in_owner and not session_owner:
-            abort(404)
-
-    else:
-        guest_payments = session.get("guest_print_payments", [])
-        session_owner = (
-            isinstance(guest_payments, list)
-            and payment.payment_number in guest_payments
-        )
-
-        if not signed_in_owner and not session_owner:
-            abort(404)
+    if not signed_in_owner and not session_owner:
+        abort(404)
 
     return payment, order
 
@@ -152,7 +137,7 @@ def gateway_page(payment_number):
         "demo_gateway.html",
         payment=payment,
         order=order,
-        order_type="shop" if payment.shop_order else "print",
+        order_type="print",
         result=request.args.get("result", ""),
     )
 
@@ -168,9 +153,7 @@ def gateway_complete(payment_number, result):
     payment, order = get_customer_payment(payment_number)
 
     payment = db.session.scalar(
-        select(Payment)
-        .where(Payment.id == payment.id)
-        .with_for_update()
+        select(Payment).where(Payment.id == payment.id).with_for_update()
     )
 
     if payment.payment_status != "pending":
@@ -229,9 +212,7 @@ def gateway_retry(payment_number):
     payment, order = get_customer_payment(payment_number)
 
     payment = db.session.scalar(
-        select(Payment)
-        .where(Payment.id == payment.id)
-        .with_for_update()
+        select(Payment).where(Payment.id == payment.id).with_for_update()
     )
 
     if payment.payment_status != "failed":
