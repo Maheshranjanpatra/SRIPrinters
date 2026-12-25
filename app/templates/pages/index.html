@@ -4,6 +4,7 @@
 {% block page_id %}home{% endblock %}
 
 {% block content %}
+<script id="home-services-data" type="application/json">{{ homepage_services | tojson }}</script>
 {% if announcements %}
 <section class="container home-announcements" aria-label="Announcements">
   {% for announcement in announcements %}

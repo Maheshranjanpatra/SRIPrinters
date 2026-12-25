@@ -15,7 +15,7 @@
 
   <div class="services-catalog-stack" id="services-catalog-stack">
     {% for service in managed_services %}
-    <article class="surface-card service-detail-card reveal-up">
+    <article id="service-{{ service.slug }}" class="surface-card service-detail-card reveal-up">
       <div class="service-detail-main">
         <span class="service-code-pill">{{ "%02d"|format(loop.index) }}</span>
         <h2 class="service-detail-title">{{ service.name }}</h2>

@@ -7,22 +7,18 @@ from flask import (
     request,
     url_for,
 )
-from sqlalchemy import select
 
 from app.extensions import db
-from app.models.business import BusinessService
-from app.services.order import create_service_order
+from app.services.catalog import get_active_business_services
 from app.services.notification import notify_order_created
+from app.services.order import create_service_order
 
 services_bp = Blueprint("services", __name__, url_prefix="/services")
 
+
 @services_bp.get("/")
 def services_page():
-    services = db.session.scalars(
-        select(BusinessService)
-        .where(BusinessService.is_active.is_(True))
-        .order_by(BusinessService.display_order.asc(), BusinessService.name.asc())
-    ).all()
+    services = get_active_business_services()
     return render_template("pages/services.html", managed_services=services)
 
 

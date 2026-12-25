@@ -4,15 +4,50 @@
   function initHomeServiceRotation() {
     const section = document.getElementById("home-services-section");
     const rows = document.getElementById("home-services-rows");
-    const services = window.SITE_CONFIG?.homeServices || [];
+    const dataElement = document.getElementById("home-services-data");
+    let services = [];
 
-    if (!section || !rows || services.length < 4) return;
+    try {
+      const parsed = JSON.parse(dataElement?.textContent || "[]");
+      services = Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.error("Unable to read homepage services:", error);
+    }
+
+    if (!section || !rows) return;
+
+    const navigation = section.querySelector(".offer-nav");
+
+    if (!services.length) {
+      rows.innerHTML =
+        '<p class="empty-services-state">No services are currently available.</p>';
+      if (navigation) navigation.hidden = true;
+      return;
+    }
 
     const cardContents = [0, 1, 2, 3].map((index) =>
       document.getElementById(`card-content-${index}`),
     );
 
     if (cardContents.some((card) => !card)) return;
+
+    const visibleCardCount = Math.min(4, services.length);
+
+    const serviceCards = [0, 1, 2, 3].map((index) =>
+      rows.querySelector(`[data-card-index="${index}"]`),
+    );
+
+    serviceCards.forEach((card, index) => {
+      if (card) card.hidden = index >= visibleCardCount;
+    });
+
+    rows.querySelectorAll(".services-row").forEach((row) => {
+      row.hidden = !Array.from(
+        row.querySelectorAll("[data-card-index]"),
+      ).some((card) => !card.hidden);
+    });
+
+    if (navigation) navigation.hidden = services.length <= 4;
 
     const previousButton = document.getElementById("prev-btn");
     const nextButton = document.getElementById("next-btn");
@@ -28,8 +63,11 @@
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    const order = [0, 1, 2, 3];
-    const serviceIndices = [0, 1, 2, 3];
+    const order = Array.from(
+      { length: visibleCardCount },
+      (_, index) => index,
+    );
+    const serviceIndices = [...order];
 
     let autoTimer = null;
     let paused = false;
