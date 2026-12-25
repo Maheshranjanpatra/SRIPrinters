@@ -43,9 +43,9 @@ ERROR_PAGES = {
     },
     413: {
         "label": "Upload limit reached",
-        "heading": "Your file is too large",
-        "description": "The selected file exceeds the upload limit for SRI Printers.",
-        "tip": "Choose a smaller file or compress your document before uploading.",
+        "heading": "Your request is too large",
+        "description": "The submitted request exceeds the upload limit for SRI Printers.",
+        "tip": "Use a smaller image or submit a smaller request.",
         "kind": "upload",
         "retry": False,
     },
@@ -101,12 +101,14 @@ def register_error_handlers(app):
                 **ERROR_PAGES[code],
                 "code": code,
             }
+            if code == 503 and getattr(error, "description", None):
+                page["description"] = error.description
 
             return (
                 render_template(
                     f"error/{code}.html",
                     error=page,
-                    max_upload_mb=app.config["MAX_PRINT_FILE_SIZE_MB"],
+                    max_upload_mb=app.config.get("MAX_CONTENT_LENGTH_MB"),
                 ),
                 code,
             )

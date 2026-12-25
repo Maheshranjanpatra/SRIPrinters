@@ -1,0 +1,241 @@
+
+.demo-payment-page {
+  max-width: 720px;
+  padding-top: 3rem;
+  padding-bottom: 5rem;
+}
+
+.demo-payment-card {
+  padding: clamp(1.4rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.demo-payment-label {
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.demo-payment-card h1 {
+  margin: 0.65rem 0;
+  color: var(--color-text-main);
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.demo-payment-description {
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+
+.demo-payment-warning {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #d9a441;
+  border-radius: var(--radius-md);
+  background: rgba(217, 164, 65, 0.10);
+  color: var(--color-text-main);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.demo-payment-details {
+  display: grid;
+  gap: 0;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.demo-payment-details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.demo-payment-details span {
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+}
+
+.demo-payment-details strong {
+  color: var(--color-text-main);
+  font-size: 0.9rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.demo-payment-details .demo-payment-amount {
+  color: var(--color-primary);
+  font-size: 1.2rem;
+}
+
+.demo-payment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-top: 1.7rem;
+}
+
+.demo-payment-actions form {
+  min-width: 0;
+}
+
+.demo-payment-actions button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.demo-payment-actions button:hover {
+  transform: translateY(-2px);
+}
+
+.demo-payment-yes {
+  background: #16834b;
+}
+
+.demo-payment-no {
+  background: #bd3d3d;
+}
+
+.demo-payment-final-status {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-soft-blue);
+  color: var(--color-text-main);
+  line-height: 1.6;
+}
+
+.demo-payment-back {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.demo-payment-back:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .demo-payment-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-payment-details > div {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .demo-payment-details strong {
+    text-align: left;
+  }
+}
+
+
+.demo-gateway-card {
+  animation: checkoutEnter 0.5s var(--ease-smooth) both;
+}
+
+.demo-gateway-actions {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.7rem;
+}
+
+.demo-gateway-actions form {
+  min-width: 0;
+}
+
+.demo-gateway-actions button,
+.demo-gateway-success,
+.demo-gateway-failure {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.24s var(--ease-spring),
+              box-shadow 0.24s ease,
+              filter 0.2s ease;
+}
+
+.demo-gateway-success {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+[data-theme="dark"] .demo-gateway-success {
+  color: #0B1220;
+}
+
+.demo-gateway-failure {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+}
+
+.demo-gateway-actions button:hover,
+.demo-gateway-success:hover,
+.demo-gateway-failure:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.demo-gateway-actions button:active,
+.demo-gateway-success:active,
+.demo-gateway-failure:active {
+  transform: scale(0.98);
+}
+
+.demo-gateway-failed {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--accent-coral);
+  border-radius: var(--radius-md);
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral);
+  animation: checkoutEnter 0.35s ease both;
+}
+
+.demo-gateway-failed p {
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-gateway-card,
+  .demo-gateway-failed {
+    animation: none !important;
+  }
+
+  .demo-gateway-actions button,
+  .demo-gateway-success,
+  .demo-gateway-failure {
+    transition: none !important;
+  }
+}

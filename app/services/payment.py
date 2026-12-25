@@ -5,7 +5,6 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.payment import Payment
-from app.models.print_order import PrintOrder
 from app.models.shop_order import ShopOrder
 from app.services.inventory import (
     deduct_stock_for_order,
@@ -30,27 +29,7 @@ def _to_decimal(value, field_name):
     return amount.quantize(Decimal("0.01"))
 
 
-def _get_order(print_order_id=None, shop_order_id=None):
-    if bool(print_order_id) == bool(shop_order_id):
-        raise ValueError("Provide exactly one print order ID or shop order ID.")
-
-    if print_order_id is not None:
-        if (
-            isinstance(print_order_id, bool)
-            or not isinstance(print_order_id, int)
-            or print_order_id < 1
-        ):
-            raise ValueError("Invalid print order ID.")
-
-        order = db.session.scalar(
-            select(PrintOrder).where(PrintOrder.id == print_order_id).with_for_update()
-        )
-
-        if order is None:
-            raise ValueError("Print order not found.")
-
-        return order, "print"
-
+def _get_order(shop_order_id=None):
     if (
         isinstance(shop_order_id, bool)
         or not isinstance(shop_order_id, int)
@@ -72,7 +51,6 @@ def create_payment(
     payment_number,
     payment_method,
     amount,
-    print_order_id=None,
     shop_order_id=None,
     transaction_id=None,
     commit=True,
@@ -97,9 +75,7 @@ def create_payment(
         if not transaction_id or len(transaction_id) > 150:
             raise ValueError("Invalid transaction ID.")
 
-    order, order_type = _get_order(
-        print_order_id=print_order_id, shop_order_id=shop_order_id
-    )
+    order, order_type = _get_order(shop_order_id=shop_order_id)
 
     if amount != Decimal(str(order.total_amount)).quantize(Decimal("0.01")):
         raise ValueError("Payment amount does not match the order total.")
@@ -113,8 +89,7 @@ def create_payment(
 
     payment = Payment(
         payment_number=payment_number,
-        print_order_id=order.id if order_type == "print" else None,
-        shop_order_id=order.id if order_type == "shop" else None,
+        shop_order_id=order.id,
         payment_method=payment_method,
         transaction_id=transaction_id,
         amount=amount,
@@ -135,7 +110,13 @@ def create_payment(
     return payment
 
 
-def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=None):
+def verify_payment(
+    payment_id,
+    admin_id,
+    transaction_id=None,
+    verification_note=None,
+    commit=True,
+):
     if (
         isinstance(payment_id, bool)
         or not isinstance(payment_id, int)
@@ -179,7 +160,10 @@ def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=
     payment.paid_at = datetime.now(timezone.utc)
     payment.verified_at = datetime.now(timezone.utc)
 
-    order = payment.print_order or payment.shop_order
+    if payment.print_order_id is not None:
+        raise ValueError("Historical print payments cannot be processed.")
+
+    order = payment.shop_order
 
     if order is None:
         raise ValueError("Associated order not found.")
@@ -189,17 +173,20 @@ def verify_payment(payment_id, admin_id, transaction_id=None, verification_note=
     if payment.shop_order_id is not None:
         deduct_stock_for_order(order.id, commit=False)
 
-    try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        raise
+    if commit:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        notify_payment_status(order, payment)
+    else:
+        db.session.flush()
 
-    notify_payment_status(order, payment)
     return payment
 
 
-def reject_payment(payment_id, admin_id, reason):
+def reject_payment(payment_id, admin_id, reason, commit=True):
     if (
         isinstance(payment_id, bool)
         or not isinstance(payment_id, int)
@@ -230,22 +217,28 @@ def reject_payment(payment_id, admin_id, reason):
     payment.verification_note = reason
     payment.verified_at = datetime.now(timezone.utc)
 
-    order = payment.print_order or payment.shop_order
+    if payment.print_order_id is not None:
+        raise ValueError("Historical print payments cannot be processed.")
+
+    order = payment.shop_order
 
     if order is not None:
         order.payment_status = "failed"
 
-    try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        raise
+    if commit:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        notify_payment_status(order, payment)
+    else:
+        db.session.flush()
 
-    notify_payment_status(order, payment)
     return payment
 
 
-def record_refund(payment_id, admin_id, refund_amount, note=None):
+def record_refund(payment_id, admin_id, refund_amount, note=None, commit=True):
     if (
         isinstance(payment_id, bool)
         or not isinstance(payment_id, int)
@@ -295,7 +288,10 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
     payment.verification_note = note or payment.verification_note
     payment.refunded_at = datetime.now(timezone.utc)
 
-    order = payment.print_order or payment.shop_order
+    if payment.print_order_id is not None:
+        raise ValueError("Historical print payments cannot be processed.")
+
+    order = payment.shop_order
 
     if order is not None:
         order.payment_status = payment.payment_status
@@ -306,11 +302,14 @@ def record_refund(payment_id, admin_id, refund_amount, note=None):
         ):
             restore_stock_for_order(order.id, commit=False)
 
-    try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        raise
+    if commit:
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+        notify_payment_status(order, payment)
+    else:
+        db.session.flush()
 
-    notify_payment_status(order, payment)
     return payment

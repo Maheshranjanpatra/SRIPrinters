@@ -7,48 +7,6 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
   <section class="admin-panel admin-settings-section">
     <div class="admin-settings-heading">
       <div>
-        <h2>Printing prices</h2>
-        <p>Set the prices customers see when placing print orders.</p>
-      </div>
-      <span
-        class="admin-settings-icon"
-        data-icon="printer"
-        aria-hidden="true"
-      ></span>
-    </div>
-
-    <div class="admin-form-grid">
-      <div class="admin-field">
-        <label for="price-bw">Black &amp; white price per page (₹)</label>
-        <input
-          id="price-bw"
-          type="number"
-          name="price_bw_per_page"
-          min="0"
-          step="0.01"
-          value="{{ records.get('price_bw_per_page', '3') }}"
-          required
-        />
-      </div>
-
-      <div class="admin-field">
-        <label for="price-color">Colour price per page (₹)</label>
-        <input
-          id="price-color"
-          type="number"
-          name="price_color_per_page"
-          min="0"
-          step="0.01"
-          value="{{ records.get('price_color_per_page', '10') }}"
-          required
-        />
-      </div>
-    </div>
-  </section>
-
-  <section class="admin-panel admin-settings-section">
-    <div class="admin-settings-heading">
-      <div>
         <h2>Shop information</h2>
         <p>These details are displayed across your public website.</p>
       </div>

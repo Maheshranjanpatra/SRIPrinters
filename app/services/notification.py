@@ -40,7 +40,6 @@ def _format_time(value):
 
 def _order_type_label(order_type):
     labels = {
-        "print": "PRINT",
         "shop": "STATIONERY",
         "stationery": "STATIONERY",
         "service": "SERVICE",
@@ -127,7 +126,6 @@ def _shop_name():
 
 def notify_order_created(order, order_type):
     kind = str(order_type).lower()
-    is_print = kind == "print"
 
     is_store_pickup = (
         getattr(order, "is_store_pickup", False)
@@ -150,47 +148,7 @@ def notify_order_created(order, order_type):
         f"Phone: {_html(getattr(order, 'customer_phone', None))}",
     ]
 
-    if is_print:
-        print_type = str(getattr(order, "print_type", "bw") or "bw").lower()
-
-        if print_type in {"bw", "black_white", "black-and-white"}:
-            print_type = "Black & White"
-        elif print_type == "color":
-            print_type = "Colour"
-        else:
-            print_type = print_type.replace("_", " ").title()
-
-        lines.extend(
-            [
-                "",
-                "🖨️ <b>PRINT DETAILS</b>",
-                f"Print type: {_html(print_type)}",
-                f"Pages: {_html(order.page_count)}",
-                f"Copies: {_html(order.copies)}",
-                f"Sides: {_html(order.sides).title()}",
-                f"Paper size: {_html(order.paper_size)}",
-            ]
-        )
-
-        if order.page_selection == "range":
-            lines.append(
-                f"Selected pages: {order.page_range_start} – {order.page_range_end}"
-            )
-        else:
-            lines.append("Selected pages: All")
-
-        if getattr(order, "instructions", None):
-            lines.append(f"Instructions: {_html(order.instructions, 300)}")
-
-        files = getattr(order, "files", []) or []
-
-        if files:
-            lines.extend(["", "📄 <b>UPLOADED DOCUMENTS</b>"])
-
-            for file in files[:6]:
-                lines.append(f"• {_html(file.original_filename, 100)}")
-
-    elif kind in {"shop", "stationery"}:
+    if kind in {"shop", "stationery"}:
         lines.extend(["", "🛍️ <b>ORDERED ITEMS</b>"])
 
         items = getattr(order, "items", []) or []
@@ -262,8 +220,11 @@ def notify_payment_status(order, payment):
 
     emoji, title = titles.get(status, ("🔔", "PAYMENT UPDATE"))
 
+    if payment.print_order_id is not None:
+        return False
+
     if order is None:
-        order = payment.print_order or payment.shop_order
+        order = payment.shop_order
 
     if order is None:
         order_number = "-"
@@ -274,7 +235,7 @@ def notify_payment_status(order, payment):
         order_number = order.order_number
         customer_name = getattr(order, "customer_name", None)
         customer_phone = getattr(order, "customer_phone", None)
-        order_type = "STATIONERY" if payment.shop_order_id else "PRINT"
+        order_type = "STATIONERY"
 
     try:
         amount = Decimal(str(payment.amount or 0))

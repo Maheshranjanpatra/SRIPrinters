@@ -45,8 +45,5 @@ storage/*
 storage/
 txt
 git.sh
-tests/*
-tests
 uploads
 instance
-print/*

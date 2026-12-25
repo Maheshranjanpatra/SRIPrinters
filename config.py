@@ -117,6 +117,9 @@ class Config:
     ADMIN_LOGIN_WINDOW_SECONDS = env_int("ADMIN_LOGIN_WINDOW_SECONDS", 900)
     ADMIN_LOGIN_BLOCK_SECONDS = env_int("ADMIN_LOGIN_BLOCK_SECONDS", 900)
     ADMIN_LOGIN_VERIFICATION_SECONDS = env_int("ADMIN_LOGIN_VERIFICATION_SECONDS", 300)
+    ADMIN_LOGIN_ATTEMPT_RETENTION_SECONDS = env_int(
+        "ADMIN_LOGIN_ATTEMPT_RETENTION_SECONDS", 604800
+    )
     ADMIN_SESSION_IDLE_MINUTES = env_int("ADMIN_SESSION_IDLE_MINUTES", 60)
     DEBUG = env_bool("FLASK_DEBUG", False)
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
@@ -128,49 +131,19 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # Storage directories
-    PRINT_FILES_FOLDER = env_path("PRINT_FILES_FOLDER", STORAGE_DIR / "print_files")
     PRODUCT_IMAGES_FOLDER = env_path(
         "PRODUCT_IMAGES_FOLDER", STORAGE_DIR / "product_images"
     )
-    TEMPORARY_FOLDER = env_path("TEMPORARY_FOLDER", STORAGE_DIR / "temporary")
 
     # Upload restrictions
     MAX_CONTENT_LENGTH_MB = env_int("MAX_CONTENT_LENGTH_MB", 25)
-    MAX_PRINT_FILE_SIZE_MB = env_int("MAX_PRINT_FILE_SIZE_MB", 25)
-
-    MAX_CONTENT_LENGTH = (
-        (max(MAX_CONTENT_LENGTH_MB, MAX_PRINT_FILE_SIZE_MB) + 1) * 1024 * 1024
-    )
-
-    MAX_PRINT_COPIES = env_int("MAX_PRINT_COPIES", 99)
-
-    ALLOWED_PRINT_EXTENSIONS = tuple(
-        extension.lower()
-        for extension in env_list(
-            "ALLOWED_PRINT_EXTENSIONS",
-            ("pdf", "doc", "docx", "ppt", "pptx", "jpg", "jpeg", "png"),
-        )
-    )
+    MAX_CONTENT_LENGTH = (MAX_CONTENT_LENGTH_MB + 1) * 1024 * 1024
 
     ALLOWED_IMAGE_EXTENSIONS = tuple(
         extension.lower()
         for extension in env_list(
             "ALLOWED_IMAGE_EXTENSIONS", ("jpg", "jpeg", "png", "webp")
         )
-    )
-
-    # Printing settings
-    PRICE_BW_PER_PAGE = env_float("PRICE_BW_PER_PAGE", 3.0)
-    PRICE_COLOR_PER_PAGE = env_float("PRICE_COLOR_PER_PAGE", 10.0)
-    CURRENCY_SYMBOL = os.getenv("CURRENCY_SYMBOL", "₹").strip()
-
-    DEFAULT_PAPER_SIZE = os.getenv("DEFAULT_PAPER_SIZE", "A4").strip()
-    DEFAULT_PRINT_SIDES = os.getenv("DEFAULT_PRINT_SIDES", "single").strip().lower()
-
-    PAPER_SIZES = env_list("PAPER_SIZES", ("A4", "A3", "A5", "Legal", "Letter"))
-
-    PRINT_SIDES = tuple(
-        side.lower() for side in env_list("PRINT_SIDES", ("single", "double"))
     )
 
     # Public shop information is managed through the admin database.
@@ -220,16 +193,9 @@ class Config:
     ORDER_ID_PREFIX = os.getenv("ORDER_ID_PREFIX", "SRI")
     INQUIRY_ID_PREFIX = os.getenv("INQUIRY_ID_PREFIX", "INQ")
     PAYMENT_ID_PREFIX = os.getenv("PAYMENT_ID_PREFIX", "PAY")
-    # File retention
-    PRINT_FILE_RETENTION_HOURS = env_int("PRINT_FILE_RETENTION_HOURS", 72)
-    TEMP_FILE_RETENTION_HOURS = env_int("TEMP_FILE_RETENTION_HOURS", 24)
-    DOCUMENT_CONVERSION_TIMEOUT = env_int("DOCUMENT_CONVERSION_TIMEOUT", 30)
-
     # Pagination
     ADMIN_ITEMS_PER_PAGE = env_int("ADMIN_ITEMS_PER_PAGE", 25)
     PUBLIC_ITEMS_PER_PAGE = env_int("PUBLIC_ITEMS_PER_PAGE", 20)
 
     # Flask
     JSON_SORT_KEYS = False
-    # Payment settings
-    PAYMENT_MODE = os.getenv("PAYMENT_MODE", "disabled").strip().lower()

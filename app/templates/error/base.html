@@ -110,7 +110,7 @@ endblock %} {% block content %}
 
       <p class="error-description">{{ error.description }}</p>
 
-      {% if error.code == 413 %}
+      {% if error.code == 413 and max_upload_mb %}
       <p class="error-extra">
         Maximum upload size: <strong>{{ max_upload_mb }} MB</strong>.
       </p>
@@ -135,14 +135,7 @@ endblock %} {% block content %}
           Homepage
         </a>
 
-        {% if error.code == 413 %}
-        <a
-          class="error-button error-button--secondary"
-          href="{{ url_for('print.print_page') }}"
-        >
-          Return to printing
-        </a>
-        {% elif error.retry %}
+        {% if error.retry %}
         <button
           type="button"
           class="error-button error-button--secondary"

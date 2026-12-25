@@ -1,9 +1,18 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 from sqlalchemy import select
 
 from app.extensions import db
 from app.models.business import BusinessService
 from app.services.order import create_service_order
+from app.services.notification import notify_order_created
 
 services_bp = Blueprint("services", __name__, url_prefix="/services")
 
@@ -34,5 +43,11 @@ def create_service_request():
         flash("Please complete the service request form.", "error")
     except Exception:
         db.session.rollback()
+        current_app.logger.exception("Unexpected service request failure")
         flash("Unable to submit the service request.", "error")
+    else:
+        try:
+            notify_order_created(order, "service")
+        except Exception:
+            current_app.logger.exception("Service request notification failed")
     return redirect(url_for("services.services_page"))

@@ -1,285 +1,57 @@
-{% extends "base.html" %} {% block title %}Privacy Policy | {{
-website_config.get("SHOP_NAME", "SRI Printers") }}{% endblock %} {% block
-page_id %}legal{% endblock %} {% block meta_description %}Read the SRI Printers
-Privacy Policy to understand what information we collect, why we use it, how we
-protect it and how you can contact us about your information.{% endblock %} {%
-block content %} {% set shop_name = website_config.get("SHOP_NAME", "SRI
-Printers") %} {% set shop_address = website_config.get("SHOP_ADDRESS", "") %} {%
-set shop_phone = website_config.get("SHOP_PHONE", "") %} {% set shop_email =
-config.get("SHOP_EMAIL", "") %}
-<section class="container legal-page">
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — SRI Printers{% endblock %}
+{% block page_id %}legal{% endblock %}
+
+{% block content %}
+<div class="container">
   <header class="page-header">
-    <div class="eyebrow-label">YOUR PRIVACY MATTERS</div>
+    <div class="eyebrow-label">LEGAL</div>
     <h1 class="page-title">Privacy Policy</h1>
-    <p class="page-subtitle">
-      This policy explains what information we collect, how we use it and the
-      choices available to you.
-    </p>
-    <p class="legal-updated">Last updated: 23 December 2026</p>
   </header>
-  <article class="surface-card legal-card">
+
+  <section class="surface-card" style="padding:24px">
+    <h2>Stationery cart</h2>
     <p>
-      This Privacy Policy applies to the website and services operated by
-      <strong>{{ shop_name }}</strong>. It explains how we collect, use, store,
-      disclose and protect information when you visit our website, upload a
-      document for printing, place a stationery order or contact us.
-    </p>
-    <h2>1. Information We Collect</h2>
-    <p>The information we collect depends on the service you use.</p>
-    <h3>A. Printing services</h3>
-    <p>
-      When you use our online printing service, you can submit a document
-      without creating an account or entering your name or phone number. We may
-      process:
-    </p>
-    <ul>
-      <li>The document you upload and its original filename.</li>
-      <li>File type, file size and page count.</li>
-      <li>
-        Your printing preferences, including page selection, copies, colour
-        mode, paper size and printing sides.
-      </li>
-      <li>An automatically generated order number and payment reference.</li>
-      <li>Order status, payment status and relevant technical information.</li>
-    </ul>
-    <h3>B. Stationery orders</h3>
-    <p>
-      When you place a stationery order, we collect information needed to
-      prepare and identify your order, including:
-    </p>
-    <ul>
-      <li>Your name and mobile number.</li>
-      <li>Products ordered, quantities, prices and order total.</li>
-      <li>Order number, order status and payment status.</li>
-    </ul>
-    <p>
-      Stationery orders are currently arranged for collection from our shop. We
-      do not currently offer home delivery through the website checkout.
-    </p>
-    <h3>C. Contact and enquiries</h3>
-    <p>
-      If you contact us, we may receive your name and the information you choose
-      to include in your message. If you use our WhatsApp contact option, the
-      website prepares a message and opens WhatsApp. You decide whether to send
-      it.
-    </p>
-    <h3>D. Technical and session information</h3>
-    <p>
-      Our website may process technical information required to operate and
-      secure the service, such as browser requests, session identifiers,
-      security tokens, error information and information associated with your
-      interaction with the website.
+      The stationery cart is stored in your browser. It contains product IDs and
+      quantities used to prepare an estimated total.
     </p>
     <p>
-      Your browser may also store information such as your shopping cart or
-      website preferences, depending on the features you use.
-    </p>
-    <h2>2. How We Use Information</h2>
-    <p>
-      We use information only for purposes connected with operating our website
-      and providing our services, including:
-    </p>
-    <ul>
-      <li>Receiving, validating and processing printing documents.</li>
-      <li>Calculating printing prices and preparing printing orders.</li>
-      <li>Preparing and managing stationery orders.</li>
-      <li>Identifying orders and communicating order status.</li>
-      <li>Recording and verifying payment status.</li>
-      <li>Responding to customer enquiries and complaints.</li>
-      <li>Maintaining website security and preventing misuse.</li>
-      <li>Maintaining business, accounting and transaction records.</li>
-      <li>Meeting applicable legal obligations.</li>
-    </ul>
-    <h2>3. Uploaded Documents and File Retention</h2>
-    <p>
-      Documents uploaded through the printing service are used to prepare and
-      fulfil your printing request.
+      Opening WhatsApp is your choice. The website does not automatically create
+      a stationery order, reserve stock, deduct inventory, or send a Telegram
+      order notification when the WhatsApp message opens.
     </p>
     <p>
-      Uploaded documents may be temporarily stored on our systems while an order
-      is being processed. We use file-retention and cleanup procedures to remove
-      temporary, expired or otherwise eligible files.
+      The current stationery cart does not collect your name or phone number
+      through a website checkout form.
     </p>
+
+    <h2>Service requests</h2>
     <p>
-      We do not provide permanent cloud storage or document backup through the
-      printing service. You should keep your own copy of any document you
-      upload.
+      A service request stores the selected service, a snapshot of its name,
+      your name, phone number, optional email, and request details. The website
+      may send a notification about the submitted request after the database
+      transaction succeeds.
     </p>
+
+    <h2>Contact and WhatsApp</h2>
     <p>
-      Order records and transaction information may be retained separately from
-      uploaded documents for operational, accounting, dispute-resolution or
-      legal purposes.
+      The contact form prepares a WhatsApp message from the details you enter.
+      The website does not automatically store that WhatsApp inquiry in a
+      database record.
     </p>
-    <h2>4. Payments</h2>
+
+    <h2>Payments and document uploads</h2>
     <p>
-      Our current website uses a simulated payment gateway for demonstration and
-      testing purposes. A successful result shown by this simulated gateway is
-      not proof of an actual bank transfer, UPI payment or card transaction.
+      No simulated online payment gateway is currently active. No online
+      document upload or Print Studio workflow is currently available.
     </p>
+
+    <h2>Administrator information</h2>
     <p>
-      Do not enter your real card details, banking passwords, UPI PIN, card PIN
-      or OTP into a demonstration payment page.
+      Administrator sessions and audit records are managed by the website for
+      authorised administration.
     </p>
-    <p>
-      Payment records may include the payment reference, amount, payment method,
-      payment status, verification information and relevant timestamps.
-    </p>
-    <p>
-      If a third-party payment provider is integrated in the future, this policy
-      will be updated to describe the provider and relevant data handling.
-    </p>
-    <h2>5. Cookies, Sessions and Browser Storage</h2>
-    <p>
-      We use session mechanisms and essential browser storage to support website
-      functionality, security and order-related operations.
-    </p>
-    <p>
-      Depending on the features you use, browser storage may also be used for
-      shopping cart information or display preferences.
-    </p>
-    <p>
-      Disabling essential cookies or browser storage may prevent some website
-      features from working correctly. You can manage browser storage through
-      your browser settings.
-    </p>
-    <h2>6. Third-Party Services</h2>
-    <p>
-      Some website operations may involve external service providers. Depending
-      on the features enabled, these may include:
-    </p>
-    <ul>
-      <li>
-        <strong>Google:</strong> Authentication, if Google Sign-In is enabled.
-      </li>
-      <li>
-        <strong>WhatsApp:</strong> Customer communication when you choose to
-        send a message through WhatsApp.
-      </li>
-      <li>
-        <strong>Telegram:</strong> Internal shop notifications about orders and
-        payment or status updates.
-      </li>
-      <li>
-        <strong>Email providers:</strong> Sending relevant business or order
-        communications, where enabled.
-      </li>
-      <li>
-        <strong>Hosting and database providers:</strong> Operating the website
-        and storing the information required for its operation.
-      </li>
-      <li>
-        <strong>Mapping providers:</strong> Supporting location or route
-        calculations if such functionality is enabled.
-      </li>
-    </ul>
-    <p>
-      These providers may process information under their own terms and privacy
-      policies. We aim to share only information reasonably necessary for the
-      relevant service.
-    </p>
-    <h2>7. Sharing of Information</h2>
-    <p>We do not sell your personal information.</p>
-    <p>
-      We may disclose relevant information to service providers who help us
-      operate the website, process orders, maintain systems or communicate with
-      customers.
-    </p>
-    <p>
-      We may also disclose information when required by applicable law, a valid
-      legal request or a competent authority.
-    </p>
-    <h2>8. Data Security</h2>
-    <p>
-      We take reasonable technical and organisational measures intended to
-      protect information against unauthorised access, alteration, disclosure,
-      misuse or loss.
-    </p>
-    <p>
-      However, no website, internet transmission or electronic storage system
-      can be guaranteed to be completely secure. You should avoid uploading
-      highly sensitive documents unless necessary for the requested service.
-    </p>
-    <h2>9. Data Retention</h2>
-    <p>
-      We retain information for only as long as reasonably necessary for the
-      purpose for which it was collected, including order fulfilment, customer
-      support, business records, security and legal obligations.
-    </p>
-    <p>
-      Uploaded print files are intended for temporary processing and are subject
-      to applicable file cleanup procedures. Order and payment records may be
-      retained for longer where required for accounting, legal compliance or
-      dispute resolution.
-    </p>
-    <h2>10. Your Choices and Requests</h2>
-    <p>
-      You may contact us to ask about personal information associated with your
-      orders or enquiries, or to request correction or deletion where
-      applicable.
-    </p>
-    <p>
-      We will consider such requests in accordance with applicable law. We may
-      need to retain certain information where required for completed
-      transactions, accounting, security, legal compliance or dispute
-      resolution.
-    </p>
-    <p>
-      If you have used an external service such as Google or WhatsApp, you may
-      also need to manage information held by that provider through its own
-      settings and processes.
-    </p>
-    <h2>11. Children's Privacy</h2>
-    <p>
-      Our website is not specifically designed to collect personal information
-      from children. If you are a parent or legal guardian and believe a child
-      has provided personal information through our website, please contact us
-      so that we can review the matter.
-    </p>
-    <h2>12. External Links</h2>
-    <p>
-      Our website may contain links to external websites or services. We do not
-      control their content, security or privacy practices. Please review the
-      relevant provider's policies before sharing information with them.
-    </p>
-    <h2>13. Changes to This Policy</h2>
-    <p>
-      We may update this Privacy Policy when our services, technology or legal
-      requirements change. The latest version and its revision date will be
-      published on this page.
-    </p>
-    <h2>14. Contact and Privacy Complaints</h2>
-    <p>
-      For questions, privacy requests or complaints about the handling of
-      information, contact us using the details below.
-    </p>
-    <div class="legal-contact">
-      <p><strong>Business:</strong> {{ shop_name }}</p>
-      {% if shop_address %}
-      <p><strong>Address:</strong> {{ shop_address }}</p>
-      {% endif %} {% if shop_phone %}
-      <p><strong>Phone:</strong> {{ shop_phone }}</p>
-      {% endif %} {% if shop_email %}
-      <p><strong>Email:</strong> {{ shop_email }}</p>
-      {% endif %}
-      <p>
-        <strong>Privacy / Grievance Contact:</strong> [Insert the responsible
-        person's full name and designation.]
-      </p>
-      <p>
-        <strong>Grievance Email:</strong> [Insert a monitored business email
-        address.]
-      </p>
-      <p>
-        You may also use our
-        <a href="{{ url_for('contact.contact_page') }}">Contact page</a>.
-      </p>
-    </div>
-    <p class="legal-note">
-      Please also read our
-      <a href="{{ url_for('legal.terms_conditions') }}"
-        >Terms &amp; Conditions</a
-      >.
-    </p>
-  </article>
-</section>
+  </section>
+</div>
 {% endblock %}

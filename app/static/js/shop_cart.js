@@ -105,6 +105,8 @@
         categoryLabel: product.categoryLabel || "OTHER",
         icon: product.icon || "document",
         image: product.image_url || product.image_path || "",
+        available: product.available !== false,
+        isFeatured: product.is_featured === true,
       }))
       .filter(
         (product) =>
@@ -117,12 +119,16 @@
 
   function getCartItems(products) {
     const cart = readCookie();
+    const productsById = new Map(products.map((product) => [product.id, product]));
+    const clean = {};
 
-    return Object.entries(cart)
+    const items = Object.entries(cart)
       .map(([id, quantity]) => {
-        const product = products.find((item) => item.id === Number(id));
+        const product = productsById.get(Number(id));
 
-        if (!product) return null;
+        if (!product || !product.available) return null;
+
+        clean[String(product.id)] = quantity;
 
         return {
           product_id: product.id,
@@ -132,6 +138,12 @@
         };
       })
       .filter(Boolean);
+
+    if (JSON.stringify(cart) !== JSON.stringify(clean)) {
+      writeCookie(clean);
+    }
+
+    return items;
   }
 
   function formatMoney(value) {

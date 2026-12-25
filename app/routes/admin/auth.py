@@ -36,6 +36,16 @@ def _is_active_admin():
 
 def _login_rate_status(ip_address):
     now = datetime.now(timezone.utc)
+    retention_start = now - timedelta(
+        seconds=int(current_app.config["ADMIN_LOGIN_ATTEMPT_RETENTION_SECONDS"])
+    )
+    db.session.execute(
+        delete(AdminLoginAttempt).where(
+            AdminLoginAttempt.attempted_at < retention_start
+        )
+    )
+    db.session.commit()
+
     window_start = now - timedelta(
         seconds=int(current_app.config["ADMIN_LOGIN_WINDOW_SECONDS"])
     )
@@ -68,7 +78,7 @@ def _login_rate_status(ip_address):
     )
 
 
-def _record_failed_login(ip_address):
+def _record_login_attempt(ip_address):
     db.session.add(AdminLoginAttempt(ip_address=ip_address))
     db.session.commit()
 
@@ -120,7 +130,7 @@ def verify_username():
     if not username_valid:
         session.pop("admin_login_pending_username", None)
         session.pop("admin_login_pending_at", None)
-        _record_failed_login(ip_address)
+        _record_login_attempt(ip_address)
 
         return jsonify(
             {
@@ -131,11 +141,12 @@ def verify_username():
 
     session["admin_login_pending_username"] = configured_username
     session["admin_login_pending_at"] = time.time()
+    _record_login_attempt(ip_address)
 
     return jsonify(
         {
             "ok": True,
-            "account": submitted_username,
+            "account": current_app.config.get("ADMIN_DISPLAY_NAME", "Administrator"),
         }
     ), 200
 
@@ -222,7 +233,7 @@ def authenticate():
     )
 
     if not password_valid or (admin is not None and not admin.is_active):
-        _record_failed_login(ip_address)
+        _record_login_attempt(ip_address)
 
         return jsonify(
             {
@@ -285,88 +296,10 @@ def reset_verification():
     return jsonify({"ok": True}), 200
 
 
-@auth_bp.route("/login", methods=["GET", "POST"])
+@auth_bp.get("/login")
 def login():
-    ip_address = request.remote_addr or "unknown"
-    if request.method == "POST" and _login_rate_status(ip_address):
-        flash("Too many login attempts. Please wait before trying again.", "error")
-        return render_template("admin/login.html"), 429
-
     if _is_active_admin():
         return redirect(url_for("admin_dashboard.dashboard"))
-
-    if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        remember = request.form.get("remember") == "on"
-
-        username = str(current_app.config.get("ADMIN_USERNAME") or "").strip()
-        password_hash = str(current_app.config.get("ADMIN_PASSWORD_HASH") or "").strip()
-        password_plain = str(current_app.config.get("ADMIN_PASSWORD") or "")
-
-        username_valid = bool(username) and hmac.compare_digest(email, username)
-        password_valid = False
-        if username_valid:
-            try:
-                if password_hash:
-                    password_valid = check_password_hash(password_hash, password)
-                elif password_plain:
-                    password_valid = hmac.compare_digest(password, password_plain)
-            except ValueError:
-                current_app.logger.error(
-                    "ADMIN_PASSWORD_HASH is not a valid password hash."
-                )
-                password_valid = False
-
-        admin = (
-            db.session.scalar(select(Admin).where(Admin.email == username))
-            if username
-            else None
-        )
-        if username_valid and password_valid:
-            if admin is None:
-                admin = Admin(
-                    name="Administrator",
-                    email=username,
-                    role="super_admin",
-                    is_active=True,
-                )
-                admin.password_hash = generate_password_hash(
-                    password_plain or secrets.token_urlsafe(32)
-                )
-                db.session.add(admin)
-                db.session.commit()
-
-            if not admin.is_active:
-                _record_failed_login(ip_address)
-                flash("Invalid username or password.", "error")
-                return render_template("admin/login.html"), 401
-
-            session.clear()
-            login_user(admin, remember=remember, fresh=True)
-            session.permanent = True
-            session["admin_last_activity"] = time.time()
-            _clear_failed_logins(ip_address)
-            admin.last_login = datetime.now(timezone.utc)
-            db.session.commit()
-
-            flash("Login successful.", "success")
-
-            next_url = request.args.get("next", "")
-            parsed_url = urlparse(next_url)
-
-            if (
-                not parsed_url.netloc
-                and next_url.startswith("/")
-                and not next_url.startswith("//")
-            ):
-                return redirect(next_url)
-
-            return redirect(url_for("admin_dashboard.dashboard"))
-
-        _record_failed_login(ip_address)
-        flash("Invalid username or password.", "error")
-        return render_template("admin/login.html"), 401
 
     return render_template("admin/login.html")
 

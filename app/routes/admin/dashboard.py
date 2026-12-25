@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -8,13 +8,10 @@ from sqlalchemy import func, literal, or_, select
 
 from app.extensions import db
 from app.models.payment import Payment
-from app.models.print_file import PrintFile
-from app.models.print_order import PrintOrder
-from app.models.product import Product
 from app.models.shop_order import ShopOrder
 from app.models.service_order import ServiceOrder
 from app.services.admin import audit_action
-from app.services.notification import notify_order_status
+from app.services.notification import notify_order_status, notify_payment_status
 from app.services.payment import record_refund, reject_payment, verify_payment
 
 from . import admin_required
@@ -22,13 +19,13 @@ from . import admin_required
 dashboard_bp = Blueprint("admin_dashboard", __name__, url_prefix="/admin")
 
 
-def parse_date(value, default):
+def parse_date(value):
     if not value:
-        return default
+        return None
     try:
         return datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        return default
+        raise ValueError("Enter valid date filters.")
 
 
 def sum_value(statement):
@@ -45,26 +42,6 @@ def paid_revenue(start=None, end=None):
     if end is not None:
         statement = statement.where(paid_at <= end)
     return sum_value(statement)
-
-
-def order_count(model, status=None, start=None, end=None):
-    statement = select(func.count()).select_from(model)
-    if status is not None:
-        statement = statement.where(model.order_status == status)
-    if start is not None:
-        statement = statement.where(model.created_at >= start)
-    if end is not None:
-        statement = statement.where(model.created_at <= end)
-    return db.session.scalar(statement) or 0
-
-
-def status_count(model, status):
-    return (
-        db.session.scalar(
-            select(func.count()).select_from(model).where(model.order_status == status)
-        )
-        or 0
-    )
 
 
 @dashboard_bp.get("/")
@@ -86,21 +63,16 @@ def orders():
     order_type = request.args.get("type", "all").lower()
     order_status = request.args.get("status", "all").lower()
     payment_status = request.args.get("payment", "all").lower()
-    start = parse_date(request.args.get("start"), None)
-    end = parse_date(request.args.get("end"), None)
+    try:
+        start = parse_date(request.args.get("start"))
+        end = parse_date(request.args.get("end"))
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("admin_dashboard.orders"))
 
-    print_select = select(
-        PrintOrder.id.label("id"),
-        literal("print").label("type"),
-        PrintOrder.order_number.label("number"),
-        PrintOrder.customer_name.label("customer"),
-        PrintOrder.customer_phone.label("phone"),
-        PrintOrder.customer_email.label("email"),
-        PrintOrder.created_at.label("created_at"),
-        PrintOrder.total_amount.label("total"),
-        PrintOrder.payment_status.label("payment"),
-        PrintOrder.order_status.label("status"),
-    )
+    if start is not None and end is not None and end < start:
+        flash("The end date cannot be earlier than the start date.", "error")
+        return redirect(url_for("admin_dashboard.orders"))
 
     shop_select = select(
         ShopOrder.id.label("id"),
@@ -128,14 +100,14 @@ def orders():
         ServiceOrder.order_status.label("status"),
     )
 
-    if order_type == "print":
-        combined = print_select.subquery()
-    elif order_type == "stationery":
+    if order_type == "stationery":
         combined = shop_select.subquery()
     elif order_type == "service":
         combined = service_select.subquery()
+    elif order_type == "all":
+        combined = shop_select.union_all(service_select).subquery()
     else:
-        combined = print_select.union_all(shop_select, service_select).subquery()
+        abort(404)
 
     statement = select(combined.c)
 
@@ -159,14 +131,7 @@ def orders():
         statement = statement.where(combined.c.created_at >= start)
 
     if end is not None:
-        statement = statement.where(
-            combined.c.created_at
-            <= end.replace(
-                hour=23,
-                minute=59,
-                second=59,
-            )
-        )
+        statement = statement.where(combined.c.created_at < end + timedelta(days=1))
 
     total = (
         db.session.scalar(select(func.count()).select_from(statement.subquery())) or 0
@@ -212,9 +177,7 @@ def orders():
 def update_order_status(order_type, order_id):
     allowed = {"pending", "confirmed", "processing", "ready", "completed", "cancelled"}
     status = request.form.get("order_status", "").strip().lower()
-    if order_type == "print":
-        order = db.session.get(PrintOrder, order_id)
-    elif order_type == "stationery":
+    if order_type == "stationery":
         order = db.session.get(ShopOrder, order_id)
     elif order_type == "service":
         order = db.session.get(ServiceOrder, order_id)
@@ -251,18 +214,7 @@ def update_order_status(order_type, order_id):
 @dashboard_bp.get("/orders/<string:order_type>/<int:order_id>")
 @admin_required
 def order_detail(order_type, order_id):
-    if order_type == "print":
-        order = db.session.get(PrintOrder, order_id)
-        if order is None:
-            abort(404)
-        files = db.session.scalars(
-            select(PrintFile).where(PrintFile.order_id == order.id)
-        ).all()
-        payment = db.session.scalar(
-            select(Payment).where(Payment.print_order_id == order.id)
-        )
-        items = []
-    elif order_type == "stationery":
+    if order_type == "stationery":
         order = db.session.get(ShopOrder, order_id)
         if order is None:
             abort(404)
@@ -302,12 +254,14 @@ def payment_action(payment_id, action):
                 getattr(current_user, "id"),
                 request.form.get("transaction_id") or None,
                 request.form.get("note") or None,
+                commit=False,
             )
         elif action == "reject":
             reject_payment(
                 payment_id,
                 getattr(current_user, "id"),
                 request.form.get("note") or "Rejected by administrator",
+                commit=False,
             )
         elif action == "refund":
             record_refund(
@@ -315,6 +269,7 @@ def payment_action(payment_id, action):
                 getattr(current_user, "id"),
                 request.form.get("amount"),
                 request.form.get("note") or None,
+                commit=False,
             )
         else:
             raise ValueError("Invalid payment action.")
@@ -326,6 +281,13 @@ def payment_action(payment_id, action):
             getattr(current_user, "id", None),
         )
         db.session.commit()
+        payment = db.session.get(Payment, payment_id)
+        order = payment.shop_order if payment else None
+        if order is not None:
+            try:
+                notify_payment_status(order, payment)
+            except Exception:
+                current_app.logger.exception("Payment notification failed")
         flash("Payment updated.", "success")
     except ValueError as exc:
         db.session.rollback()
@@ -336,17 +298,12 @@ def payment_action(payment_id, action):
         flash("Unable to update payment.", "error")
 
     payment = db.session.get(Payment, payment_id)
-    order = payment.print_order if payment and payment.print_order else None
-    order_type = "print"
-    if payment and payment.shop_order:
-        order = payment.shop_order
-        order_type = "stationery"
-    if order is None:
+    if payment is None or payment.shop_order is None:
         return redirect(url_for("admin_dashboard.orders"))
     return redirect(
         url_for(
             "admin_dashboard.order_detail",
-            order_type=order_type,
-            order_id=order.id,
+            order_type="stationery",
+            order_id=payment.shop_order.id,
         )
     )

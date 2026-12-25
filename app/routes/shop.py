@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, render_template, url_for
 from sqlalchemy import select
 
 from app.extensions import db
+from app.models.category import Category
 from app.models.product import Product
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
@@ -21,7 +22,11 @@ def cart():
 def product_catalogue():
     products = db.session.scalars(
         select(Product)
-        .where(Product.is_active.is_(True))
+        .join(Category)
+        .where(
+            Product.is_active.is_(True),
+            Category.is_active.is_(True),
+        )
         .order_by(Product.name.asc())
     ).all()
 
@@ -29,7 +34,6 @@ def product_catalogue():
 
     for product in products:
         category = product.category
-        inventory = product.inventory_record
 
         result.append(
             {
@@ -47,8 +51,8 @@ def product_catalogue():
                         filename=f"images/items/{product.slug}.webp",
                     )
                 ),
-                "stock": inventory.quantity if inventory is not None else 0,
                 "available": product.is_in_stock,
+                "is_featured": product.is_featured,
             }
         )
 

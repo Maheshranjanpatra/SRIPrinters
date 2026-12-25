@@ -1,296 +1,55 @@
-{% extends "base.html" %} {% block title %}Terms & Conditions | {{
-website_config.get("SHOP_NAME", "SRI Printers") }}{% endblock %} {% block
-page_id %}legal{% endblock %} {% block meta_description %}Read the SRI Printers
-Terms and Conditions covering website use, printing requests, stationery orders,
-payments, collection, cancellations and customer responsibilities.{% endblock %}
-{% block content %} {% set shop_name = website_config.get("SHOP_NAME", "SRI
-Printers") %} {% set shop_address = website_config.get("SHOP_ADDRESS", "") %} {%
-set shop_phone = website_config.get("SHOP_PHONE", "") %} {% set shop_email =
-config.get("SHOP_EMAIL", "") %}
-<section class="container legal-page">
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — SRI Printers{% endblock %}
+{% block page_id %}legal{% endblock %}
+
+{% block content %}
+<div class="container">
   <header class="page-header">
-    <div class="eyebrow-label">PLEASE READ CAREFULLY</div>
-    <h1 class="page-title">Terms &amp; Conditions</h1>
-    <p class="page-subtitle">
-      These terms explain the conditions for using our website and services.
-    </p>
-    <p class="legal-updated">Last updated: 23 December 2026</p>
+    <div class="eyebrow-label">LEGAL</div>
+    <h1 class="page-title">Terms and Conditions</h1>
   </header>
-  <article class="surface-card legal-card">
+
+  <section class="surface-card" style="padding:24px">
+    <h2>Stationery requests</h2>
     <p>
-      Welcome to <strong>{{ shop_name }}</strong>. These Terms &amp; Conditions
-      govern your access to and use of our website and the services made
-      available through it.
+      The stationery cart prepares an estimated total and a WhatsApp message.
+      Opening WhatsApp does not create a website order or reserve inventory.
     </p>
     <p>
-      By accessing or using the website, you agree to these terms. If you do not
-      agree, please do not use the website.
+      Staff confirm item availability, the final amount, and collection
+      arrangements before an order is accepted. The displayed estimate may
+      change after confirmation.
     </p>
-    <h2>1. Services We Provide</h2>
+
+    <h2>Service requests</h2>
     <p>
-      Our website may provide access to information and facilities relating to:
+      A service request records the selected service and the details supplied by
+      the customer. Staff may contact the customer to confirm requirements,
+      applicable documents, availability, and pricing.
     </p>
-    <ul>
-      <li>Document uploading and printing services.</li>
-      <li>Stationery products and shop orders.</li>
-      <li>Information about additional services and assistance.</li>
-      <li>Customer enquiries and communication.</li>
-    </ul>
+
+    <h2>In-person services</h2>
     <p>
-      Service availability, prices, requirements and completion arrangements may
-      vary. Information about a service does not guarantee that the service is
-      available in every situation. Please contact us if you need confirmation.
+      The shop may provide genuine in-person services such as stationery,
+      lamination, PVC card assistance, document assistance, and other services
+      shown by the shop. Availability and final requirements are confirmed by
+      staff.
     </p>
-    <h2>2. Customer Information</h2>
+
+    <h2>Payments</h2>
     <p>
-      You are responsible for providing accurate information wherever the
-      website requests it.
+      The current website does not provide an online payment gateway or
+      automatic invoice generation. Payment arrangements are confirmed by staff
+      where applicable.
     </p>
+
+    <h2>Website use</h2>
     <p>
-      For stationery orders, you must provide a valid name and mobile number so
-      that we can identify your order and contact you when necessary.
+      Use the website only for lawful requests and provide accurate information.
+      The shop may refuse or cancel a request when requirements cannot be
+      verified or fulfilled.
     </p>
-    <p>
-      The online printing service currently allows guest submissions without
-      requiring a customer name or phone number.
-    </p>
-    <h2>3. Product Information and Pricing</h2>
-    <p>
-      We make reasonable efforts to keep product descriptions, images, prices
-      and availability accurate.
-    </p>
-    <p>
-      Product availability and prices may change. The applicable product prices
-      and order total will be shown during the ordering process.
-    </p>
-    <p>
-      If a clear pricing, catalogue or technical error occurs, we may contact
-      you to clarify the order before proceeding. Nothing in this section
-      removes any rights you have under applicable law.
-    </p>
-    <h2>4. Placing and Accepting Orders</h2>
-    <p>
-      When you submit an order, you are requesting that we provide the selected
-      products or services.
-    </p>
-    <p>
-      Submitting an order or receiving an order number does not by itself mean
-      that payment has been received or that the order has been completed.
-    </p>
-    <p>
-      An order may require payment confirmation, stock availability checks or
-      operational confirmation before fulfilment.
-    </p>
-    <p>
-      Please retain your order number for future communication about your order.
-    </p>
-    <h2>5. Printing Services and Uploaded Documents</h2>
-    <p>
-      You are responsible for checking your document and printing selections
-      before submitting a printing request. This includes:
-    </p>
-    <ul>
-      <li>The correct document and file version.</li>
-      <li>Page selection or page range.</li>
-      <li>Number of copies.</li>
-      <li>Colour or black-and-white selection.</li>
-      <li>Paper size and single-sided or double-sided printing selection.</li>
-    </ul>
-    <p>
-      You confirm that you own the document or have the necessary rights and
-      permissions to upload and reproduce it.
-    </p>
-    <p>
-      You must not upload documents that are unlawful, fraudulent, malicious,
-      infringe another person's rights or that we are legally prohibited from
-      processing.
-    </p>
-    <p>
-      We may refuse or cancel a printing request where reasonably necessary for
-      legal, security, technical or operational reasons.
-    </p>
-    <p>
-      Uploaded documents are processed for the purpose of fulfilling your
-      printing request. The printing service is not a permanent document-storage
-      or backup service.
-    </p>
-    <h2>6. Stationery Orders and Collection</h2>
-    <p>
-      Stationery orders placed through the website are currently arranged for
-      collection from our shop.
-    </p>
-    <p>
-      After payment confirmation, you should visit the shop and provide your
-      order number to help us identify your order.
-    </p>
-    {% if shop_address %}
-    <p><strong>Shop address:</strong> {{ shop_address }}</p>
-    {% endif %}
-    <p>
-      Home delivery is not currently offered through the stationery checkout.
-    </p>
-    <p>
-      Collection arrangements may depend on shop hours, stock availability and
-      operational conditions. Please contact us if you need to confirm
-      collection availability.
-    </p>
-    <h2>7. Payments</h2>
-    <p>
-      The amount payable for an order is displayed during the ordering process.
-    </p>
-    <p>
-      An order is considered paid only when the applicable payment process has
-      confirmed the payment status.
-    </p>
-    <p>
-      <strong>Important:</strong> The current website uses a simulated payment
-      gateway. A successful result shown by the demonstration gateway is not an
-      actual bank transfer, UPI payment or card transaction.
-    </p>
-    <p>
-      Do not enter real banking passwords, UPI PINs, card PINs, OTPs or
-      sensitive payment credentials into the demonstration gateway.
-    </p>
-    <p>
-      If a live payment provider is introduced in the future, its applicable
-      payment terms and conditions may also apply.
-    </p>
-    <h2>8. Cancellations, Returns and Refunds</h2>
-    <p>
-      If you need to cancel an order or report a problem, contact us as soon as
-      possible and provide your order number.
-    </p>
-    <p>
-      Cancellation requests will be considered based on the order's processing
-      stage and applicable law.
-    </p>
-    <p>
-      For printing orders, cancellation may not be possible once document
-      processing or physical printing has started.
-    </p>
-    <p>
-      For stationery orders, cancellation or return requests will be considered
-      based on the order status, product condition and applicable consumer
-      protection requirements.
-    </p>
-    <p>
-      Where a refund is approved or legally required, we will arrange it through
-      the applicable payment method or another lawful method. Processing time
-      may depend on the payment method and relevant provider.
-    </p>
-    <p>
-      Nothing in these terms is intended to exclude or reduce any consumer right
-      that cannot legally be excluded or reduced.
-    </p>
-    <h2>9. Customer Responsibilities</h2>
-    <p>You agree not to:</p>
-    <ul>
-      <li>Use the website for unlawful, fraudulent or misleading purposes.</li>
-      <li>Provide false order, contact or payment information.</li>
-      <li>Upload malicious files or attempt to compromise website security.</li>
-      <li>Attempt unauthorised access to accounts, data or systems.</li>
-      <li>
-        Use our services to violate another person's intellectual property or
-        legal rights.
-      </li>
-      <li>Interfere with the normal operation of the website.</li>
-    </ul>
-    <h2>10. Intellectual Property</h2>
-    <p>
-      Unless otherwise stated, the website's original branding, design, text,
-      graphics and other materials belong to {{ shop_name }} or are used with
-      permission.
-    </p>
-    <p>
-      You may not copy, reproduce, distribute or commercially exploit these
-      materials without appropriate authorisation.
-    </p>
-    <p>
-      You remain responsible for the rights and permissions relating to
-      documents or content you submit for printing.
-    </p>
-    <h2>11. Third-Party Services and Links</h2>
-    <p>
-      Some features may rely on third-party services, such as WhatsApp, Google,
-      Telegram, email providers, hosting providers or mapping services.
-    </p>
-    <p>
-      Those services may have their own terms, privacy policies and availability
-      conditions. Your use of those services is subject to their applicable
-      terms.
-    </p>
-    <p>
-      We do not control external websites or independent third-party services.
-    </p>
-    <h2>12. Website Availability</h2>
-    <p>
-      We aim to keep the website available and functional, but uninterrupted
-      access cannot be guaranteed.
-    </p>
-    <p>
-      Maintenance, technical failures, network interruptions, security measures
-      or circumstances beyond our reasonable control may temporarily affect
-      website availability.
-    </p>
-    <h2>13. Responsibility and Legal Rights</h2>
-    <p>We take reasonable care in operating the website and handling orders.</p>
-    <p>
-      To the extent permitted by applicable law, we are not responsible for
-      indirect losses arising from circumstances beyond our reasonable control.
-    </p>
-    <p>
-      Nothing in these terms excludes or limits liability, statutory protections
-      or consumer rights that cannot lawfully be excluded or limited.
-    </p>
-    <h2>14. Privacy</h2>
-    <p>
-      Your use of the website is also subject to our
-      <a href="{{ url_for('legal.privacy_policy') }}">Privacy Policy</a>, which
-      explains how information is collected, used and protected.
-    </p>
-    <h2>15. Changes to These Terms</h2>
-    <p>
-      We may update these terms when our services, operations or legal
-      requirements change.
-    </p>
-    <p>
-      The updated version will be published on this page with a revised date.
-      Changes will apply subject to applicable law.
-    </p>
-    <h2>16. Governing Law and Disputes</h2>
-    <p>These terms are governed by the laws of India.</p>
-    <p>
-      Any dispute will be subject to the jurisdiction of the appropriate courts
-      or consumer dispute-resolution authorities in accordance with applicable
-      Indian law.
-    </p>
-    <h2>17. Contact and Complaints</h2>
-    <p>
-      For order-related questions, complaints or questions about these terms,
-      contact us using the details below.
-    </p>
-    <div class="legal-contact">
-      <p><strong>Business:</strong> {{ shop_name }}</p>
-      {% if shop_address %}
-      <p><strong>Address:</strong> {{ shop_address }}</p>
-      {% endif %} {% if shop_phone %}
-      <p><strong>Phone:</strong> {{ shop_phone }}</p>
-      {% endif %} {% if shop_email %}
-      <p><strong>Email:</strong> {{ shop_email }}</p>
-      {% endif %}
-      <p>
-        <strong>Grievance Contact:</strong> [Insert the responsible person's
-        full name and designation.]
-      </p>
-      <p>
-        <strong>Grievance Email:</strong> [Insert a monitored business email
-        address.]
-      </p>
-      <p>
-        You may also use our
-        <a href="{{ url_for('contact.contact_page') }}">Contact page</a>.
-      </p>
-    </div>
-  </article>
-</section>
+  </section>
+</div>
 {% endblock %}

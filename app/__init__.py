@@ -5,7 +5,7 @@ from flask import Flask, abort, redirect, request, send_file, session, url_for
 from config import Config
 
 from .errors import register_error_handlers
-from .extensions import csrf, db, login_manager, mail, migrate
+from .extensions import csrf, db, login_manager, migrate
 from .routes import register_routes
 
 
@@ -32,13 +32,7 @@ def create_app(config=None):
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
-    storage_directories = (
-        app.config["PRINT_FILES_FOLDER"],
-        app.config["PRODUCT_IMAGES_FOLDER"],
-        app.config["TEMPORARY_FOLDER"],
-    )
-
-    for directory in storage_directories:
+    for directory in (app.config["PRODUCT_IMAGES_FOLDER"],):
         Path(directory).mkdir(parents=True, exist_ok=True)
 
     # Register every model with SQLAlchemy.
@@ -49,8 +43,6 @@ def create_app(config=None):
     login_manager.init_app(app)
     login_manager.session_protection = "basic"
     csrf.init_app(app)
-    mail.init_app(app)
-
     # Keep the admin login as the default for admin-protected routes.
     login_manager.login_view = "auth.login"
     login_manager.login_message_category = "info"
@@ -66,24 +58,9 @@ def create_app(config=None):
     register_routes(app)
     register_error_handlers(app)
 
-    @app.cli.command("cleanup-files")
-    def cleanup_files_command():
-        from app.services.file_cleanup import cleanup_files
-
-        result = cleanup_files()
-        print(
-            "Deleted "
-            f"{result['expired']} expired, "
-            f"{result['abandoned']} abandoned, "
-            f"and {result['orphaned']} orphaned files."
-        )
-
     @app.context_processor
     def inject_website_config():
-        from app.services.settings import (
-            get_numeric_setting,
-            get_website_setting,
-        )
+        from app.services.settings import get_website_setting
 
         website_config = dict(app.config)
 
@@ -106,20 +83,6 @@ def create_app(config=None):
                 setting_key,
                 app.config.get(config_key, ""),
             ) or app.config.get(config_key, "")
-
-        website_config["PRICE_BW_PER_PAGE"] = float(
-            get_numeric_setting(
-                "price_bw_per_page",
-                app.config["PRICE_BW_PER_PAGE"],
-            )
-        )
-
-        website_config["PRICE_COLOR_PER_PAGE"] = float(
-            get_numeric_setting(
-                "price_color_per_page",
-                app.config["PRICE_COLOR_PER_PAGE"],
-            )
-        )
 
         return {"website_config": website_config}
 
@@ -157,7 +120,7 @@ def create_app(config=None):
                     message = get_website_setting(
                         "maintenance_message", "The website is temporarily unavailable."
                     )
-                    abort(503)
+                    abort(503, description=message)
 
         if "admin_last_activity" not in session:
             return None

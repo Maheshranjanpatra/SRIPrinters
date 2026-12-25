@@ -24,9 +24,7 @@
     <button class="admin-btn" type="submit">Update status</button>
   </form>
 </section>
-{% if order_type == 'print' %}
-<section class="admin-panel"><h2>Print specifications</h2><p>{{ order.print_type }} / {{ order.sides }} / {{ order.paper_size }} / {{ order.copies }} copies / {{ order.page_count }} pages</p><p>{{ order.instructions or 'No instructions.' }}</p><h3>Documents</h3>{% for file in files %}<a class="admin-btn secondary" href="{{ url_for('print.download_print_file',file_id=file.id) }}">{{ file.original_filename }}</a>{% else %}<p>No documents.</p>{% endfor %}</section>
-{% elif order_type == 'stationery' %}
+{% if order_type == 'stationery' %}
 <section class="admin-panel"><h2>Stationery items</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>Rs. {{ "%.2f"|format(item.unit_price) }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>{% else %}<tr><td colspan="4">No items.</td></tr>{% endfor %}</tbody></table></div>{% if order.is_store_pickup %}
 <p>
   <strong>Fulfilment:</strong>

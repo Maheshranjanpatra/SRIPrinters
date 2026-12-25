@@ -2,7 +2,7 @@
    SRI Printers - Unified Frontend Engine
    Handles: Pure SVG Icons, Circular Theme Wave, Phi Guides, Navbar Ripples,
             Balanced Footer, Wireframe Skeleton, Global Error Toast,
-            Home, Print Studio, Stationery Shop, Services & Contact Pages.
+            Home, Stationery Shop, Services & Contact Pages.
    Rule: Zero emojis anywhere in code or comments.
    ========================================================================== */
 
@@ -12,6 +12,23 @@
   const CFG = window.SITE_CONFIG;
   const THEME_STORAGE_KEY = "sri_printers_theme_v1";
   const PHI_STORAGE_KEY = "sri_printers_phi_v1";
+
+  function readStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      return false;
+    }
+    return true;
+  }
 
   /* ------------------------------------------------------------------------
      1. GEOMETRIC SVG ICON & FLAT VECTOR ILLUSTRATION LIBRARY
@@ -236,7 +253,7 @@
     const targetLabel = targetTheme === "dark" ? "Dark mode" : "Light mode";
 
     document.documentElement.setAttribute("data-theme", activeTheme);
-    localStorage.setItem(THEME_STORAGE_KEY, activeTheme);
+    writeStorage(THEME_STORAGE_KEY, activeTheme);
 
     const iconMarkup = activeTheme === "dark" ? ICONS.sun : ICONS.moon;
 
@@ -318,17 +335,17 @@
     document.querySelectorAll("[data-phi-toggle]").forEach((btn) => {
       btn.classList.toggle("is-active", enabled);
     });
-    localStorage.setItem(PHI_STORAGE_KEY, enabled ? "1" : "0");
+    writeStorage(PHI_STORAGE_KEY, enabled ? "1" : "0");
   }
 
   function initThemeAndPhi() {
     const savedTheme =
-      localStorage.getItem(THEME_STORAGE_KEY) ||
+      readStorage(THEME_STORAGE_KEY) ||
       document.documentElement.getAttribute("data-theme") ||
       "light";
     applyTheme(savedTheme);
 
-    const savedPhi = localStorage.getItem(PHI_STORAGE_KEY) === "1";
+    const savedPhi = readStorage(PHI_STORAGE_KEY) === "1";
     applyPhiGuides(savedPhi);
 
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
@@ -337,7 +354,7 @@
 
     document.querySelectorAll("[data-phi-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const isCurrentlyActive = localStorage.getItem(PHI_STORAGE_KEY) === "1";
+        const isCurrentlyActive = readStorage(PHI_STORAGE_KEY) === "1";
         applyPhiGuides(!isCurrentlyActive);
       });
     });
@@ -443,39 +460,75 @@
         .join("");
     }
 
+    const whatsappNumber = String(CFG.contact.whatsappNumber || "").replace(
+      /\D/g,
+      "",
+    );
+    const phoneNumber = String(CFG.contact.phoneRaw || "").replace(/\D/g, "");
+    const email = String(CFG.contact.email || "").trim();
+    const instagramUrl = String(CFG.contact.instagramUrl || "").trim();
+    const mapsUrl = String(CFG.contact.mapsUrl || "").trim();
+
+    function validHttpsUrl(value, allowedHosts) {
+      try {
+        const url = new URL(value);
+        return (
+          url.protocol === "https:" &&
+          allowedHosts.includes(url.hostname) &&
+          url.username === "" &&
+          url.password === ""
+        );
+      } catch {
+        return false;
+      }
+    }
+
     const contactOptions = [
       {
         label: "WhatsApp",
         value: CFG.contact.whatsappDisplay,
-        href: `https://wa.me/${CFG.contact.whatsappNumber}`,
+        href:
+          /^\d{10,15}$/.test(whatsappNumber)
+            ? `https://wa.me/${whatsappNumber}`
+            : "",
         icon: "whatsapp",
         tileClass: "contact-tile--whatsapp",
       },
       {
         label: "Email",
         value: CFG.contact.email,
-        href: `mailto:${CFG.contact.email}`,
+        href:
+          /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? `mailto:${email}` : "",
         icon: "mail",
         tileClass: "contact-tile--blue",
       },
       {
         label: "Phone",
         value: CFG.contact.phoneDisplay,
-        href: `tel:${CFG.contact.phoneRaw}`,
+        href: /^\d{10,15}$/.test(phoneNumber) ? `tel:${phoneNumber}` : "",
         icon: "phone",
         tileClass: "contact-tile--blue",
       },
       {
         label: "Instagram",
         value: CFG.contact.instagramHandle,
-        href: CFG.contact.instagramUrl,
+        href: validHttpsUrl(instagramUrl, ["instagram.com", "www.instagram.com"])
+          ? instagramUrl
+          : "",
         icon: "instagram",
         tileClass: "contact-tile--pink",
       },
       {
         label: "Google Maps",
         value: CFG.contact.address,
-        href: CFG.contact.mapsUrl,
+        href: validHttpsUrl(mapsUrl, [
+          "google.com",
+          "www.google.com",
+          "maps.google.com",
+          "maps.app.goo.gl",
+        ])
+          ? mapsUrl
+          : "",
         icon: "mapPin",
         tileClass: "contact-tile--maps",
       },
@@ -483,20 +536,38 @@
 
     const contactList = document.getElementById("footer-contact-list");
     if (contactList) {
-      contactList.innerHTML = contactOptions
-        .map(
-          (item) => `
-          <a href="${item.href}" target="_blank" rel="noopener noreferrer" class="footer-contact-item">
-            <span class="contact-tile ${item.tileClass}" data-icon="${item.icon}"></span>
-            <span class="contact-meta">
-              <span class="contact-meta-label">${item.label}</span>
-              <span class="contact-meta-value">${item.value}</span>
-            </span>
-            <span class="contact-row-arrow" data-icon="arrowRight"></span>
-          </a>
-        `,
-        )
-        .join("");
+      contactList.replaceChildren();
+
+      contactOptions.forEach((item) => {
+        const displayValue = String(item.value || "").trim();
+        if (!displayValue || !item.href) return;
+
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "footer-contact-item";
+
+        const tile = document.createElement("span");
+        tile.className = `contact-tile ${item.tileClass}`;
+        tile.dataset.icon = item.icon;
+
+        const meta = document.createElement("span");
+        meta.className = "contact-meta";
+        const label = document.createElement("span");
+        label.className = "contact-meta-label";
+        label.textContent = item.label;
+        const value = document.createElement("span");
+        value.className = "contact-meta-value";
+        value.textContent = displayValue;
+        meta.append(label, value);
+
+        const arrow = document.createElement("span");
+        arrow.className = "contact-row-arrow";
+        arrow.dataset.icon = "arrowRight";
+        link.append(tile, meta, arrow);
+        contactList.append(link);
+      });
 
       contactList.querySelectorAll(".footer-contact-item").forEach((row) => {
         row.addEventListener("click", (e) => spawnRadialRipple(row, e, "blue"));
@@ -516,15 +587,25 @@
 
     const socialsWrap = document.getElementById("footer-socials");
     if (socialsWrap) {
-      socialsWrap.innerHTML = contactOptions
-        .map(
-          (s) => `
-          <a href="${s.href}" target="_blank" rel="noopener noreferrer" class="social-circle-btn" aria-label="${s.label}" title="${s.label}">
-            <span data-icon="${s.icon}"></span>
-          </a>
-        `,
-        )
-        .join("");
+      socialsWrap.replaceChildren();
+
+      contactOptions.forEach((item) => {
+        const displayValue = String(item.value || "").trim();
+        if (!displayValue || !item.href) return;
+
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "social-circle-btn";
+        link.setAttribute("aria-label", item.label);
+        link.title = item.label;
+
+        const icon = document.createElement("span");
+        icon.dataset.icon = item.icon;
+        link.append(icon);
+        socialsWrap.append(link);
+      });
     }
 
     const copyBrand = document.getElementById("footer-copy-brand");
@@ -568,26 +649,31 @@
      7. GLOBAL SLIDE-FROM-LEFT ERROR NOTIFICATION CONTROLLER
      ------------------------------------------------------------------------ */
   let errorDismissTimer = null;
+  let errorExitTimer = null;
+  let errorFaceMarkup = null;
+
+  const successFaceMarkup = `
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9 9.5h.01M15 9.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  `;
 
   window.showErrorToast = function (typeOrTitle, customMessage, options = {}) {
     const toast = document.getElementById("global-error-toast");
     const titleEl = document.getElementById("error-toast-title");
     const msgEl = document.getElementById("error-toast-message");
     const progressEl = document.getElementById("error-progress-fill");
-    const oversizeAction = document.getElementById("print-oversize-send-btn");
 
     if (!toast || !titleEl || !msgEl) return;
 
     const faceIcon = toast.querySelector(".error-face-circle");
 
-    if (faceIcon && options.variant === "success") {
-      faceIcon.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M9 9.5h.01M15 9.5h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      `;
+    if (faceIcon) {
+      if (errorFaceMarkup === null) errorFaceMarkup = faceIcon.innerHTML;
+      faceIcon.innerHTML =
+        options.variant === "success" ? successFaceMarkup : errorFaceMarkup;
     }
 
     const preset = CFG.errors[typeOrTitle];
@@ -603,18 +689,18 @@
     titleEl.textContent = title;
     msgEl.textContent = message;
 
-    if (oversizeAction) {
-      oversizeAction.hidden = true;
-      oversizeAction.disabled = false;
-      oversizeAction.classList.remove("is-launching", "is-dots");
-    }
-
     if (errorDismissTimer) {
       clearTimeout(errorDismissTimer);
       errorDismissTimer = null;
     }
 
+    if (errorExitTimer) {
+      clearTimeout(errorExitTimer);
+      errorExitTimer = null;
+    }
+
     toast.hidden = false;
+    toast.setAttribute("aria-hidden", "false");
     toast.classList.remove("is-visible", "is-exiting");
     void toast.offsetWidth;
 
@@ -645,7 +731,6 @@
 
   function dismissErrorToast() {
     const toast = document.getElementById("global-error-toast");
-    const oversizeAction = document.getElementById("print-oversize-send-btn");
 
     if (!toast) return;
 
@@ -654,29 +739,22 @@
       errorDismissTimer = null;
     }
 
+    if (errorExitTimer) {
+      clearTimeout(errorExitTimer);
+      errorExitTimer = null;
+    }
+
     toast.classList.remove("is-visible");
     toast.classList.add("is-exiting");
 
-    window.setTimeout(() => {
+    errorExitTimer = window.setTimeout(() => {
       if (!toast.classList.contains("is-visible")) {
         toast.hidden = true;
-
-        if (oversizeAction) {
-          oversizeAction.hidden = true;
-        }
+        toast.setAttribute("aria-hidden", "true");
+        toast.classList.remove("is-exiting");
       }
+      errorExitTimer = null;
     }, 340);
-  }
-
-  function dismissErrorToast() {
-    const toast = document.getElementById("global-error-toast");
-    if (!toast) return;
-    if (errorDismissTimer) {
-      clearTimeout(errorDismissTimer);
-      errorDismissTimer = null;
-    }
-    toast.classList.remove("is-visible");
-    toast.classList.add("is-exiting");
   }
 
   function initErrorToast() {
@@ -824,18 +902,6 @@
         },
       ];
 
-      const skeleton = `
-        <div class="fib-skeleton" aria-hidden="true">
-          <span class="fib-skeleton-label"></span>
-          <div class="fib-skeleton-content">
-            <span class="fib-skeleton-line fib-line-long"></span>
-            <span class="fib-skeleton-line fib-line-medium"></span>
-            <span class="fib-skeleton-line fib-line-short"></span>
-          </div>
-          <span class="fib-skeleton-media"></span>
-        </div>
-      `;
-
       const renderSlot = (slot, index, animate = false) => {
         const ads = getAds(slot.key);
         const element = slot.element;
@@ -843,10 +909,13 @@
         if (!element) return;
 
         if (!ads.length) {
-          element.innerHTML = skeleton;
+          element.replaceChildren();
+          element.hidden = true;
           element.removeAttribute("data-has-ad");
           return;
         }
+
+        element.hidden = false;
 
         const ad = ads[index % ads.length];
         const image = escapeAdValue(ad.image.trim());
@@ -974,874 +1043,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. PRINT STUDIO PAGE (UPLOAD PROGRESS, OPTIONS & MORPHING PAY BUTTON)
+     12. CONTACT PAGE & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH
      ------------------------------------------------------------------------ */
-  function initPrintPage() {
-    if (document.body.getAttribute("data-page") !== "print") return;
-    const paymentStatus = new URLSearchParams(window.location.search).get(
-      "payment",
-    );
-
-    if (paymentStatus === "success") {
-      window.showErrorToast(
-        "Payment successful",
-        "Your print request has been received.",
-        { variant: "success" },
-      );
-
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    const pCfg = CFG.print;
-    document.getElementById("print-eyebrow").textContent = pCfg.eyebrow;
-    document.getElementById("print-title").textContent = pCfg.title;
-    document.getElementById("print-subtitle").textContent = pCfg.subtitle;
-    document.getElementById("accepted-formats-pill").textContent =
-      `Accepted formats: ${pCfg.acceptedExtensions.join(", ")}`;
-    document.getElementById("summary-delivery-note").textContent =
-      pCfg.deliveryNote;
-
-    const stepsGrid = document.getElementById("print-steps-grid");
-    if (stepsGrid) {
-      stepsGrid.innerHTML = pCfg.steps
-        .map(
-          (s) => `
-          <article class="surface-card step-card">
-            <div class="step-num-circle">${s.step}</div>
-            <h3 class="step-card-title">${s.title}</h3>
-            <p class="step-card-desc">${s.description}</p>
-          </article>
-        `,
-        )
-        .join("");
-    }
-
-    const state = {
-      pendingFile: null,
-      uploadedDoc: null,
-      colorMode: "bw",
-      sides: "single",
-      copies: 1,
-      paymentSubmitting: false,
-      uploadInProgress: false,
-      uploadRequest: null,
-      uploadSequence: 0,
-      oversizedFile: null,
-      sendingOversizedFile: false,
-    };
-
-    const uploadZone = document.getElementById("upload-zone-card");
-    const fileInput = document.getElementById("doc-file-input");
-    const chooseBtn = document.getElementById("choose-file-btn");
-
-    const progCard = document.getElementById("upload-progress-card");
-    const progFilename = document.getElementById("up-prog-filename");
-    const progStats = document.getElementById("up-prog-filestats");
-    const statusText = document.getElementById("up-status-text");
-    const percentText = document.getElementById("up-percent-text");
-    const progressFill = document.getElementById("up-progress-fill");
-    const warningStrip = document.getElementById("up-warning-strip");
-    const startUploadBtn = document.getElementById("start-upload-btn");
-
-    const oversizeSendBtn = document.getElementById("print-oversize-send-btn");
-    const oversizeMailbox = document.getElementById("print-oversize-mailbox");
-
-    const previewCard = document.getElementById("doc-preview-card");
-    const previewName = document.getElementById("preview-doc-name");
-    const previewMeta = document.getElementById("preview-doc-meta");
-    const removeDocBtn = document.getElementById("remove-doc-btn");
-    const pageSelectArea = document.getElementById("page-select-area");
-    const allPagesCheckbox = document.getElementById("print-all-pages");
-    const customPageRange = document.getElementById("custom-page-range");
-    const rangeStartInput = document.getElementById("page-range-start");
-    const rangeEndInput = document.getElementById("page-range-end");
-    const rangeError = document.getElementById("page-range-error");
-    const optionsWrapper = document.getElementById("print-options-wrapper");
-
-    const sumEmpty = document.getElementById("summary-empty-box");
-    const sumDetails = document.getElementById("summary-details");
-    const sumDocName = document.getElementById("sum-doc-name");
-    const sumPages = document.getElementById("sum-pages");
-    const sumColor = document.getElementById("sum-color");
-    const sumSides = document.getElementById("sum-sides");
-    const sumCopies = document.getElementById("sum-copies");
-    const sumTotal = document.getElementById("sum-total-price");
-
-    const payBtn = document.getElementById("proceed-pay-btn");
-    const payCaption = document.getElementById("pay-status-caption");
-
-    fileInput.setAttribute(
-      "accept",
-      pCfg.acceptedExtensions.map((ext) => `.${ext}`).join(","),
-    );
-
-    function formatSize(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-
-    function resetUploadProgressUI() {
-      statusText.textContent = "Ready to upload";
-      percentText.textContent = "0%";
-      progressFill.style.width = "0%";
-      progressFill.className = "up-fill";
-      warningStrip.classList.remove("is-collapsed");
-
-      startUploadBtn.hidden = true;
-      startUploadBtn.disabled = false;
-      startUploadBtn.className = "up-action-btn";
-      startUploadBtn.innerHTML = `<span>Retry upload</span>`;
-    }
-
-    function handleIncomingFile(file) {
-      if (!file) return;
-
-      if (state.oversizedFile) {
-        dismissErrorToast();
-      }
-
-      clearUploadedDocument();
-
-      const ext = file.name.split(".").pop().toLowerCase();
-      const maxBytes = Number(pCfg.maxFileSizeMB) * 1024 * 1024;
-
-      if (file.size > maxBytes) {
-        state.oversizedFile = file;
-
-        window.showErrorToast(
-          "File too large",
-          `${file.name} is ${formatSize(file.size)}. The online print upload limit is ${pCfg.maxFileSizeMB} MB. Send it through WhatsApp instead.`,
-          { sticky: true },
-        );
-
-        if (oversizeSendBtn) {
-          oversizeSendBtn.hidden = false;
-        }
-
-        return;
-      }
-
-      if (!pCfg.acceptedExtensions.includes(ext)) {
-        window.showErrorToast(
-          "Unsupported file",
-          `The .${ext} format is not supported. Accepted formats: ${pCfg.acceptedExtensions.join(", ")}.`,
-        );
-        return;
-      }
-
-      if (file.size <= 0) {
-        window.showErrorToast(
-          "Empty file",
-          "The selected document is empty. Choose another file.",
-        );
-        return;
-      }
-
-      state.pendingFile = {
-        file,
-        name: file.name,
-        sizeText: formatSize(file.size),
-      };
-
-      previewCard.hidden = true;
-      optionsWrapper.classList.remove("is-expanded");
-      sumEmpty.hidden = false;
-      sumDetails.hidden = true;
-      payBtn.disabled = true;
-
-      progFilename.textContent = file.name;
-      progStats.textContent = `${state.pendingFile.sizeText} · Uploading automatically`;
-
-      resetUploadProgressUI();
-
-      progCard.hidden = false;
-      progCard.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-
-      window.requestAnimationFrame(() => {
-        if (state.pendingFile && state.pendingFile.file === file) {
-          runRealUpload();
-        }
-      });
-    }
-
-    function runRealUpload() {
-      if (!state.pendingFile || state.uploadInProgress) return;
-
-      resetUploadProgressUI();
-
-      state.uploadInProgress = true;
-
-      const uploadId = ++state.uploadSequence;
-
-      startUploadBtn.hidden = true;
-      startUploadBtn.disabled = true;
-
-      startUploadBtn.classList.add("is-uploading");
-      startUploadBtn.innerHTML = `<span>Uploading document...</span>`;
-
-      statusText.textContent = "Uploading";
-      progressFill.classList.add("is-active");
-
-      const formData = new FormData();
-      formData.append("document", state.pendingFile.file);
-
-      const xhr = new XMLHttpRequest();
-
-      xhr.open("POST", "/print/api/upload");
-
-      xhr.setRequestHeader(
-        "X-CSRFToken",
-        document.querySelector('meta[name="csrf-token"]')?.content || "",
-      );
-
-      xhr.upload.addEventListener("progress", (event) => {
-        if (uploadId !== state.uploadSequence) return;
-        if (!event.lengthComputable) return;
-
-        const percent = Math.min(
-          95,
-          Math.round((event.loaded / event.total) * 100),
-        );
-
-        percentText.textContent = `${percent}%`;
-        progressFill.style.width = `${percent}%`;
-
-        if (percent < 35) {
-          statusText.textContent = "Uploading";
-        } else if (percent < 75) {
-          statusText.textContent = "Transferring";
-        } else {
-          statusText.textContent = "Processing document";
-        }
-      });
-
-      xhr.addEventListener("load", () => {
-        if (uploadId !== state.uploadSequence) return;
-
-        state.uploadRequest = null;
-        state.uploadInProgress = false;
-
-        let data;
-
-        try {
-          data = JSON.parse(xhr.responseText);
-        } catch {
-          handleUploadError("The server returned an invalid response.");
-          return;
-        }
-
-        if (data.redirect) {
-          window.location.assign(data.redirect);
-          return;
-        }
-
-        if (xhr.status < 200 || xhr.status >= 300 || !data.success) {
-          handleUploadError(data.message || "Unable to upload your document.");
-          return;
-        }
-
-        percentText.textContent = "100%";
-        progressFill.style.width = "100%";
-
-        progressFill.classList.remove("is-active");
-        progressFill.classList.add("is-success");
-
-        statusText.textContent = "Upload complete";
-        warningStrip.classList.add("is-collapsed");
-
-        progStats.textContent = `${formatSize(data.file_size)} · Upload complete`;
-
-        finalizeUploadedDocument(data);
-      });
-
-      xhr.addEventListener("error", () => {
-        if (uploadId !== state.uploadSequence) return;
-
-        state.uploadRequest = null;
-        state.uploadInProgress = false;
-
-        handleUploadError("Network error while uploading your document.");
-      });
-
-      state.uploadRequest = xhr;
-      xhr.send(formData);
-    }
-
-    function handleUploadError(message) {
-      state.uploadInProgress = false;
-      state.uploadRequest = null;
-
-      resetUploadProgressUI();
-
-      statusText.textContent = "Upload failed";
-      progressFill.classList.add("is-failed");
-
-      progStats.textContent = `${state.pendingFile?.sizeText || ""} · Upload failed`;
-
-      startUploadBtn.hidden = false;
-      startUploadBtn.disabled = false;
-      startUploadBtn.className = "up-action-btn is-failed";
-      startUploadBtn.innerHTML = `<span>Retry upload</span>`;
-
-      window.showErrorToast("Upload failed", message);
-    }
-
-    function sendOversizedFile() {
-      const file = state.oversizedFile;
-
-      if (
-        !file ||
-        state.sendingOversizedFile ||
-        !oversizeSendBtn ||
-        !oversizeMailbox
-      ) {
-        return;
-      }
-
-      const whatsappNumber = String(CFG.contact.whatsappNumber || "").replace(
-        /\D/g,
-        "",
-      );
-
-      const message = [
-        `Hello ${CFG.brand.name},`,
-        "I want to place a print order.",
-        `File: ${file.name}`,
-        `Size: ${formatSize(file.size)}`,
-        "This document is larger than the website's online upload limit.",
-        "Please help me arrange printing. If the document was not attached automatically, I will attach it in this chat.",
-      ].join("\n");
-
-      const whatsappUrl = whatsappNumber
-        ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
-        : "";
-
-      let sharePromise = null;
-
-      try {
-        if (
-          typeof navigator.share === "function" &&
-          typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [file] })
-        ) {
-          sharePromise = navigator.share({
-            files: [file],
-            title: `Print request - ${file.name}`,
-            text: message,
-          });
-        }
-      } catch (error) {
-        console.warn("File sharing is unavailable:", error);
-      }
-
-      let fallbackWindow = null;
-
-      if (!sharePromise) {
-        if (!whatsappUrl) {
-          window.showErrorToast(
-            "WhatsApp unavailable",
-            "The shop WhatsApp number has not been configured. Please contact the shop.",
-          );
-          return;
-        }
-
-        fallbackWindow = window.open("about:blank", "_blank");
-
-        if (fallbackWindow) {
-          fallbackWindow.opener = null;
-        }
-      }
-
-      state.sendingOversizedFile = true;
-
-      oversizeSendBtn.disabled = true;
-      oversizeSendBtn.classList.add("is-launching", "is-dots");
-
-      let animationFinished = false;
-      let shareResult = sharePromise ? null : "fallback";
-      let navigationHandled = false;
-
-      function finishSending() {
-        if (!animationFinished || navigationHandled) return;
-        if (sharePromise && shareResult === null) return;
-
-        navigationHandled = true;
-
-        state.sendingOversizedFile = false;
-
-        oversizeSendBtn.disabled = false;
-        oversizeSendBtn.classList.remove("is-launching", "is-dots");
-
-        oversizeMailbox.classList.remove("is-gliding", "is-zooming");
-
-        if (sharePromise) {
-          if (shareResult === "shared") {
-            dismissErrorToast();
-            return;
-          }
-
-          if (shareResult === "cancelled") {
-            return;
-          }
-
-          if (shareResult === "failed") {
-            if (whatsappUrl) {
-              dismissErrorToast();
-              window.location.assign(whatsappUrl);
-            } else {
-              window.showErrorToast(
-                "Unable to share the file",
-                "File sharing failed, and the shop WhatsApp number is not configured.",
-              );
-            }
-
-            return;
-          }
-        }
-
-        dismissErrorToast();
-
-        if (fallbackWindow && !fallbackWindow.closed) {
-          fallbackWindow.location.href = whatsappUrl;
-        } else {
-          window.location.assign(whatsappUrl);
-        }
-      }
-
-      window.setTimeout(() => {
-        oversizeSendBtn.classList.remove("is-dots");
-        oversizeMailbox.classList.add("is-gliding");
-
-        window.setTimeout(() => {
-          oversizeMailbox.classList.remove("is-gliding");
-          oversizeMailbox.classList.add("is-zooming");
-
-          window.setTimeout(() => {
-            oversizeMailbox.classList.remove("is-zooming");
-
-            animationFinished = true;
-            finishSending();
-          }, 520);
-        }, 360);
-      }, 950);
-
-      if (sharePromise) {
-        Promise.resolve(sharePromise)
-          .then(() => {
-            shareResult = "shared";
-            finishSending();
-          })
-          .catch((error) => {
-            shareResult =
-              error && error.name === "AbortError" ? "cancelled" : "failed";
-
-            finishSending();
-          });
-      }
-    }
-
-    function finalizeUploadedDocument(uploadData) {
-      state.uploadedDoc = {
-        name: uploadData.filename,
-        sizeText: formatSize(uploadData.file_size),
-        pages: Number(uploadData.page_count),
-        uploadToken: uploadData.upload_token,
-      };
-
-      previewName.textContent = state.uploadedDoc.name;
-      previewMeta.textContent = `${state.uploadedDoc.pages} ${state.uploadedDoc.pages === 1 ? "page" : "pages"} · ${state.uploadedDoc.sizeText}`;
-
-      if (state.uploadedDoc.pages > 1) {
-        pageSelectArea.hidden = false;
-
-        allPagesCheckbox.checked = true;
-        customPageRange.hidden = true;
-
-        rangeStartInput.min = "0";
-        rangeStartInput.max = String(state.uploadedDoc.pages);
-        rangeStartInput.value = "0";
-
-        rangeEndInput.min = "1";
-        rangeEndInput.max = String(state.uploadedDoc.pages);
-        rangeEndInput.value = String(state.uploadedDoc.pages);
-
-        rangeError.hidden = true;
-        rangeError.textContent = "";
-      } else {
-        pageSelectArea.hidden = true;
-      }
-
-      previewCard.hidden = false;
-      optionsWrapper.classList.add("is-expanded");
-      payBtn.disabled = false;
-
-      updateOrderSummary();
-    }
-
-    function clearUploadedDocument() {
-      const uploadToken = state.uploadedDoc?.uploadToken;
-
-      state.uploadSequence += 1;
-
-      if (
-        state.uploadRequest &&
-        state.uploadRequest.readyState !== XMLHttpRequest.DONE
-      ) {
-        state.uploadRequest.abort();
-      }
-
-      state.uploadRequest = null;
-      state.uploadInProgress = false;
-
-      if (uploadToken) {
-        fetch("/print/api/upload/cancel", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken":
-              document.querySelector('meta[name="csrf-token"]')?.content || "",
-          },
-          body: JSON.stringify({
-            upload_token: uploadToken,
-          }),
-        }).catch(() => {});
-      }
-
-      state.pendingFile = null;
-      state.uploadedDoc = null;
-      state.oversizedFile = null;
-      state.sendingOversizedFile = false;
-
-      fileInput.value = "";
-
-      progCard.hidden = true;
-      previewCard.hidden = true;
-
-      optionsWrapper.classList.remove("is-expanded");
-
-      pageSelectArea.hidden = true;
-      allPagesCheckbox.checked = true;
-      customPageRange.hidden = true;
-      rangeStartInput.value = "0";
-      rangeEndInput.value = "1";
-      rangeError.hidden = true;
-      rangeError.textContent = "";
-
-      sumEmpty.hidden = false;
-      sumDetails.hidden = true;
-
-      payBtn.disabled = true;
-      payCaption.textContent = "";
-
-      resetUploadProgressUI();
-
-      if (oversizeSendBtn) {
-        oversizeSendBtn.hidden = true;
-        oversizeSendBtn.disabled = false;
-        oversizeSendBtn.classList.remove("is-launching", "is-dots");
-      }
-
-      if (oversizeMailbox) {
-        oversizeMailbox.classList.remove("is-gliding", "is-zooming");
-      }
-    }
-
-    function updateOrderSummary() {
-      if (!state.uploadedDoc) return;
-
-      sumEmpty.hidden = true;
-      sumDetails.hidden = false;
-
-      const totalPages = state.uploadedDoc.pages;
-      const isAllPages = allPagesCheckbox.checked;
-
-      let pageCount = totalPages;
-      let rangeStart = null;
-      let rangeEnd = null;
-      let validSelection = true;
-
-      if (!isAllPages) {
-        rangeStart = Number(rangeStartInput.value);
-        rangeEnd = Number(rangeEndInput.value);
-
-        validSelection =
-          rangeStartInput.value.trim() !== "" &&
-          rangeEndInput.value.trim() !== "" &&
-          Number.isInteger(rangeStart) &&
-          Number.isInteger(rangeEnd) &&
-          rangeStart >= 0 &&
-          rangeEnd > rangeStart &&
-          rangeEnd <= totalPages;
-
-        if (validSelection) {
-          pageCount = rangeEnd - rangeStart;
-        }
-      }
-
-      rangeError.hidden = isAllPages || validSelection;
-
-      if (!isAllPages && !validSelection) {
-        rangeError.textContent = `Enter a valid range. Start must be 0 or greater, end must be greater than start and cannot exceed ${totalPages}.`;
-      }
-
-      const rate =
-        state.colorMode === "color"
-          ? pCfg.pricing.colorPerPage
-          : pCfg.pricing.bwPerPage;
-
-      const total = pageCount * rate * state.copies;
-
-      sumDocName.textContent = state.uploadedDoc.name;
-
-      sumPages.textContent = isAllPages
-        ? `All (${totalPages})`
-        : validSelection
-          ? `${rangeStart} to ${rangeEnd} (${pageCount} pages)`
-          : "Invalid range";
-
-      sumColor.textContent =
-        state.colorMode === "color" ? "Colour" : "Black and white";
-
-      sumSides.textContent =
-        state.sides === "double" ? "Double-sided" : "Single-sided";
-
-      sumCopies.textContent = String(state.copies);
-
-      sumTotal.textContent = validSelection
-        ? `${pCfg.pricing.currencySymbol}${Number(total).toFixed(2)}`
-        : "—";
-
-      payBtn.disabled = !validSelection || state.paymentSubmitting;
-    }
-
-    /* Page Range Selection */
-    allPagesCheckbox.addEventListener("change", () => {
-      customPageRange.hidden = allPagesCheckbox.checked;
-      rangeError.hidden = true;
-      updateOrderSummary();
-    });
-
-    rangeStartInput.addEventListener("input", updateOrderSummary);
-    rangeEndInput.addEventListener("input", updateOrderSummary);
-
-    /* Drag & Drop + File Picker Events */
-    chooseBtn.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleIncomingFile(e.target.files[0]);
-      }
-    });
-
-    ["dragenter", "dragover"].forEach((evt) => {
-      uploadZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        uploadZone.classList.add("is-dragover");
-      });
-    });
-
-    ["dragleave", "drop"].forEach((evt) => {
-      uploadZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        uploadZone.classList.remove("is-dragover");
-      });
-    });
-
-    uploadZone.addEventListener("drop", (e) => {
-      const file =
-        e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) handleIncomingFile(file);
-    });
-
-    startUploadBtn.addEventListener("click", runRealUpload);
-
-    if (oversizeSendBtn) {
-      oversizeSendBtn.addEventListener("click", sendOversizedFile);
-    }
-
-    removeDocBtn.addEventListener("click", clearUploadedDocument);
-    /* Option Toggles & Copies Stepper */
-    document
-      .querySelectorAll("#color-mode-group .option-toggle-btn")
-      .forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document
-            .querySelectorAll("#color-mode-group .option-toggle-btn")
-            .forEach((b) => b.classList.remove("is-active"));
-          btn.classList.add("is-active");
-          state.colorMode = btn.getAttribute("data-color");
-          updateOrderSummary();
-        });
-      });
-
-    document
-      .querySelectorAll("#sides-group .option-toggle-btn")
-      .forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document
-            .querySelectorAll("#sides-group .option-toggle-btn")
-            .forEach((b) => b.classList.remove("is-active"));
-          btn.classList.add("is-active");
-          state.sides = btn.getAttribute("data-sides");
-          updateOrderSummary();
-        });
-      });
-
-    const copiesMinus = document.getElementById("copies-minus-btn");
-    const copiesPlus = document.getElementById("copies-plus-btn");
-    const copiesVal = document.getElementById("copies-value");
-
-    const syncCopies = () => {
-      copiesVal.textContent = String(state.copies);
-      copiesMinus.disabled = state.copies <= 1;
-      copiesPlus.disabled = state.copies >= pCfg.maxCopies;
-      updateOrderSummary();
-    };
-
-    copiesMinus.addEventListener("click", () => {
-      if (state.copies > 1) {
-        state.copies -= 1;
-        syncCopies();
-      }
-    });
-
-    copiesPlus.addEventListener("click", () => {
-      if (state.copies < pCfg.maxCopies) {
-        state.copies += 1;
-        syncCopies();
-      }
-    });
-
-    /* Morphing Proceed to Pay Button Sequence */
-
-    /* Morphing Proceed to Pay Button Sequence */
-
-    const payFaceWrap = payBtn.querySelector(".pay-face-wrap");
-
-    function buildOutcomeFaceSvg(isSuccess) {
-      const mouthPath = isSuccess
-        ? "M8.5 14.5c1 1.5 2.2 2.2 3.5 2.2s2.5-.7 3.5-2.2"
-        : "M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2";
-
-      return `
-        <svg class="pay-face-svg" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle class="pay-face-head" cx="12" cy="12" r="10"
-                  transform="rotate(-90 12 12)"></circle>
-          <circle class="pay-face-eye" cx="9" cy="9.5" r="1.1"
-                  fill="currentColor" stroke="none"></circle>
-          <circle class="pay-face-eye" cx="15" cy="9.5" r="1.1"
-                  fill="currentColor" stroke="none"></circle>
-          <path class="pay-face-mouth" d="${mouthPath}"></path>
-        </svg>
-      `;
-    }
-
-    function resetPayButton() {
-      payBtn.className = "morph-pay-btn";
-      payFaceWrap.innerHTML = "";
-      payCaption.textContent = "";
-      payCaption.className = "pay-status-caption";
-      payBtn.disabled = !state.uploadedDoc;
-      state.paymentSubmitting = false;
-    }
-
-    async function startPrintPayment() {
-      if (
-        !state.uploadedDoc ||
-        !state.uploadedDoc.uploadToken ||
-        state.paymentSubmitting
-      ) {
-        return;
-      }
-
-      state.paymentSubmitting = true;
-      payBtn.disabled = true;
-
-      payBtn.className = "morph-pay-btn is-circle is-loading";
-      payFaceWrap.innerHTML = "";
-      payCaption.textContent = "Preparing your print order...";
-      payCaption.className = "pay-status-caption is-visible";
-
-      try {
-        const csrfToken =
-          document.querySelector('meta[name="csrf-token"]')?.content || "";
-
-        const response = await fetch("/print/api/orders", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken,
-          },
-          body: JSON.stringify({
-            upload_token: state.uploadedDoc.uploadToken,
-            page_selection: allPagesCheckbox.checked ? "all" : "range",
-            page_range_start: allPagesCheckbox.checked
-              ? null
-              : Number(rangeStartInput.value),
-            page_range_end: allPagesCheckbox.checked
-              ? null
-              : Number(rangeEndInput.value),
-            print_type: state.colorMode,
-            sides: state.sides,
-            copies: state.copies,
-          }),
-        });
-
-        const data = await response.json();
-
-        if (data.redirect) {
-          window.location.assign(data.redirect);
-          return;
-        }
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || data.error || "Unable to create your print order.",
-          );
-        }
-
-        if (!data.payment_url) {
-          throw new Error("Payment page URL was not returned.");
-        }
-
-        payBtn.className = "morph-pay-btn is-circle is-success";
-        payFaceWrap.innerHTML = buildOutcomeFaceSvg(true);
-
-        payCaption.textContent = "Order prepared. Redirecting to payment...";
-        payCaption.className = "pay-status-caption is-visible";
-
-        window.setTimeout(() => {
-          window.location.assign(data.payment_url);
-        }, 650);
-      } catch (error) {
-        console.error("Print order error:", error);
-
-        payBtn.className = "morph-pay-btn is-circle is-failed";
-        payFaceWrap.innerHTML = buildOutcomeFaceSvg(false);
-
-        payCaption.textContent =
-          error.message || "Order failed. Please try again.";
-
-        payCaption.className = "pay-status-caption is-visible is-error";
-
-        window.showErrorToast("payment");
-
-        window.setTimeout(resetPayButton, 2200);
-      }
-    }
-
-    payBtn.addEventListener("click", startPrintPayment);
-  }
-
-  /* ------------------------------------------------------------------------
-     10. STATIONERY SHOP PAGE (SKELETON, 61.8/38.2 SEARCH/SORT & CART)
-     ------------------------------------------------------------------------ */
-
   function initShopPage() {
     if (document.body.getAttribute("data-page") !== "shop") return;
 
@@ -1984,6 +1187,8 @@
         products.sort((a, b) => b.price - a.price);
       } else if (state.sort === "name-asc") {
         products.sort((a, b) => a.title.localeCompare(b.title));
+      } else if (state.sort === "featured") {
+        products.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
       }
 
       if (!products.length) {
@@ -2005,8 +1210,18 @@
               ? escapeHTML(imagePath)
               : "";
 
-          const controls =
-            qty === 0
+          const controls = !product.available
+            ? `
+                <button
+                  type="button"
+                  class="add-to-cart-btn"
+                  disabled
+                  aria-disabled="true"
+                >
+                  <span>Unavailable</span>
+                </button>
+              `
+            : qty === 0
               ? `
                 <button
                   type="button"
@@ -2215,101 +1430,6 @@
       });
   }
 
-  /* ------------------------------------------------------------------------
-     11. SERVICES CATALOG PAGE HYDRATION
-     ------------------------------------------------------------------------ */
-  function initServicesPage() {
-    if (document.body.getAttribute("data-page") !== "services") return;
-
-    const sp = CFG.servicesPage;
-    const eyebrow = document.getElementById("services-page-eyebrow");
-    const title = document.getElementById("services-page-title");
-    const subtitle = document.getElementById("services-page-subtitle");
-    const stack = document.getElementById("services-catalog-stack");
-
-    if (!sp || !stack) return;
-
-    if (eyebrow) eyebrow.textContent = sp.eyebrow;
-    if (title) title.textContent = sp.title;
-    if (subtitle) subtitle.textContent = sp.subtitle;
-
-    const escapeHTML = (value) =>
-      String(value ?? "").replace(
-        /[&<>"']/g,
-        (character) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[character],
-      );
-
-    stack.innerHTML = (sp.catalog || [])
-      .map((srv, idx) => {
-        const icon = /^[A-Za-z][A-Za-z0-9]*$/.test(srv.icon || "")
-          ? srv.icon
-          : "grid";
-
-        const href =
-          typeof srv.ctaHref === "string" && /^\/(?!\/)/.test(srv.ctaHref)
-            ? srv.ctaHref
-            : "/contact/";
-
-        const highlights = Array.isArray(srv.highlights) ? srv.highlights : [];
-
-        const asideCaption = srv.asideCaption || srv.turnaround || "";
-
-        return `
-             <article
-               class="surface-card service-detail-card reveal-up"
-               style="transition-delay: ${idx * 0.08}s;"
-             >
-               <div class="service-detail-main">
-                 <div class="service-code-row">
-                   <span class="service-code-pill">${escapeHTML(srv.code)}</span>
-                   ${
-                     asideCaption
-                       ? `<span class="service-turnaround-badge">${escapeHTML(asideCaption)}</span>`
-                       : ""
-                   }
-                 </div>
-
-                 <h2 class="service-detail-title">${escapeHTML(srv.title)}</h2>
-                 <p class="service-detail-summary">${escapeHTML(srv.summary)}</p>
-
-                 <ul class="service-highlights-list">
-                   ${highlights
-                     .map(
-                       (point) => `
-                         <li>
-                           <span data-icon="check" aria-hidden="true"></span>
-                           <span>${escapeHTML(point)}</span>
-                         </li>
-                       `,
-                     )
-                     .join("")}
-                 </ul>
-
-                 <a href="${href}" class="btn-primary" data-ripple-white>
-                   <span>${escapeHTML(srv.ctaLabel || "Get assistance")}</span>
-                   <span class="btn-arrow" data-icon="arrowRight" aria-hidden="true"></span>
-                 </a>
-               </div>
-
-               <div class="service-detail-aside">
-                 <span data-icon="${icon}" aria-hidden="true"></span>
-               </div>
-             </article>
-           `;
-      })
-      .join("");
-  }
-
-  /* ------------------------------------------------------------------------
-     12. CONTACT PAGE & FORWARD-ZOOM MAILBOX WHATSAPP LAUNCH
-     ------------------------------------------------------------------------ */
   function initContactPage() {
     if (document.body.getAttribute("data-page") !== "contact") return;
 
@@ -2337,15 +1457,22 @@
       cCfg.sidebar.directLabel;
     document.getElementById("sidebar-wa-number").textContent =
       CFG.contact.whatsappDisplay;
-    document.getElementById("sidebar-response-note").textContent =
-      CFG.contact.responseTimeNote;
+    const responseNote = document.getElementById("sidebar-response-note");
+    if (responseNote) responseNote.hidden = true;
 
     const directWaLink = document.getElementById("sidebar-direct-wa");
-    if (directWaLink) {
+    const whatsappNumber = String(CFG.contact.whatsappNumber || "").replace(
+      /\D/g,
+      "",
+    );
+    if (directWaLink && /^\d{10,15}$/.test(whatsappNumber)) {
       directWaLink.setAttribute(
         "href",
-        `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`,
+        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`,
       );
+    } else if (directWaLink) {
+      directWaLink.removeAttribute("href");
+      directWaLink.setAttribute("aria-disabled", "true");
     }
 
     let selectedInquiry = cCfg.inquiryTypes[0].id;
@@ -2395,6 +1522,26 @@
         return;
       }
 
+      if (!/^\d{10,15}$/.test(whatsappNumber)) {
+        window.showErrorToast(
+          "WhatsApp unavailable",
+          "The shop WhatsApp number is not configured. Please contact the shop directly.",
+        );
+        return;
+      }
+
+      const whatsappWindow = window.open("about:blank", "_blank");
+
+      if (!whatsappWindow) {
+        window.showErrorToast(
+          "Popup blocked",
+          "Your browser blocked the WhatsApp window. Please allow pop-ups and try again.",
+        );
+        return;
+      }
+
+      whatsappWindow.opener = null;
+
       /* Phase 1: Soft ice-blue state + 3 bouncing dots wave */
       launchBtn.classList.add("is-launching", "is-dots");
 
@@ -2411,8 +1558,8 @@
           /* Phase 4: Open pre-filled WhatsApp tab & reset form cleanly */
           setTimeout(() => {
             const formatted = `Hello ${CFG.brand.name},\nInquiry Type: ${selectedInquiry}\nName: ${userName}\nDetails: ${userMsg}`;
-            const waUrl = `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(formatted)}`;
-            window.open(waUrl, "_blank", "noopener,noreferrer");
+            const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formatted)}`;
+            whatsappWindow.location.href = waUrl;
 
             launchBtn.classList.remove("is-launching", "is-dots");
             flyingMailbox.classList.remove("is-gliding", "is-zooming");
@@ -2444,9 +1591,7 @@
       initNavbar();
       initFooter();
       initHomePage();
-      initPrintPage();
       initShopPage();
-      initServicesPage();
       initContactPage();
       initErrorToast();
 

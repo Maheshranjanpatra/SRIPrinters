@@ -1,5 +1,4 @@
 import re
-from decimal import Decimal, InvalidOperation
 from urllib.parse import urlparse
 
 from flask import (
@@ -20,18 +19,6 @@ from app.services.admin import audit_action
 from . import admin_required
 
 settings_bp = Blueprint("admin_settings", __name__, url_prefix="/admin")
-
-
-def parse_decimal(value, name):
-    try:
-        amount = Decimal(str(value))
-    except (InvalidOperation, TypeError, ValueError):
-        raise ValueError(f"Enter a valid {name}.")
-
-    if not amount.is_finite() or amount < 0:
-        raise ValueError(f"{name} cannot be negative or invalid.")
-
-    return amount.quantize(Decimal("0.01"))
 
 
 def normalize_phone(value, field_name):
@@ -213,26 +200,6 @@ def settings():
                 "Google Maps",
             )
 
-            numeric_keys = (
-                "price_bw_per_page",
-                "price_color_per_page",
-            )
-
-            for key in numeric_keys:
-                if key in request.form:
-                    raw_value = request.form.get(key, "")
-                else:
-                    raw_value = existing_or_default(
-                        key,
-                        current_app.config[
-                            "PRICE_BW_PER_PAGE"
-                            if key == "price_bw_per_page"
-                            else "PRICE_COLOR_PER_PAGE"
-                        ],
-                    )
-
-                values[key] = str(parse_decimal(raw_value, key))
-
             for key, value in values.items():
                 save_setting(key, value)
 
@@ -279,14 +246,14 @@ def settings():
                 "settings_updated",
                 "settings",
                 None,
-                "Shop information and printing prices updated",
+                "Shop information updated",
                 getattr(current_user, "id", None),
             )
 
             db.session.commit()
             flash("Shop settings saved successfully.", "success")
 
-        except (ValueError, InvalidOperation) as exc:
+        except ValueError as exc:
             db.session.rollback()
             flash(str(exc), "error")
 
@@ -305,8 +272,6 @@ def settings():
         "shop_instagram_url": current_app.config.get("SHOP_INSTAGRAM_URL", ""),
         "shop_address": current_app.config.get("SHOP_ADDRESS", ""),
         "shop_map_url": current_app.config.get("SHOP_MAP_URL", ""),
-        "price_bw_per_page": str(current_app.config.get("PRICE_BW_PER_PAGE", 3)),
-        "price_color_per_page": str(current_app.config.get("PRICE_COLOR_PER_PAGE", 10)),
     }
 
     stored_settings = {
