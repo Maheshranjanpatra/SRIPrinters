@@ -8,7 +8,6 @@
   </header>
 
   <div class="phi-grid-major-minor">
-    <!-- Left 61.8% Inquiry Form -->
     <form
       class="surface-card contact-form-card reveal-up"
       id="contact-whatsapp-form"
@@ -18,6 +17,27 @@
       <div>
         <span class="option-group-label">Inquiry Type</span>
         <div class="inquiry-grid" id="inquiry-type-grid"></div>
+      </div>
+
+      <div class="form-field-group" id="service-enquiry-field" hidden>
+        <label class="form-field-label" for="service-enquiry-select">
+          Which service are you enquiring about?
+        </label>
+
+        <select
+          class="form-input"
+          id="service-enquiry-select"
+          name="service_slug"
+        >
+          <option value="">Select a service</option>
+
+          {% for service in contact_services %}
+          <option
+                value="{{ service.slug }}"
+                {{ 'selected' if service.slug == selected_service_slug else '' }}
+              >{{ service.name }}</option>
+          {% endfor %}
+        </select>
       </div>
 
       <div
@@ -35,6 +55,7 @@
           for="contact-name-input"
           id="contact-name-label"
         ></label>
+
         <input
           type="text"
           class="form-input"
@@ -64,6 +85,7 @@
           for="contact-message-input"
           id="contact-message-label"
         ></label>
+
         <textarea
           class="form-textarea"
           id="contact-message-input"
@@ -97,7 +119,6 @@
       </button>
     </form>
 
-    <!-- Right 38.2% Info Sidebar -->
     <aside
       class="contact-info-sidebar reveal-up"
       style="transition-delay: 0.1s"
@@ -108,6 +129,7 @@
           data-icon="chat"
           aria-hidden="true"
         ></span>
+
         <h2 class="sidebar-heading" id="sidebar-heading"></h2>
       </div>
 
@@ -125,10 +147,12 @@
           data-icon="whatsapp"
           aria-hidden="true"
         ></span>
+
         <span class="sidebar-wa-text">
           <span class="sidebar-wa-title" id="sidebar-wa-title"></span>
           <span class="sidebar-wa-sub" id="sidebar-wa-number"></span>
         </span>
+
         <span
           class="contact-row-arrow"
           data-icon="arrowRight"

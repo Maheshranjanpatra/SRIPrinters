@@ -487,18 +487,16 @@
       {
         label: "WhatsApp",
         value: CFG.contact.whatsappDisplay,
-        href:
-          /^\d{10,15}$/.test(whatsappNumber)
-            ? `https://wa.me/${whatsappNumber}`
-            : "",
+        href: /^\d{10,15}$/.test(whatsappNumber)
+          ? `https://wa.me/${whatsappNumber}`
+          : "",
         icon: "whatsapp",
         tileClass: "contact-tile--whatsapp",
       },
       {
         label: "Email",
         value: CFG.contact.email,
-        href:
-          /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? `mailto:${email}` : "",
+        href: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? `mailto:${email}` : "",
         icon: "mail",
         tileClass: "contact-tile--blue",
       },
@@ -512,7 +510,10 @@
       {
         label: "Instagram",
         value: CFG.contact.instagramHandle,
-        href: validHttpsUrl(instagramUrl, ["instagram.com", "www.instagram.com"])
+        href: validHttpsUrl(instagramUrl, [
+          "instagram.com",
+          "www.instagram.com",
+        ])
           ? instagramUrl
           : "",
         icon: "instagram",
@@ -806,7 +807,7 @@
 
     if (showcase) {
       const sc = h.hero.showcase;
-      const adSlots = sc.adSlots || {};
+      const ads = Array.isArray(sc.ads) ? sc.ads : [];
       const servicesHref = h.hero.primaryCta.href;
 
       showcase.innerHTML = `
@@ -870,19 +871,26 @@
               "'": "&#39;",
             })[character],
         );
-
-      const getAds = (key) => {
-        const items = Array.isArray(adSlots[key]) ? adSlots[key] : [];
-
-        return items.filter((item) => {
-          return (
-            item &&
-            typeof item.image === "string" &&
-            /^(\/(?!\/)|https?:\/\/)/i.test(item.image.trim())
-          );
-        });
+      
+      const validAds = ads.filter((item) => {
+        return (
+          item &&
+          typeof item.image === "string" &&
+          /^(\/(?!\/)|https?:\/\/)/i.test(item.image.trim())
+        );
+      });
+      
+      const shuffleAds = (items) => {
+        const shuffled = [...items];
+      
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+      
+        return shuffled;
       };
-
+      
       const slots = [
         {
           key: "primary",
@@ -901,35 +909,33 @@
           element: showcase.querySelector('[data-ad-slot="smallest"]'),
         },
       ];
-
-      const renderSlot = (slot, index, animate = false) => {
-        const ads = getAds(slot.key);
+      
+      const renderSlot = (slot, ad, animate = false) => {
         const element = slot.element;
-
+      
         if (!element) return;
-
-        if (!ads.length) {
+      
+        if (!ad) {
           element.replaceChildren();
           element.hidden = true;
           element.removeAttribute("data-has-ad");
           return;
         }
-
+      
         element.hidden = false;
-
-        const ad = ads[index % ads.length];
+      
         const image = escapeAdValue(ad.image.trim());
         const title = escapeAdValue(ad.title);
         const description = escapeAdValue(ad.description);
         const alt = escapeAdValue(ad.alt || ad.title || "Advertisement");
         const rawHref = String(ad.href || "").trim();
-
+      
         const internalLink =
           rawHref.startsWith("/") && !rawHref.startsWith("//");
         const externalLink = /^https?:\/\//i.test(rawHref);
         const safeHref =
           internalLink || externalLink ? escapeAdValue(rawHref) : "";
-
+      
         const openingTag = safeHref
           ? `<a
               class="fib-ad-link"
@@ -937,19 +943,19 @@
               ${externalLink ? 'target="_blank" rel="noopener noreferrer"' : ""}
             >`
           : `<div class="fib-ad-link">`;
-
+      
         const closingTag = safeHref ? "</a>" : "</div>";
-
+      
         const caption =
           title || description
             ? `
-            <div class="fib-ad-caption">
-              ${title ? `<strong>${title}</strong>` : ""}
-              ${description ? `<span>${description}</span>` : ""}
-            </div>
-          `
+              <div class="fib-ad-caption">
+                ${title ? `<strong>${title}</strong>` : ""}
+                ${description ? `<span>${description}</span>` : ""}
+              </div>
+            `
             : "";
-
+      
         element.innerHTML = `
           ${openingTag}
             <img
@@ -962,34 +968,33 @@
             ${caption}
           ${closingTag}
         `;
-
+      
         element.setAttribute("data-has-ad", "true");
-
+      
         if (animate) {
           element.classList.remove("fib-ad-changing");
           void element.offsetWidth;
           element.classList.add("fib-ad-changing");
         }
       };
-
-      let currentAd = 0;
-
+      
       const renderAds = (animate = false) => {
-        slots.forEach((slot) => {
-          const ads = getAds(slot.key);
-          renderSlot(slot, currentAd, animate && ads.length > 1);
+        const selectedAds = shuffleAds(validAds).slice(0, slots.length);
+      
+        slots.forEach((slot, index) => {
+          renderSlot(slot, selectedAds[index], animate);
         });
       };
-
+      
       renderAds();
-
-      const hasMultipleAds = slots.some((slot) => getAds(slot.key).length > 1);
-
+      
+      const hasMoreAds = validAds.length > slots.length;
+      
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-
-      if (hasMultipleAds && !reducedMotion) {
+      
+      if (hasMoreAds && !reducedMotion) {
         window.setInterval(() => {
           if (
             document.hidden ||
@@ -998,8 +1003,7 @@
           ) {
             return;
           }
-
-          currentAd += 1;
+      
           renderAds(true);
         }, 6000);
       }
@@ -1475,8 +1479,52 @@
       directWaLink.setAttribute("aria-disabled", "true");
     }
 
-    let selectedInquiry = cCfg.inquiryTypes[0].id;
+    const serviceInquiryField = document.getElementById(
+      "service-enquiry-field",
+    );
+    const serviceSelect = document.getElementById("service-enquiry-select");
+
+    let selectedInquiry = serviceSelect?.value
+      ? "Service Enquiry"
+      : cCfg.inquiryTypes[0].id;
+
     const inquiryGrid = document.getElementById("inquiry-type-grid");
+
+    inquiryGrid.innerHTML = cCfg.inquiryTypes
+      .map(
+        (t) => `
+      <button
+        type="button"
+        class="inquiry-type-btn ${t.id === selectedInquiry ? "is-active" : ""}"
+        data-inquiry="${t.id}"
+      >
+        <span data-icon="${t.icon}"></span>
+        <span>${t.label}</span>
+      </button>
+    `,
+      )
+      .join("");
+
+    const updateServiceInquiryField = () => {
+      if (serviceInquiryField) {
+        serviceInquiryField.hidden = selectedInquiry !== "Service Enquiry";
+      }
+    };
+
+    inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inquiryGrid
+          .querySelectorAll(".inquiry-type-btn")
+          .forEach((button) => button.classList.remove("is-active"));
+
+        btn.classList.add("is-active");
+        selectedInquiry = btn.getAttribute("data-inquiry");
+        updateServiceInquiryField();
+      });
+    });
+
+    updateServiceInquiryField();
+    // const inquiryGrid = document.getElementById("inquiry-type-grid");
 
     inquiryGrid.innerHTML = cCfg.inquiryTypes
       .map(
@@ -1507,6 +1555,26 @@
     const nameInput = document.getElementById("contact-name-input");
     const signedInName = (form.dataset.customerName || "").trim();
     const msgInput = document.getElementById("contact-message-input");
+    let generatedServicePrompt = "";
+
+    const updateServicePrompt = () => {
+      if (selectedInquiry !== "Service Enquiry" || !serviceSelect?.value) {
+        return;
+      }
+
+      const serviceName =
+        serviceSelect.selectedOptions[0]?.textContent.trim() || "";
+
+      const suggestedMessage = `I would like to enquire about ${serviceName}. Please share details about availability, required documents and charges.`;
+
+      if (!msgInput.value.trim() || msgInput.value === generatedServicePrompt) {
+        msgInput.value = suggestedMessage;
+        generatedServicePrompt = suggestedMessage;
+      }
+    };
+
+    updateServicePrompt();
+    serviceSelect?.addEventListener("change", updateServicePrompt);
     const launchBtn = document.getElementById("whatsapp-launch-btn");
     const flyingMailbox = document.getElementById("flying-mailbox");
 
@@ -1516,6 +1584,19 @@
 
       const userName = signedInName || nameInput.value.trim();
       const userMsg = msgInput.value.trim();
+
+      if (selectedInquiry === "Service Enquiry" && !serviceSelect?.value) {
+        window.showErrorToast(
+          "Service required",
+          "Please select the service you want to enquire about.",
+        );
+        return;
+      }
+
+      const serviceName =
+        selectedInquiry === "Service Enquiry"
+          ? serviceSelect.selectedOptions[0].textContent.trim()
+          : "";
 
       if (!userName || !userMsg) {
         window.showErrorToast("validation");
@@ -1557,7 +1638,9 @@
 
           /* Phase 4: Open pre-filled WhatsApp tab & reset form cleanly */
           setTimeout(() => {
-            const formatted = `Hello ${CFG.brand.name},\nInquiry Type: ${selectedInquiry}\nName: ${userName}\nDetails: ${userMsg}`;
+            const serviceLine = serviceName ? `Service: ${serviceName}\n` : "";
+
+            const formatted = `Hello ${CFG.brand.name},\nInquiry Type: ${selectedInquiry}\n${serviceLine}Name: ${userName}\nDetails: ${userMsg}`;
             const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formatted)}`;
             whatsappWindow.location.href = waUrl;
 

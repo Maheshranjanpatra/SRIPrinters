@@ -32,7 +32,9 @@
 .service-detail-card:hover {
   transform: translateY(-4px);
   border-color: var(--color-primary);
-  box-shadow: var(--shadow-md), 0 0 24px rgba(49, 92, 235, 0.35);
+  box-shadow:
+    var(--shadow-md),
+    0 0 24px rgba(49, 92, 235, 0.35);
 }
 
 [data-theme="dark"] .service-detail-card:hover {
@@ -128,4 +130,23 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--color-text-secondary);
+}
+.service-enquiry-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: var(--space-sm);
+  color: var(--color-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.service-enquiry-link:hover {
+  text-decoration: underline;
+}
+
+.service-enquiry-link svg {
+  width: 15px;
+  height: 15px;
 }

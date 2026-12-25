@@ -67,9 +67,16 @@
             aria-hidden="true"
           ></span>
         </a>
+        <a
+          href="{{ url_for('contact.contact_page', service=service.slug) }}"
+          class="service-enquiry-link"
+        >
+          Enquire about this service
+          <span data-icon="arrowRight" aria-hidden="true"></span>
+        </a>
         {% else %}
         <a
-          href="{{ url_for('contact.contact_page') }}"
+          href="{{ url_for('contact.contact_page', service=service.slug) }}"
           class="btn-primary"
           data-ripple-white
         >

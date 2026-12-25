@@ -7,7 +7,7 @@
 
 .inquiry-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
 }
 
@@ -40,12 +40,12 @@
 .inquiry-type-btn.is-active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   box-shadow: var(--shadow-sm);
 }
 
 [data-theme="dark"] .inquiry-type-btn.is-active {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -53,6 +53,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+#service-enquiry-field[hidden] {
+  display: none;
 }
 
 .form-field-label {
@@ -70,7 +73,10 @@
   background-color: var(--color-bg);
   font-size: 0.94rem;
   outline: none;
-  transition: border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
 .form-textarea {
@@ -99,7 +105,7 @@
   height: 52px;
   border-radius: var(--radius-pill);
   background-color: var(--color-primary);
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 0.98rem;
   font-weight: 700;
   display: flex;
@@ -112,7 +118,7 @@
 }
 
 [data-theme="dark"] .whatsapp-launch-btn:not(.is-launching) {
-  color: #0B1220;
+  color: #0b1220;
   box-shadow: var(--neon-primary);
 }
 
@@ -194,13 +200,17 @@
 .flying-mailbox.is-gliding {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1.12);
-  transition: transform 0.34s var(--ease-smooth), opacity 0.18s ease;
+  transition:
+    transform 0.34s var(--ease-smooth),
+    opacity 0.18s ease;
 }
 
 .flying-mailbox.is-zooming {
   opacity: 0;
   transform: translate(-50%, -50%) scale(4.8);
-  transition: transform 0.54s cubic-bezier(0.2, 0.88, 0.32, 1), opacity 0.48s ease;
+  transition:
+    transform 0.54s cubic-bezier(0.2, 0.88, 0.32, 1),
+    opacity 0.48s ease;
 }
 
 /* Right 38.2% Info Sidebar */

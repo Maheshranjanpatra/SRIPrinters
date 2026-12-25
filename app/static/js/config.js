@@ -169,20 +169,57 @@ window.SITE_CONFIG = {
     primaryCta: { label: "Explore services", href: "/services/" },
     secondaryCta: { label: "Talk to us", href: "/contact/" },
     showcase: {
-      adSlots: {
-        primary: [
-              // {
-          //   image: "/static/images/ads/ad-02.webp",
-          //   alt: "Stationery collection",
-          //   title: "Stationery Essentials",
-          //   description: "Explore our stationery collection.",
-          //   href: "/stationery/",
-          // },
-        ],
-        upper: [],
-        lower: [],
-        smallest: [],
-      },
+      ads: [
+        {
+          image: "/static/images/ads/ad1.webp",
+          alt: "PAN Card application assistance",
+          title: "PAN Card",
+          description: "Application, correction and reprint assistance.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad2.webp",
+          alt: "PVC card printing",
+          title: "PVC Card",
+          description: "Durable PVC card printing.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad3.webp",
+          alt: "Driving licence assistance",
+          title: "Driving Licence",
+          description: "Application and renewal assistance.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad4.webp",
+          alt: "Insurance assistance",
+          title: "Insurance",
+          description: "Policy assistance and online support.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad5.webp",
+          alt: "Money transfer service",
+          title: "Money Transfer",
+          description: "Convenient money transfer assistance.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad6.webp",
+          alt: "Voter card assistance",
+          title: "Voter Card",
+          description: "Application and correction assistance.",
+          href: "/services/",
+        },
+        {
+          image: "/static/images/ads/ad7.webp",
+          alt: "Scholarship application assistance",
+          title: "Scholarship Application",
+          description: "Online application and document assistance.",
+          href: "/services/",
+        },
+      ],
     },
   },
 
@@ -262,6 +299,7 @@ window.SITE_CONFIG = {
       "Select an inquiry type, share a few details, and launch a pre-filled WhatsApp message straight to our desk.",
     inquiryTypes: [
       { id: "Bulk Order", label: "Bulk Order", icon: "store" },
+      { id: "Service Enquiry", label: "Service Enquiry", icon: "chat" },
       { id: "Complaint", label: "Complaint", icon: "alert" },
       { id: "Other Inquiry", label: "Other Inquiry", icon: "chat" },
     ],
