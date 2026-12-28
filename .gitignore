@@ -3,6 +3,7 @@
 .venv/
 venv/
 env/
+.vercel/
 
 # Python
 __pycache__/
