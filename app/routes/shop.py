@@ -1,8 +1,9 @@
+
 from flask import Blueprint, jsonify, render_template, url_for
 from sqlalchemy import select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
-from app.models.category import Category
 from app.models.product import Product
 from app.utils.images import media_url
 
@@ -23,40 +24,44 @@ def cart():
 def product_catalogue():
     products = db.session.scalars(
         select(Product)
-        .join(Category)
-        .where(
-            Product.is_active.is_(True),
-            Category.is_active.is_(True),
-        )
+        .options(joinedload(Product.category))
+        .where(Product.is_active.is_(True))
         .order_by(Product.name.asc())
-    ).all()
+    ).unique().all()
 
     result = []
 
     for product in products:
         category = product.category
 
-        result.append(
-            {
-                "id": product.id,
-                "title": product.name,
-                "description": product.description or "",
-                "price": float(product.price),
-                "category": category.slug if category else "other",
-                "categoryLabel": category.name if category else "OTHER",
-                "icon": "document",
-                "image_url": (
-                    media_url(
-                        product.image_path
-                        or url_for(
-                            "static",
-                            filename=f"images/items/{product.slug}.webp",
-                        )
-                    )
-                ),
-                "available": product.in_stock,
-                "is_featured": product.is_featured,
-            }
+        image_path = (
+            product.image_path
+            or url_for(
+                "static",
+                filename=f"images/items/{product.slug}.webp",
+            )
         )
 
-    return jsonify({"success": True, "products": result})
+        result.append({
+            "id": product.id,
+            "title": product.name,
+            "description": product.description or "",
+            "price": float(product.price),
+            "category": category.slug if category else "other",
+            "categoryLabel": category.name if category else "OTHER",
+            "icon": "document",
+            "image_url": media_url(image_path),
+            "available": product.in_stock,
+            "is_featured": product.is_featured,
+        })
+
+    response = jsonify({
+        "success": True,
+        "products": result,
+    })
+
+    response.headers["Cache-Control"] = (
+        "no-store, no-cache, must-revalidate, max-age=0"
+    )
+
+    return response
