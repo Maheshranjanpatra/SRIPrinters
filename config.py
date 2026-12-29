@@ -93,10 +93,11 @@ def get_database_url():
 
         if database_path != ":memory:" and not database_url.startswith("sqlite:////"):
             path = Path(database_path).expanduser()
-
             if not path.is_absolute():
-                path = INSTANCE_DIR / path
-
+                if path.parts and path.parts[0] == "instance":
+                    path = BASE_DIR / path
+                else:
+                    path = INSTANCE_DIR / path
             return f"sqlite:///{path.resolve().as_posix()}"
 
     return database_url
