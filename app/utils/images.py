@@ -2,10 +2,49 @@ import uuid
 from io import BytesIO
 from flask import current_app
 from PIL import Image
-from vercel.blob import sync as blob
+import boto3
+from botocore.config import Config as BotoConfig
 
 
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+
+
+def get_b2_client():
+    key_id = current_app.config.get("B2_KEY_ID", "")
+    application_key = current_app.config.get("B2_APPLICATION_KEY", "")
+    region = current_app.config.get("B2_REGION", "")
+    endpoint = current_app.config.get("B2_ENDPOINT", "")
+    if not all((key_id, application_key, region, endpoint)):
+        return None
+    return boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        region_name=region,
+        aws_access_key_id=key_id,
+        aws_secret_access_key=application_key,
+        config=BotoConfig(
+            signature_version="s3v4",
+            request_checksum_calculation="when_required",
+            response_checksum_validation="when_required",
+        ),
+    )
+
+
+def media_url(value):
+    if not value:
+        return value
+    configured = all(
+        (
+            current_app.config.get("B2_KEY_ID"),
+            current_app.config.get("B2_APPLICATION_KEY"),
+            current_app.config.get("B2_BUCKET_NAME"),
+            current_app.config.get("B2_REGION"),
+            current_app.config.get("B2_ENDPOINT"),
+        )
+    )
+    if configured and value.startswith("/static/images/"):
+        return "/media/images/" + value[len("/static/images/") :]
+    return value
 
 
 def save_image(file, directory=None, max_size_mb=4):
@@ -40,21 +79,29 @@ def save_image(file, directory=None, max_size_mb=4):
         output = BytesIO()
         image.save(output, format="WEBP", quality=88)
 
-    path = f"images/{uuid.uuid4().hex}.webp"
-    result = blob.put_blob(
-        path,
-        output.getvalue(),
-        access="public",
-        add_random_suffix=True,
-        content_type="image/webp",
+    client = get_b2_client()
+    bucket = current_app.config.get("B2_BUCKET_NAME", "")
+    if client is None or not bucket:
+        raise ValueError("Backblaze B2 image storage is not configured.")
+    key = f"images/uploads/{uuid.uuid4().hex}.webp"
+    client.put_object(
+        Bucket=bucket,
+        Key=key,
+        Body=output.getvalue(),
+        ContentType="image/webp",
     )
-    return getattr(result, "url", None) or result["url"]
+    return f"/media/{key}"
 
 
 def delete_image(directory, image_path):
-    if not image_path:
+    if not image_path or not image_path.startswith("/media/images/uploads/"):
         return
     try:
-        blob.delete_blob(image_path)
+        client = get_b2_client()
+        bucket = current_app.config.get("B2_BUCKET_NAME", "")
+        if client is None or not bucket:
+            return
+        key = image_path[len("/media/") :]
+        client.delete_object(Bucket=bucket, Key=key)
     except Exception:
         current_app.logger.exception("Could not delete image %s", image_path)

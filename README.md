@@ -7,9 +7,13 @@ A small Flask shop and stationery catalogue for SRI Printers.
 - `SECRET_KEY`
 - `ADMIN_USERNAME`
 - `ADMIN_PASSWORD_HASH`
-- `DATABASE_URL` (required on Vercel; pooled Postgres URL)
-- `BLOB_READ_WRITE_TOKEN` (Vercel Blob store)
-- `VERCEL` (set automatically by Vercel)
+- `DATABASE_URL` (required in production; pooled Neon Postgres URL)
+- `TRUST_PROXY` (set to `true` only behind a trusted reverse proxy)
+- `B2_KEY_ID`
+- `B2_APPLICATION_KEY`
+- `B2_BUCKET_NAME`
+- `B2_REGION`
+- `B2_ENDPOINT`
 
 Generate a password hash:
 
@@ -27,8 +31,14 @@ python seed.py
 venv/bin/python run.py
 ```
 
-Local development may use SQLite. Set `DATABASE_URL` to a pooled Postgres URL for Vercel.
+Local development may use SQLite. Set `DATABASE_URL` to a pooled Neon Postgres URL in production.
 
-## Vercel
+Static assets are served by Flask from `app/static/`. Uploaded images use a private Backblaze B2 bucket through the S3-compatible API and are exposed through the `/media/<key>` route.
 
-Configure the environment variables above and the Vercel Postgres and Blob integrations. Static files are served from `public/static/`.
+## Production
+
+Run the app with:
+
+```bash
+gunicorn run:app
+```

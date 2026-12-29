@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.category import Category
 from app.models.product import Product
+from app.utils.images import media_url
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/stationery")
 
@@ -45,10 +46,12 @@ def product_catalogue():
                 "categoryLabel": category.name if category else "OTHER",
                 "icon": "document",
                 "image_url": (
-                    product.image_path
-                    or url_for(
-                        "static",
-                        filename=f"images/items/{product.slug}.webp",
+                    media_url(
+                        product.image_path
+                        or url_for(
+                            "static",
+                            filename=f"images/items/{product.slug}.webp",
+                        )
                     )
                 ),
                 "available": product.in_stock,

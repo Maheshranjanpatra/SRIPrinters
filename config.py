@@ -77,8 +77,6 @@ def get_database_url():
     database_url = os.getenv("DATABASE_URL", "").strip()
 
     if not database_url:
-        if os.getenv("VERCEL"):
-            raise RuntimeError("DATABASE_URL is required in production.")
         database_path = INSTANCE_DIR / "sri_printers.db"
         return f"sqlite:///{database_path.as_posix()}"
 
@@ -104,7 +102,6 @@ def get_database_url():
 
 
 class Config:
-    VERCEL = os.getenv("VERCEL", "").strip()
     # Application
     BASE_DIR = BASE_DIR
     INSTANCE_DIR = INSTANCE_DIR
@@ -124,6 +121,8 @@ class Config:
     )
     ADMIN_SESSION_IDLE_MINUTES = env_int("ADMIN_SESSION_IDLE_MINUTES", 60)
     DEBUG = env_bool("FLASK_DEBUG", False)
+    TESTING = env_bool("TESTING", False)
+    TRUST_PROXY = env_bool("TRUST_PROXY", False)
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
     PORT = env_int("FLASK_PORT", 5000)
 
@@ -173,3 +172,10 @@ class Config:
 
     # Flask
     JSON_SORT_KEYS = False
+
+    # Backblaze B2 (S3-compatible)
+    B2_KEY_ID = os.getenv("B2_KEY_ID", "").strip()
+    B2_APPLICATION_KEY = os.getenv("B2_APPLICATION_KEY", "").strip()
+    B2_BUCKET_NAME = os.getenv("B2_BUCKET_NAME", "").strip()
+    B2_REGION = os.getenv("B2_REGION", "").strip()
+    B2_ENDPOINT = os.getenv("B2_ENDPOINT", "").strip()

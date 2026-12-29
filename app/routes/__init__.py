@@ -4,6 +4,7 @@ from .legal import legal_bp
 from .main import main_bp
 from .services import services_bp
 from .shop import shop_bp
+from .media import media_bp
 
 
 def register_routes(app):
@@ -13,6 +14,7 @@ def register_routes(app):
         shop_bp,
         services_bp,
         contact_bp,
+        media_bp,
     )
 
     for blueprint in blueprints:

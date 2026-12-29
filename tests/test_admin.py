@@ -1,8 +1,12 @@
 import time
 import unittest
+from io import BytesIO
+from unittest.mock import Mock, patch
 from decimal import Decimal
 
 from werkzeug.security import generate_password_hash
+from PIL import Image
+from werkzeug.datastructures import FileStorage
 
 from app import create_app
 from app.extensions import db
@@ -179,6 +183,50 @@ class StageOneTestCase(unittest.TestCase):
         response = client.get("/admin/banners/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Banner list", response.data)
+
+    def test_media_route_redirects_and_rejects_bad_keys(self):
+        with self.app.app_context():
+            self.app.config.update({
+                "B2_KEY_ID": "key",
+                "B2_APPLICATION_KEY": "secret",
+                "B2_BUCKET_NAME": "bucket",
+                "B2_REGION": "region",
+                "B2_ENDPOINT": "https://s3.example.test",
+            })
+        client = self.app.test_client()
+        with patch("app.utils.images.boto3.client") as boto_client:
+            s3 = boto_client.return_value
+            s3.generate_presigned_url.return_value = "https://signed.example.test/image.webp"
+            response = client.get("/media/images/uploads/test.webp")
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.location, "https://signed.example.test/image.webp")
+            self.assertEqual(response.headers["Cache-Control"], "private, max-age=3000")
+        self.assertEqual(client.get("/media/private/test.webp").status_code, 404)
+        self.assertEqual(client.get("/media/images/../secret.webp").status_code, 404)
+
+    def test_upload_and_delete_images_use_b2(self):
+        from app.utils.images import delete_image, save_image
+
+        buffer = BytesIO()
+        Image.new("RGB", (20, 20), "white").save(buffer, "PNG")
+        buffer.seek(0)
+        upload = FileStorage(stream=buffer, filename="test.png", content_type="image/png")
+
+        with self.app.app_context():
+            self.app.config.update({
+                "B2_KEY_ID": "key",
+                "B2_APPLICATION_KEY": "secret",
+                "B2_BUCKET_NAME": "bucket",
+                "B2_REGION": "region",
+                "B2_ENDPOINT": "https://s3.example.test",
+            })
+            with patch("app.utils.images.boto3.client") as boto_client:
+                s3 = boto_client.return_value
+                path = save_image(upload)
+                self.assertTrue(path.startswith("/media/images/uploads/"))
+                s3.put_object.assert_called_once()
+                delete_image(None, path)
+                s3.delete_object.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-from pathlib import Path
+import os
 
 from flask import Flask, redirect, request, session, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -14,14 +14,23 @@ def create_app(config=None):
     app = Flask(
         __name__,
         instance_relative_config=True,
-        static_folder=str(Path(__file__).resolve().parent.parent / "public" / "static"),
-        static_url_path="/static",
     )
 
     app.config.from_object(Config)
 
     if config:
         app.config.update(config)
+
+    if (
+        not app.config.get("TESTING")
+        and not app.config.get("DEBUG")
+        and not os.getenv("DATABASE_URL", "").strip()
+    ):
+        raise RuntimeError("DATABASE_URL is required in production.")
+
+    from app.utils.images import media_url
+
+    app.add_template_filter(media_url, "media_url")
 
     database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
     if database_uri.startswith(("postgresql://", "postgresql+psycopg://")):
@@ -30,7 +39,7 @@ def create_app(config=None):
             "connect_args": {"prepare_threshold": None},
         }
 
-    if app.config.get("VERCEL"):
+    if app.config.get("TRUST_PROXY"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     if not app.config.get("TESTING") and not app.config.get("DEBUG"):
@@ -130,8 +139,10 @@ def create_app(config=None):
             if request.path == "/"
             else ""
         )
+        b2_endpoint = app.config.get("B2_ENDPOINT", "")
+        b2_source = f" {b2_endpoint}" if b2_endpoint else ""
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data: https:; "
+            f"default-src 'self'; img-src 'self' data: https:{b2_source}; "
             f"style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com{elfsight}; "
             f"script-src 'self' 'unsafe-inline' https://unpkg.com{elfsight}; "
             f"font-src 'self' https://fonts.gstatic.com data:{elfsight}; "

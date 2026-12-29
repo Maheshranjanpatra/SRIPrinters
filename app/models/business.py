@@ -54,6 +54,7 @@ class BusinessService(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False, index=True)
+    icon: Mapped[str] = mapped_column(String(40), nullable=False, default="grid")
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     price_label: Mapped[str | None] = mapped_column(String(120), nullable=True)
     required_documents: Mapped[str | None] = mapped_column(Text, nullable=True)

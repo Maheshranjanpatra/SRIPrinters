@@ -24,7 +24,7 @@
       <tbody>
         {% for banner in banners %}
         <tr>
-          <td><img src="{{ banner.image_url }}" alt="{{ banner.title or 'Banner' }}" style="width:90px;height:54px;object-fit:cover;border-radius:8px"></td>
+          <td><img src="{{ banner.image_url|media_url }}" alt="{{ banner.title or 'Banner' }}" style="width:90px;height:54px;object-fit:cover;border-radius:8px"></td>
           <td>{{ banner.title or '—' }}</td>
           <td>{{ banner.sort_order }}</td>
           <td>{{ 'Active' if banner.is_active else 'Inactive' }}</td>

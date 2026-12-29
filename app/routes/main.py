@@ -5,6 +5,7 @@ from app.extensions import db
 from app.models.business import Banner
 
 from app.services.catalog import get_active_business_services
+from app.utils.images import media_url
 
 main_bp = Blueprint("main", __name__)
 
@@ -26,13 +27,13 @@ def home():
                 "services.services_page",
                 _anchor=f"service-{service.slug}",
             ),
-            "icon": "grid",
+            "icon": service.icon,
         }
         for service in services
     ]
     home_banners = [
         {
-            "image": banner.image_url,
+            "image": media_url(banner.image_url),
             "alt": banner.title or "SRI Printers",
             "title": banner.title or "",
             "description": banner.description or "",

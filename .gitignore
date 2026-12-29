@@ -3,7 +3,6 @@
 .venv/
 venv/
 env/
-.vercel/
 
 # Python
 __pycache__/
@@ -47,5 +46,5 @@ txt
 git.sh
 uploads
 instance
-.vercel
 .env*
+try.py

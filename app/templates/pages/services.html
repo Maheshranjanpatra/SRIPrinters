@@ -38,7 +38,7 @@
         </p>
 
         {% if service.image_path %}
-        <img src="{{ service.image_path }}" alt="{{ service.name }}" style="max-width:240px;border-radius:16px">
+        <img src="{{ service.image_path|media_url }}" alt="{{ service.name }}" style="max-width:240px;border-radius:16px">
         {% endif %}
         <ul class="service-highlights-list">
           {% if service.highlights %} {% for point in
@@ -88,7 +88,7 @@
 
       <div class="service-detail-aside">
         <span
-          data-icon="grid"
+          data-icon="{{ service.icon or 'grid' }}"
           aria-hidden="true"
         ></span>
       </div>

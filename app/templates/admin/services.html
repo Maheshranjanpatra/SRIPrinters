@@ -1,217 +1,198 @@
-{% extends "admin/base.html" %} {% block title %}Services | SRI Printers{%
-endblock %} {% block page_title %}Services{% endblock %} {% block content %}
+{% extends "admin/base.html" %}
+{% block title %}Services | SRI Printers{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block content %}
 
-<section class="admin-panel" id="service-form">
+<section class="admin-panel service-admin-layout" id="service-form">
   <div class="admin-toolbar">
     <div>
       <h2>{{ "Edit service" if service else "Add a service" }}</h2>
       <p>Manage the services displayed on your public Services page.</p>
     </div>
     {% if service %}
-    <a
-      href="{{ url_for('admin_services.list_services') }}"
-      class="admin-btn secondary"
-      >Cancel editing</a
-    >
+    <a href="{{ url_for('admin_services.list_services') }}" class="admin-btn secondary">Cancel editing</a>
     {% endif %}
   </div>
 
-  <form
-    method="post"
-    action="{{ url_for('admin_services.save_service') }}"
-    class="admin-form-grid"
-  >
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-    <input
-      type="hidden"
-      name="service_id"
-      value="{{ service.id if service else '' }}"
-    />
+  <div class="service-editor-grid">
+    <form method="post" action="{{ url_for('admin_services.save_service') }}" enctype="multipart/form-data" class="service-admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="service_id" value="{{ service.id if service else '' }}">
 
-    <div class="admin-field">
-      <label for="service-name">Service name</label>
-      <input
-        type="text"
-        name="name"
-        id="service-name"
-        maxlength="200"
-        value="{{ service.name if service else '' }}"
-        required
-      />
-    </div>
+      <fieldset class="service-form-section">
+        <legend>Details</legend>
+        <div class="admin-form-grid">
+          <div class="admin-field">
+            <label for="service-name">Service name</label>
+            <input type="text" name="name" id="service-name" maxlength="200" value="{{ service.name if service else '' }}" required>
+          </div>
+          <div class="admin-field">
+            <label for="service-price">Price label</label>
+            <input type="text" name="price_label" id="service-price" maxlength="120" value="{{ service.price_label if service and service.price_label else '' }}" placeholder="Example: Starting from Rs. 100">
+          </div>
+          <div class="admin-field full">
+            <label for="service-description">Description</label>
+            <textarea name="description" id="service-description" maxlength="10000" rows="5">{{ service.description if service and service.description else '' }}</textarea>
+          </div>
+        </div>
+      </fieldset>
 
-    <div class="admin-field">
-      <label for="service-price">Price label</label>
-      <input
-        type="text"
-        name="price_label"
-        id="service-price"
-        maxlength="120"
-        value="{{ service.price_label if service and service.price_label else '' }}"
-        placeholder="Example: Starting from Rs. 100"
-      />
-    </div>
+      <fieldset class="service-form-section">
+        <legend>Icon</legend>
+        <div class="service-icon-picker skeleton-zone" id="service-icon-picker">
+          <div class="icon-picker-skeleton skeleton" aria-hidden="true"></div>
+          {% set icon_names = {
+            "grid":"Grid","printer":"Printer","store":"Store","chat":"Chat",
+            "aadhaar":"Aadhaar","pan":"PAN","voter":"Voter","pvc":"PVC",
+            "lamination":"Lamination","driving":"Driving Licence","insurance":"Insurance",
+            "itr":"Income Tax","money":"Money Transfer","bank":"Bank",
+            "ticket":"Tickets","aadhaarMoney":"Aadhaar Money Transfer"
+          } %}
+          {% for key, label in icon_names.items() %}
+          <label class="service-icon-option">
+            <input type="radio" name="icon" value="{{ key }}" {% if (service.icon if service else 'grid') == key %}checked{% endif %}>
+            <span class="service-icon-option-mark" data-icon="{{ key }}" aria-hidden="true"></span>
+            <span>{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
 
-    <div class="admin-field full">
-      <label for="service-description">Description</label>
-      <textarea
-        name="description"
-        id="service-description"
-        maxlength="10000"
-        rows="5"
-      >
-{{ service.description if service and service.description else '' }}</textarea>
-    </div>
+      <fieldset class="service-form-section">
+        <legend>Content and media</legend>
+        <div class="admin-form-grid">
+          <div class="admin-field full">
+            <label for="service-highlights">Highlights (one per line)</label>
+            <textarea name="highlights" id="service-highlights" rows="5" maxlength="10000">{{ service.highlights if service and service.highlights else '' }}</textarea>
+          </div>
+          <div class="admin-field">
+            <label for="service-image">Image</label>
+            <input type="file" name="image" id="service-image" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <div class="admin-field full">
+            <label for="service-documents">Required documents</label>
+            <textarea name="required_documents" id="service-documents" maxlength="10000" rows="4" placeholder="List the documents a customer must bring.">{{ service.required_documents if service and service.required_documents else '' }}</textarea>
+          </div>
+          <div class="admin-field">
+            <label for="service-order">Display order</label>
+            <input type="number" name="display_order" id="service-order" min="0" step="1" value="{{ service.display_order if service else 0 }}">
+          </div>
+          <div class="admin-field">
+            <label><input type="checkbox" name="is_active" {% if not service or service.is_active %}checked{% endif %}> Active - show this service on the website</label>
+          </div>
+        </div>
+      </fieldset>
+      <button type="submit" class="admin-btn">{{ "Update service" if service else "Create service" }}</button>
+    </form>
 
-    <div class="admin-field full">
-      <label for="service-highlights">Highlights (one per line)</label>
-      <textarea name="highlights" id="service-highlights" rows="5" maxlength="10000">{{ service.highlights if service and service.highlights else '' }}</textarea>
-    </div>
-
-    <div class="admin-field">
-      <label for="service-image">Image</label>
-      <input type="file" name="image" id="service-image" accept="image/jpeg,image/png,image/webp">
-    </div>
-
-    <div class="admin-field full">
-      <label for="service-documents">Required documents</label>
-      <textarea
-        name="required_documents"
-        id="service-documents"
-        maxlength="10000"
-        rows="4"
-        placeholder="List the documents a customer must bring."
-      >
-{{ service.required_documents if service and service.required_documents else '' }}</textarea>
-    </div>
-
-    <div class="admin-field">
-      <label for="service-order">Display order</label>
-      <input
-        type="number"
-        name="display_order"
-        id="service-order"
-        min="0"
-        step="1"
-        value="{{ service.display_order if service else 0 }}"
-      />
-    </div>
-
-    <div class="admin-field">
-      <label>
-        <input
-          type="checkbox"
-          name="is_active"
-          {%
-          if
-          not
-          service
-          or
-          service.is_active
-          %}checked{%
-          endif
-          %}
-        />
-        Active — show this service on the website
-      </label>
-    </div>
-
-    <div class="admin-field full">
-      <button type="submit" class="admin-btn">
-        {{ "Update service" if service else "Create service" }}
-      </button>
-    </div>
-  </form>
+    <aside class="service-live-preview skeleton-zone" id="service-live-preview" aria-label="Live service preview">
+      <div class="preview-skeleton skeleton" aria-hidden="true"></div>
+      <div class="service-preview-card">
+        <div class="service-preview-icon" id="preview-icon" data-icon="{{ service.icon if service else 'grid' }}" aria-hidden="true"></div>
+        <h3 id="preview-name">{{ service.name if service else "Service name" }}</h3>
+        <p id="preview-price">{{ service.price_label if service and service.price_label else "Price label" }}</p>
+        <p id="preview-description">{{ service.description if service and service.description else "Service description" }}</p>
+        <ul id="preview-highlights"></ul>
+        <img id="preview-image" src="{% if service and service.image_path %}{{ service.image_path|media_url }}{% endif %}" alt="" {% if not service or not service.image_path %}hidden{% endif %}>
+      </div>
+    </aside>
+  </div>
 </section>
 
 <section class="admin-panel">
   <div class="admin-toolbar">
-    <div>
-      <h2>Service catalogue</h2>
-      <p>{{ services|length }} service(s) in your catalogue.</p>
-    </div>
+    <div><h2>Service catalogue</h2><p>{{ services|length }} service(s) in your catalogue.</p></div>
   </div>
-
-  <div class="admin-table-wrap">
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th>Service</th>
-          <th>Price label</th>
-          <th>Order</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in services %}
-        <tr>
-          <td>
-            <strong>{{ item.name }}</strong>
-            {% if item.description %}
-            <div>{{ item.description|truncate(110) }}</div>
-            {% endif %}
-          </td>
-          <td>{{ item.price_label or "—" }}</td>
-          <td>{{ item.display_order }}</td>
-          <td>
-            {% if item.is_active %}
-            <span class="admin-status ok">Active</span>
-            {% else %}
-            <span class="admin-status low">Paused</span>
-            {% endif %}
-          </td>
-          <td>
-            <div class="admin-actions">
-              <a
-                href="{{ url_for('admin_services.edit_service', service_id=item.id) }}"
-                class="admin-btn secondary"
-                >Edit</a
-              >
-
-              <form
-                method="post"
-                action="{{ url_for('admin_services.toggle_service', service_id=item.id) }}"
-                class="admin-inline-form"
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="admin-btn secondary">
-                  {{ "Pause" if item.is_active else "Play" }}
-                </button>
-              </form>
-
-              <form
-                method="post"
-                action="{{ url_for('admin_services.delete_service', service_id=item.id) }}"
-                class="admin-inline-form"
-                onsubmit="
-                  return confirm(
-                    'Permanently delete this service?',
-                  );
-                "
-              >
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="{{ csrf_token() }}"
-                />
-                <button type="submit" class="admin-btn danger">Delete</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="5">No services have been created yet.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="service-card-grid">
+    {% for item in services %}
+    <article class="service-admin-card skeleton-zone">
+      <div class="card-skeleton skeleton" aria-hidden="true"></div>
+      {% if item.image_path %}
+      <img class="service-admin-card-image" src="{{ item.image_path|media_url }}" alt="{{ item.name }}">
+      {% else %}
+      <div class="service-admin-card-image service-admin-card-placeholder" data-icon="{{ item.icon or 'grid' }}" aria-hidden="true"></div>
+      {% endif %}
+      <div class="service-admin-card-body">
+        <div class="service-admin-card-heading">
+          <span class="service-admin-card-icon" data-icon="{{ item.icon or 'grid' }}" aria-hidden="true"></span>
+          <h3>{{ item.name }}</h3>
+        </div>
+        {% if item.price_label %}<p class="service-admin-price">{{ item.price_label }}</p>{% endif %}
+        {% if item.description %}<p class="service-admin-description">{{ item.description }}</p>{% endif %}
+        {% if item.highlights %}
+        <ul class="service-admin-highlights">
+          {% for point in item.highlights.splitlines()[:3] %}{% if point.strip() %}<li>{{ point.strip() }}</li>{% endif %}{% endfor %}
+        </ul>
+        {% endif %}
+        <div class="service-admin-card-footer">
+          <span class="admin-status {{ 'ok' if item.is_active else 'low' }}">{{ 'Active' if item.is_active else 'Paused' }}</span>
+          <div class="admin-actions">
+            <a href="{{ url_for('admin_services.edit_service', service_id=item.id) }}" class="admin-btn secondary">Edit</a>
+            <form method="post" action="{{ url_for('admin_services.toggle_service', service_id=item.id) }}" class="admin-inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="admin-btn secondary">{{ "Pause" if item.is_active else "Play" }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_services.delete_service', service_id=item.id) }}" class="admin-inline-form" onsubmit="return confirm('Permanently delete this service?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="admin-btn danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <p>No services have been created yet.</p>
+    {% endfor %}
   </div>
 </section>
 
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.ICONS) {
+    document.querySelectorAll("[data-icon]").forEach((el) => {
+      const key = el.dataset.icon;
+      if (window.ICONS[key]) el.innerHTML = window.ICONS[key];
+    });
+  }
+  document.getElementById("service-icon-picker")?.classList.add("is-ready");
+  document.getElementById("service-live-preview")?.classList.add("is-ready");
+  document.querySelectorAll(".service-admin-card").forEach(card => card.classList.add("is-ready"));
+
+  const name = document.getElementById("service-name");
+  const price = document.getElementById("service-price");
+  const description = document.getElementById("service-description");
+  const highlights = document.getElementById("service-highlights");
+  const previewName = document.getElementById("preview-name");
+  const previewPrice = document.getElementById("preview-price");
+  const previewDescription = document.getElementById("preview-description");
+  const previewHighlights = document.getElementById("preview-highlights");
+  const previewIcon = document.getElementById("preview-icon");
+  function updatePreview() {
+    previewName.textContent = name.value || "Service name";
+    previewPrice.textContent = price.value || "Price label";
+    previewDescription.textContent = description.value || "Service description";
+    previewHighlights.innerHTML = "";
+    (highlights.value || "").split("\n").filter(Boolean).slice(0, 5).forEach(line => {
+      const li = document.createElement("li"); li.textContent = line.trim(); previewHighlights.appendChild(li);
+    });
+  }
+  [name, price, description, highlights].forEach(el => el?.addEventListener("input", updatePreview));
+  document.querySelectorAll('input[name="icon"]').forEach(radio => radio.addEventListener("change", () => {
+    const key = radio.value;
+    previewIcon.dataset.icon = key;
+    previewIcon.innerHTML = window.ICONS?.[key] || "";
+  }));
+  document.getElementById("service-image")?.addEventListener("change", function () {
+    const image = document.getElementById("preview-image");
+    if (!this.files[0]) return;
+    image.onload = () => image.hidden = false;
+    image.onerror = () => image.hidden = true;
+    image.src = URL.createObjectURL(this.files[0]);
+  });
+  const previewImage = document.getElementById("preview-image");
+  previewImage?.addEventListener("load", () => previewImage.hidden = false);
+  previewImage?.addEventListener("error", () => previewImage.hidden = true);
+  updatePreview();
+});
+</script>
 {% endblock %}

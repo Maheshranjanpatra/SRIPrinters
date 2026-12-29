@@ -18,6 +18,12 @@ from app.utils.images import delete_image, save_image
 
 from . import admin_required
 
+SERVICE_ICONS = {
+    "grid", "printer", "store", "chat", "aadhaar", "pan", "voter", "pvc",
+    "lamination", "driving", "insurance", "itr", "money", "bank", "ticket",
+    "aadhaarMoney",
+}
+
 admin_services_bp = Blueprint(
     "admin_services",
     __name__,
@@ -74,7 +80,11 @@ def save_service():
         price_label = request.form.get("price_label", "").strip()
         required_documents = request.form.get("required_documents", "").strip()
         highlights = request.form.get("highlights", "").strip()
+        icon = request.form.get("icon", "grid").strip()
         display_order = int(request.form.get("display_order", "0"))
+
+        if icon not in SERVICE_ICONS:
+            raise ValueError("Select a valid service icon.")
 
         if not name or len(name) > 200:
             raise ValueError("Enter a service name up to 200 characters.")
@@ -112,6 +122,7 @@ def save_service():
         service.name = name
         service.slug = slug
         service.description = description or None
+        service.icon = icon
         service.price_label = price_label or None
         service.required_documents = required_documents or None
         service.highlights = highlights or None
