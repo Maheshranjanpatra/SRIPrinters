@@ -64,6 +64,16 @@ endblock %} {% block page_title %}Services{% endblock %} {% block content %}
     </div>
 
     <div class="admin-field full">
+      <label for="service-highlights">Highlights (one per line)</label>
+      <textarea name="highlights" id="service-highlights" rows="5" maxlength="10000">{{ service.highlights if service and service.highlights else '' }}</textarea>
+    </div>
+
+    <div class="admin-field">
+      <label for="service-image">Image</label>
+      <input type="file" name="image" id="service-image" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <div class="admin-field full">
       <label for="service-documents">Required documents</label>
       <textarea
         name="required_documents"

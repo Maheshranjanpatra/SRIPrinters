@@ -42,6 +42,27 @@ endblock %} {% block page_title %}Shop Settings{% endblock %} {% block content
         />
       </div>
 
+      <div class="admin-field full">
+        <label for="hero-title">Hero title</label>
+        <input id="hero-title" name="hero_title" type="text" maxlength="300" value="{{ records.get('hero_title', '') }}">
+      </div>
+
+      <div class="admin-field full">
+        <label for="hero-subtitle">Hero subtitle</label>
+        <textarea id="hero-subtitle" name="hero_subtitle" rows="3" maxlength="500">{{ records.get('hero_subtitle', '') }}</textarea>
+      </div>
+
+      <div class="admin-field full">
+        <label for="footer-text">Footer text</label>
+        <textarea id="footer-text" name="footer_text" rows="3" maxlength="500">{{ records.get('footer_text', '') }}</textarea>
+      </div>
+
+      <div class="admin-field full">
+        <label for="google-reviews-widget-id">Google Reviews widget ID</label>
+        <input id="google-reviews-widget-id" name="google_reviews_widget_id" type="text" maxlength="200" value="{{ records.get('google_reviews_widget_id', '') }}" placeholder="Elfsight app ID">
+        <small>Leave empty to hide the Google Reviews section.</small>
+      </div>
+
       <div class="admin-field">
         <label for="shop-phone">Phone number</label>
         <input

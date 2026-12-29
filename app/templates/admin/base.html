@@ -79,6 +79,18 @@
           </a>
 
           <a
+            href="{{ url_for('admin_banners.list_banners') }}"
+            class="{{ 'active' if active_page == 'banners' else '' }}"
+          >
+            <span
+              class="admin-nav-icon"
+              data-icon="adminServices"
+              aria-hidden="true"
+            ></span>
+            <span>Banners</span>
+          </a>
+
+          <a
             href="{{ url_for('admin_services.list_services') }}"
             class="{{ 'active' if active_page == 'services' else '' }}"
           >

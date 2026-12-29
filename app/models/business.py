@@ -36,6 +36,18 @@ class AdminLoginAttempt(db.Model):
     )
 
 
+class Banner(db.Model):
+    __tablename__ = "banners"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    image_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    link_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
 class BusinessService(db.Model):
     __tablename__ = "business_services"
 
@@ -45,6 +57,7 @@ class BusinessService(db.Model):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     price_label: Mapped[str | None] = mapped_column(String(120), nullable=True)
     required_documents: Mapped[str | None] = mapped_column(Text, nullable=True)
+    highlights: Mapped[str | None] = mapped_column(Text, nullable=True)
     image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

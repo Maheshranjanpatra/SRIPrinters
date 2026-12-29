@@ -1,7 +1,7 @@
 from .admin import Admin
 from .product import Product
 from .category import Category
-from .business import WebsiteSetting, BusinessService, AdminLoginAttempt
+from .business import WebsiteSetting, BusinessService, AdminLoginAttempt, Banner
 
 __all__ = [
     "Admin",
@@ -9,5 +9,6 @@ __all__ = [
     "Category",
     "WebsiteSetting",
     "BusinessService",
-    "AdminLoginAttempt"
+    "AdminLoginAttempt",
+    "Banner"
 ]

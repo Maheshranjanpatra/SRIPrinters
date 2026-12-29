@@ -77,6 +77,10 @@ def create_app(config=None):
             "SHOP_INSTAGRAM_URL": "shop_instagram_url",
             "SHOP_ADDRESS": "shop_address",
             "SHOP_MAP_URL": "shop_map_url",
+            "HERO_TITLE": "hero_title",
+            "HERO_SUBTITLE": "hero_subtitle",
+            "FOOTER_TEXT": "footer_text",
+            "GOOGLE_REVIEWS_WIDGET_ID": "google_reviews_widget_id",
         }
 
         for config_key, setting_key in setting_mapping.items():

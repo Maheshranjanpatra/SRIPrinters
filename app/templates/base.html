@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
-      {% block title %}SRI Printers — Your Everyday Convenience Hub{% endblock
+      {% block title %}{{ website_config.SHOP_NAME }} — Your Everyday Convenience Hub{% endblock
       %}
     </title>
     <meta
@@ -104,6 +104,10 @@
         "instagramUrl": website_config.get("SHOP_INSTAGRAM_URL", ""),
         "address": website_config.get("SHOP_ADDRESS", ""),
         "mapsUrl": website_config.get("SHOP_MAP_URL", "")
+        ,"heroTitle": website_config.get("HERO_TITLE", "")
+        ,"heroSubtitle": website_config.get("HERO_SUBTITLE", "")
+        ,"footerText": website_config.get("FOOTER_TEXT", "")
+        ,"googleReviewsWidgetId": website_config.get("GOOGLE_REVIEWS_WIDGET_ID", "")
       } | tojson }};
     </script>
     {% endblock %} {% block base_scripts %}

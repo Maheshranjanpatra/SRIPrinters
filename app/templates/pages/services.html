@@ -1,4 +1,4 @@
-{% extends "base.html" %} {% block title %}Services — SRI Printers{% endblock %}
+{% extends "base.html" %} {% block title %}Services — {{ website_config.SHOP_NAME }}{% endblock %}
 {% block page_id %}services{% endblock %} {% block content %}
 <div class="container">
   <header class="page-header reveal-up">
@@ -6,13 +6,12 @@
     <h1 class="page-title">Everyday services, made simpler.</h1>
     <p class="page-subtitle">
       Explore printing, stationery, document assistance, banking support, and
-      other useful services available at SRI Printers.
+      other useful services available at {{ website_config.SHOP_NAME }}.
     </p>
   </header>
 
   <div class="services-catalog-stack" id="services-catalog-stack">
-    {% for service in managed_services %} {% set presentation =
-    service_presentation.get(service.slug, {}) %}
+    {% for service in managed_services %}
 
     <article
       id="service-{{ service.slug }}"
@@ -38,20 +37,17 @@
           service." }}
         </p>
 
+        {% if service.image_path %}
+        <img src="{{ service.image_path }}" alt="{{ service.name }}" style="max-width:240px;border-radius:16px">
+        {% endif %}
         <ul class="service-highlights-list">
-          {% if service.required_documents %} {% for point in
-          service.required_documents.splitlines() %} {% if point.strip() %}
+          {% if service.highlights %} {% for point in
+          service.highlights.splitlines() %} {% if point.strip() %}
           <li>
             <span data-icon="check" aria-hidden="true"></span>
             <span>{{ point.strip() }}</span>
           </li>
-          {% endif %} {% endfor %} {% else %} {% for point in
-          presentation.get("highlights", []) %}
-          <li>
-            <span data-icon="check" aria-hidden="true"></span>
-            <span>{{ point }}</span>
-          </li>
-          {% endfor %} {% endif %}
+          {% endif %} {% endfor %} {% endif %}
         </ul>
 
         {% if service.slug == "stationery-essentials" %}
@@ -60,7 +56,7 @@
           class="btn-primary"
           data-ripple-white
         >
-          <span>{{ presentation.get("cta_label", "Explore stationery") }}</span>
+          <span>Explore stationery</span>
           <span
             class="btn-arrow"
             data-icon="arrowRight"
@@ -80,7 +76,7 @@
           class="btn-primary"
           data-ripple-white
         >
-          <span>{{ presentation.get("cta_label", "Get assistance") }}</span>
+          <span>Get assistance</span>
           <span
             class="btn-arrow"
             data-icon="arrowRight"
@@ -92,7 +88,7 @@
 
       <div class="service-detail-aside">
         <span
-          data-icon="{{ presentation.get('icon', 'grid') }}"
+          data-icon="grid"
           aria-hidden="true"
         ></span>
       </div>
@@ -101,7 +97,7 @@
     <section class="surface-card" style="padding: 24px">
       <h2>No services available</h2>
       <p>
-        Our service catalogue is currently empty. Please contact SRI Printers
+        Our service catalogue is currently empty. Please contact {{ website_config.SHOP_NAME }}
         for assistance.
       </p>
     </section>

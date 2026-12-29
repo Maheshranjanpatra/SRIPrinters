@@ -14,6 +14,7 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.business import BusinessService
+from app.utils.images import delete_image, save_image
 
 from . import admin_required
 
@@ -63,6 +64,8 @@ def edit_service(service_id):
 @admin_services_bp.post("/save")
 @admin_required
 def save_service():
+    image = None
+    old_image = None
     try:
         raw_service_id = request.form.get("service_id", "").strip()
         service_id = int(raw_service_id) if raw_service_id else None
@@ -70,13 +73,14 @@ def save_service():
         description = request.form.get("description", "").strip()
         price_label = request.form.get("price_label", "").strip()
         required_documents = request.form.get("required_documents", "").strip()
+        highlights = request.form.get("highlights", "").strip()
         display_order = int(request.form.get("display_order", "0"))
 
         if not name or len(name) > 200:
             raise ValueError("Enter a service name up to 200 characters.")
         if len(price_label) > 120:
             raise ValueError("The price label cannot exceed 120 characters.")
-        if len(description) > 10000 or len(required_documents) > 10000:
+        if len(description) > 10000 or len(required_documents) > 10000 or len(highlights) > 10000:
             raise ValueError(
                 "Description and required documents cannot exceed 10,000 characters."
             )
@@ -110,11 +114,19 @@ def save_service():
         service.description = description or None
         service.price_label = price_label or None
         service.required_documents = required_documents or None
+        service.highlights = highlights or None
         service.display_order = display_order
         service.is_active = request.form.get("is_active") == "on"
+        image = save_image(request.files.get("image"), current_app.config["PRODUCT_IMAGES_FOLDER"])
+        if image:
+            old_image = service.image_path
+            service.image_path = f"/product-images/{image.name}"
 
         db.session.flush()
         db.session.commit()
+        if image:
+            if old_image and old_image != service.image_path:
+                delete_image(current_app.config["PRODUCT_IMAGES_FOLDER"], old_image)
         flash(
             "Service created successfully."
             if is_new

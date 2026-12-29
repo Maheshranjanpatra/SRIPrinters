@@ -3,7 +3,6 @@ from flask import (
     render_template,
 )
 from app.services.catalog import (
-    SERVICE_PRESENTATION,
     get_active_business_services,
 )
 
@@ -17,5 +16,4 @@ def services_page():
     return render_template(
         "pages/services.html",
         managed_services=services,
-        service_presentation=SERVICE_PRESENTATION,
     )

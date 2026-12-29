@@ -3,7 +3,7 @@
     <a
       href="{{ url_for('main.home') }}"
       class="brand-link"
-      aria-label="SRI Printers Home"
+      aria-label="{{ website_config.SHOP_NAME }} Home"
     >
       <img
         class="brand-logo"
@@ -12,7 +12,7 @@
         aria-hidden="true"
       />
       <span>
-        <span data-brand-name>SRI Printers</span>
+        <span data-brand-name>{{ website_config.SHOP_NAME }}</span>
         <span class="brand-dot" data-brand-dot>.</span>
       </span>
     </a>

@@ -5,6 +5,7 @@ from .dashboard import dashboard_bp
 from .products import products_bp
 from .services import admin_services_bp
 from .settings import settings_bp
+from .banners import admin_banners_bp
 
 
 def register_admin_routes(app):
@@ -14,6 +15,7 @@ def register_admin_routes(app):
         products_bp,
         admin_services_bp,
         settings_bp,
+        admin_banners_bp,
     )
 
     for blueprint in blueprints:

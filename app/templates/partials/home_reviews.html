@@ -1,3 +1,4 @@
+{% if website_config.get("GOOGLE_REVIEWS_WIDGET_ID") %}
 <section class="reviews-section" aria-label="Google Reviews">
   <div class="container">
     <div class="reviews-header">
@@ -57,12 +58,12 @@
     </div>
 
     <div class="reviews-embed">
-      <!-- Elfsight Google Reviews | Untitled Google Reviews -->
       <script src="https://elfsightcdn.com/platform.js" async></script>
       <div
-        class="elfsight-app-17f60ff7-275c-489d-9b29-af3e5f3a001b"
+        class="elfsight-app-{{ website_config.get('GOOGLE_REVIEWS_WIDGET_ID') }}"
         data-elfsight-app-lazy
       ></div>
     </div>
   </div>
 </section>
+{% endif %}

@@ -126,6 +126,10 @@ def settings():
                 "shop_instagram_handle": "SHOP_INSTAGRAM_HANDLE",
                 "shop_address": "SHOP_ADDRESS",
                 "shop_map_url": "SHOP_MAP_URL",
+                "hero_title": "HERO_TITLE",
+                "hero_subtitle": "HERO_SUBTITLE",
+                "footer_text": "FOOTER_TEXT",
+                "google_reviews_widget_id": "GOOGLE_REVIEWS_WIDGET_ID",
             }
 
             values = {}
@@ -244,6 +248,10 @@ def settings():
         "shop_instagram_url": current_app.config.get("SHOP_INSTAGRAM_URL", ""),
         "shop_address": current_app.config.get("SHOP_ADDRESS", ""),
         "shop_map_url": current_app.config.get("SHOP_MAP_URL", ""),
+        "hero_title": current_app.config.get("HERO_TITLE", ""),
+        "hero_subtitle": current_app.config.get("HERO_SUBTITLE", ""),
+        "footer_text": current_app.config.get("FOOTER_TEXT", ""),
+        "google_reviews_widget_id": current_app.config.get("GOOGLE_REVIEWS_WIDGET_ID", ""),
     }
 
     stored_settings = {

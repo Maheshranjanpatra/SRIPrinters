@@ -837,7 +837,7 @@
               <a
                 href="${servicesHref}"
                 class="fib-cell fib-services-link"
-                aria-label="Explore SRI Printers services"
+                aria-label="Explore ${h.brand?.name || "services"}"
               >
                 <span class="fib-arrow-circle">
                   <svg

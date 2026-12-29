@@ -8,6 +8,7 @@ from app import create_app
 from app.extensions import db
 from app.models.category import Category
 from app.models.product import Product
+from app.models.business import Banner, BusinessService, WebsiteSetting
 
 
 class StageOneTestCase(unittest.TestCase):
@@ -145,6 +146,39 @@ class StageOneTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'id="usernameSection"', response.data)
         self.assertIn(b'id="passwordSection"', response.data)
+
+    def test_banner_model_settings_and_service_highlights(self):
+        with self.app.app_context():
+            banner = Banner(
+                image_url="/product-images/test.webp",
+                title="Test banner",
+                description="Test description",
+                sort_order=1,
+                is_active=True,
+            )
+            service = BusinessService(
+                name="Test service",
+                slug="test-service",
+                highlights="One\nTwo",
+                is_active=True,
+            )
+            db.session.add_all([banner, service])
+            db.session.add(WebsiteSetting(key="hero_title", value="New hero"))
+            db.session.add(WebsiteSetting(key="google_reviews_widget_id", value=""))
+            db.session.commit()
+
+        client = self.app.test_client()
+        home = client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn(b"New hero", home.data)
+        self.assertIn(b"Test banner", home.data)
+
+    def test_admin_banners_page_loads(self):
+        client = self.app.test_client()
+        self.assertEqual(self.login(client).status_code, 200)
+        response = client.get("/admin/banners/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Banner list", response.data)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}SRI Printers — One Place for All Your Everyday Needs{% endblock %}
+{% block title %}{{ website_config.SHOP_NAME }} — One Place for All Your Everyday Needs{% endblock %}
 {% block page_id %}home{% endblock %}
 
 {% block content %}
+<script>window.HOME_BANNERS = {{ home_banners | tojson }};</script>
 <script id="home-services-data" type="application/json">{{ homepage_services | tojson }}</script>
 <section class="hero-section">
   <div class="container">

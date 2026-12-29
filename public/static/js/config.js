@@ -10,13 +10,7 @@ window.SITE_CONFIG = {
     eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
     tagline: window.PUBLIC_CONTACT_CONFIG.shopTagline ?? "",
     copyrightYear: String(new Date().getFullYear()),
-    copyrightNote: "Made for the neighborhood.",
-  },
-
-  goldenRatio: {
-    phi: 1.618,
-    majorPercent: "61.8%",
-    minorPercent: "38.2%",
+    copyrightNote: window.PUBLIC_CONTACT_CONFIG.footerText || "Made for the neighborhood.",
   },
 
   contact: {
@@ -40,186 +34,15 @@ window.SITE_CONFIG = {
     { label: "Helpful support", icon: "chat", tone: "mint" },
   ],
 
-  // homeServices: [
-  //   {
-  //     title: "Stationery Essentials",
-  //     description:
-  //       "Find everyday academic and office stationery, from notebooks and pens to files and folders.",
-  //     actionLabel: "Explore stationery",
-  //     href: "/stationery/",
-  //     icon: "store",
-  //   },
-  //   {
-  //     title: "Online Form Assistance",
-  //     description:
-  //       "Get help with online applications, document preparation, scanning, and other digital services.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "grid",
-  //   },
-  //   {
-  //     title: "Bulk Orders & Finishing",
-  //     description:
-  //       "Discuss bulk printing, custom finishing, lamination, and other special requirements.",
-  //     actionLabel: "Contact us",
-  //     href: "/contact/",
-  //     icon: "chat",
-  //   },
-  //   {
-  //     title: "Aadhaar Services",
-  //     description:
-  //       "Get guided assistance with Aadhaar enrolment, updates, and corrections.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "aadhaar",
-  //   },
-  //   {
-  //     title: "PAN Card",
-  //     description:
-  //       "Get help with new PAN card applications, corrections, and reprint requests.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "pan",
-  //   },
-  //   {
-  //     title: "Voter Card",
-  //     description:
-  //       "Get help with voter ID registration, corrections, and details updates.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "voter",
-  //   },
-  //   {
-  //     title: "PVC Card",
-  //     description:
-  //       "Get durable PVC card prints for supported identity and document cards.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "pvc",
-  //   },
-  //   {
-  //     title: "Lamination",
-  //     description:
-  //       "Protect important documents with pouch and roll lamination services.",
-  //     actionLabel: "Laminate documents",
-  //     href: "/contact/",
-  //     icon: "lamination",
-  //   },
-  //   {
-  //     title: "Driving Licence",
-  //     description:
-  //       "Get assistance with two-wheeler and four-wheeler driving licence applications and renewals.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "driving",
-  //   },
-  //   {
-  //     title: "Insurance",
-  //     description:
-  //       "Get guidance and assistance for available insurance services.",
-  //     actionLabel: "Ask about insurance",
-  //     href: "/contact/",
-  //     icon: "insurance",
-  //   },
-  //   {
-  //     title: "ITR Filing",
-  //     description: "Get step-by-step assistance with income tax return filing.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "itr",
-  //   },
-  //   {
-  //     title: "Money Transfer",
-  //     description:
-  //       "Use the money transfer service available at the shop counter.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "money",
-  //   },
-  //   {
-  //     title: "Canara Bank Account Opening",
-  //     description: "Get guided assistance with Canara Bank account opening.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "bank",
-  //   },
-  //   {
-  //     title: "Flight & Train Ticket Booking",
-  //     description:
-  //       "Get help with flight and train ticket booking, including Tatkal train tickets.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "ticket",
-  //   },
-  //   {
-  //     title: "Aadhaar-Enabled Money Transfer",
-  //     description:
-  //       "Get assistance with Aadhaar-enabled money transfer at the shop counter.",
-  //     actionLabel: "Get assistance",
-  //     href: "/contact/",
-  //     icon: "aadhaarMoney",
-  //   },
-  // ],
 
   hero: {
-    headlineTop: "One place for all your",
-    headlineHighlight: "everyday needs.",
-    subtitle:
-      "Fast document printing, curated stationery essentials, and guided online form assistance — crafted with care and ready when you are.",
+    headlineTop: window.PUBLIC_CONTACT_CONFIG.heroTitle || "One place for all your",
+    headlineHighlight: "",
+    subtitle: window.PUBLIC_CONTACT_CONFIG.heroSubtitle || "Fast document printing, curated stationery essentials, and guided online form assistance.",
     primaryCta: { label: "Explore services", href: "/services/" },
     secondaryCta: { label: "Talk to us", href: "/contact/" },
     showcase: {
-      ads: [
-        {
-          image: "/static/images/ads/ad1.webp",
-          alt: "PAN Card application assistance",
-          title: "PAN Card",
-          description: "Application, correction and reprint assistance.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad2.webp",
-          alt: "PVC card printing",
-          title: "PVC Card",
-          description: "Durable PVC card printing.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad3.webp",
-          alt: "Driving licence assistance",
-          title: "Driving Licence",
-          description: "Application and renewal assistance.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad4.webp",
-          alt: "Insurance assistance",
-          title: "Insurance",
-          description: "Policy assistance and online support.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad5.webp",
-          alt: "Money transfer service",
-          title: "Money Transfer",
-          description: "Convenient money transfer assistance.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad6.webp",
-          alt: "Voter card assistance",
-          title: "Voter Card",
-          description: "Application and correction assistance.",
-          href: "/services/",
-        },
-        {
-          image: "/static/images/ads/ad7.webp",
-          alt: "Scholarship application assistance",
-          title: "Scholarship Application",
-          description: "Online application and document assistance.",
-          href: "/services/",
-        },
-      ],
+      ads: Array.isArray(window.HOME_BANNERS) ? window.HOME_BANNERS : [],
     },
   },
 
