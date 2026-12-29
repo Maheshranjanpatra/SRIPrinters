@@ -47,3 +47,5 @@ txt
 git.sh
 uploads
 instance
+.vercel
+.env*
