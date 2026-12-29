@@ -77,6 +77,8 @@ def get_database_url():
     database_url = os.getenv("DATABASE_URL", "").strip()
 
     if not database_url:
+        if os.getenv("VERCEL"):
+            raise RuntimeError("DATABASE_URL is required in production.")
         database_path = INSTANCE_DIR / "sri_printers.db"
         return f"sqlite:///{database_path.as_posix()}"
 
@@ -129,21 +131,8 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
-    # Storage directories
-    PRODUCT_IMAGES_FOLDER = env_path(
-        "PRODUCT_IMAGES_FOLDER", STORAGE_DIR / "product_images"
-    )
-
     # Upload restrictions
-    MAX_CONTENT_LENGTH_MB = env_int("MAX_CONTENT_LENGTH_MB", 25)
-    MAX_CONTENT_LENGTH = (MAX_CONTENT_LENGTH_MB + 1) * 1024 * 1024
-
-    ALLOWED_IMAGE_EXTENSIONS = tuple(
-        extension.lower()
-        for extension in env_list(
-            "ALLOWED_IMAGE_EXTENSIONS", ("jpg", "jpeg", "png", "webp")
-        )
-    )
+    MAX_CONTENT_LENGTH = 4_400_000
 
     # Public shop information is managed through the admin database.
     SHOP_NAME = "SRI Printers"

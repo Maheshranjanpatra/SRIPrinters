@@ -150,7 +150,7 @@ class StageOneTestCase(unittest.TestCase):
     def test_banner_model_settings_and_service_highlights(self):
         with self.app.app_context():
             banner = Banner(
-                image_url="/product-images/test.webp",
+                image_url="https://example.com/test.webp",
                 title="Test banner",
                 description="Test description",
                 sort_order=1,

@@ -52,18 +52,11 @@ def parse_money(value):
 
 
 def save_product_image(file):
-    destination = save_image(
-        file,
-        current_app.config["PRODUCT_IMAGES_FOLDER"]
-    )
-    return f"/product-images/{destination.name}" if destination else None
+    return save_image(file)
 
 
 def delete_product_image(image_path):
-    delete_image(
-        current_app.config["PRODUCT_IMAGES_FOLDER"],
-        image_path
-    )
+    delete_image(None, image_path)
 
 
 @products_bp.route("/save", methods=["POST"])

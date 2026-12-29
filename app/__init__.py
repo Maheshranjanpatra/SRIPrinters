@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from flask import Flask, abort, redirect, request, send_file, session, url_for
+from flask import Flask, redirect, request, session, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
@@ -11,12 +11,24 @@ from .routes import register_routes
 
 
 def create_app(config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        static_folder=str(Path(__file__).resolve().parent.parent / "public" / "static"),
+        static_url_path="/static",
+    )
 
     app.config.from_object(Config)
 
     if config:
         app.config.update(config)
+
+    database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+    if database_uri.startswith(("postgresql://", "postgresql+psycopg://")):
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "pool_pre_ping": True,
+            "connect_args": {"prepare_threshold": None},
+        }
 
     if app.config.get("VERCEL"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -33,8 +45,6 @@ def create_app(config=None):
 
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("SECRET_KEY is missing. Configure it in your .env file.")
-
-    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
     # Register every model with SQLAlchemy.
     from . import models
@@ -90,23 +100,6 @@ def create_app(config=None):
             ) or app.config.get(config_key, "")
 
         return {"website_config": website_config}
-
-    @app.get("/product-images/<path:filename>")
-    @app.get("/storage/product_images/<path:filename>")
-    def product_image(filename):
-        from app.utils.file_utils import resolve_storage_path
-
-        try:
-            file_path = resolve_storage_path(
-                app.config["PRODUCT_IMAGES_FOLDER"], filename
-            )
-        except ValueError:
-            abort(404)
-
-        if not file_path.is_file():
-            abort(404)
-
-        return send_file(file_path)
 
     @app.before_request
     def enforce_admin_session_idle_timeout():

@@ -411,15 +411,6 @@
   background: #fee2e2;
   color: #991b1b;
 }
-.admin-payment-form {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
-}
-.admin-payment-form input {
-  width: 140px;
-}
 .home-announcements {
   display: grid;
   gap: 14px;

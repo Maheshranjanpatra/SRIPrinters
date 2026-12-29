@@ -45,18 +45,15 @@ def save_banner():
             raise ValueError("The banner no longer exists.")
 
         old_image = banner.image_url if banner else None
-        new_image = save_image(
-            request.files.get("image"),
-            current_app.config["PRODUCT_IMAGES_FOLDER"],
-        )
+        new_image = save_image(request.files.get("image"))
         if not banner and not new_image:
             raise ValueError("Select an image for the banner.")
 
         if banner is None:
-            banner = Banner(image_url=f"/product-images/{new_image.name}")
+            banner = Banner(image_url=new_image)
             db.session.add(banner)
         elif new_image:
-            banner.image_url = f"/product-images/{new_image.name}"
+            banner.image_url = new_image
 
         banner.title = title or None
         banner.description = description or None
@@ -66,7 +63,7 @@ def save_banner():
         db.session.commit()
 
         if old_image and new_image and old_image != new_image:
-            delete_image(current_app.config["PRODUCT_IMAGES_FOLDER"], old_image)
+            delete_image(None, old_image)
         flash("Banner saved successfully.", "success")
     except (ValueError, TypeError) as exc:
         db.session.rollback()
@@ -89,6 +86,6 @@ def delete_banner(banner_id):
     image_url = banner.image_url
     db.session.delete(banner)
     db.session.commit()
-    delete_image(current_app.config["PRODUCT_IMAGES_FOLDER"], image_url)
+    delete_image(None, image_url)
     flash("Banner deleted.", "success")
     return redirect(url_for("admin_banners.list_banners"))

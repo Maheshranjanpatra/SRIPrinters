@@ -117,16 +117,16 @@ def save_service():
         service.highlights = highlights or None
         service.display_order = display_order
         service.is_active = request.form.get("is_active") == "on"
-        image = save_image(request.files.get("image"), current_app.config["PRODUCT_IMAGES_FOLDER"])
+        image = save_image(request.files.get("image"))
         if image:
             old_image = service.image_path
-            service.image_path = f"/product-images/{image.name}"
+            service.image_path = image
 
         db.session.flush()
         db.session.commit()
         if image:
             if old_image and old_image != service.image_path:
-                delete_image(current_app.config["PRODUCT_IMAGES_FOLDER"], old_image)
+                delete_image(None, old_image)
         flash(
             "Service created successfully."
             if is_new

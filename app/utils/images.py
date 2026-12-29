@@ -1,14 +1,14 @@
 import uuid
-from pathlib import Path
+from io import BytesIO
 
 from PIL import Image
-from werkzeug.utils import secure_filename
+from vercel.blob import sync as blob
 
 
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
-def save_image(file, directory, max_size_mb=5):
+def save_image(file, directory=None, max_size_mb=4):
     if not file or not file.filename:
         return None
 
@@ -18,40 +18,40 @@ def save_image(file, directory, max_size_mb=5):
     if size <= 0:
         raise ValueError("The uploaded image is empty.")
     if size > max_size_mb * 1024 * 1024:
-        raise ValueError(f"Images must be {max_size_mb} MB or smaller.")
+        raise ValueError("Images must be 4 MB or smaller.")
 
     try:
-        with Image.open(file.stream) as image:
-            image_format = image.format
+        with Image.open(file.stream) as source:
+            image_format = source.format
             if image_format not in ALLOWED_IMAGE_FORMATS:
                 raise ValueError("Only JPEG, PNG and WebP images are supported.")
-            image.verify()
+            source.verify()
     except (OSError, ValueError):
         raise ValueError("The uploaded file is not a valid supported image.")
 
-    extension = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}[image_format]
-    folder = Path(directory)
-    folder.mkdir(parents=True, exist_ok=True)
-    destination = folder / secure_filename(f"{uuid.uuid4().hex}{extension}")
-
     file.seek(0)
     with Image.open(file.stream) as image:
-        image = image.convert("RGB")
         image.thumbnail((1600, 1600))
-        image.save(destination, quality=88)
-    return destination
+        if image.mode in {"RGBA", "LA"} or "transparency" in image.info:
+            image = image.convert("RGBA")
+        else:
+            image = image.convert("RGB")
+
+        output = BytesIO()
+        image.save(output, format="WEBP", quality=88)
+
+    path = f"images/{uuid.uuid4().hex}.webp"
+    result = blob.put_blob(
+        path,
+        output.getvalue(),
+        access="public",
+        add_random_suffix=True,
+        content_type="image/webp",
+    )
+    return getattr(result, "url", None) or result["url"]
 
 
 def delete_image(directory, image_path):
     if not image_path:
         return
-    filename = Path(str(image_path)).name
-    if not filename:
-        return
-    try:
-        base = Path(directory).resolve()
-        file_path = (base / filename).resolve()
-        if file_path.is_relative_to(base) and file_path.is_file():
-            file_path.unlink()
-    except OSError:
-        return
+    blob.delete_blob(image_path)
