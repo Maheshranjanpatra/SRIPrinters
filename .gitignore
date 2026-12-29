@@ -47,4 +47,7 @@ git.sh
 uploads
 instance
 .env*
+!.env.example
 try.py
+seed.py
+seed_catalogue.py
