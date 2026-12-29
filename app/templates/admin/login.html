@@ -34,7 +34,7 @@
     />
     <link
       rel="manifest"
-      href="{{ url_for('static', filename='main.webmanifest') }}"
+      href="{{ url_for('main.webmanifest') }}"
     />
     <meta name="theme-color" content="#3157D5" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,7 +98,7 @@
           <header class="sri-auth-wordmark">
             <img
               class="sri-auth-logo"
-              src="{{ url_for('static', filename='images/logo.svg') }}"
+              src="{{ url_for('static', filename='images/logo.svg') | media_url }}"
               alt=""
               aria-hidden="true"
             />
@@ -441,7 +441,7 @@
           <div class="sri-auth-mobile-brand">
             <img
               class="sri-auth-logo"
-              src="{{ url_for('static', filename='images/logo.svg') }}"
+              src="{{ url_for('static', filename='images/logo.svg') | media_url }}"
               alt=""
               aria-hidden="true"
             />

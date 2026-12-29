@@ -396,6 +396,7 @@
   font-size: 0.94rem;
   color: var(--color-text-secondary);
   line-height: 1.6;
+  white-space: pre-line;
 }
 
 .action-link {

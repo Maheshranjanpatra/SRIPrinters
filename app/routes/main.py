@@ -20,7 +20,7 @@ def home():
     homepage_services = [
         {
             "title": service.name,
-            "description": service.description or "",
+            "description": (service.description or service.highlights or "").strip(),
             "actionLabel": "View service",
             "href": url_for(
                 "services.services_page",
