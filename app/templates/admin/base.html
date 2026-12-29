@@ -67,18 +67,6 @@
           </a>
 
           <a
-            href="{{ url_for('admin_dashboard.orders') }}"
-            class="{{ 'active' if active_page == 'orders' else '' }}"
-          >
-            <span
-              class="admin-nav-icon"
-              data-icon="adminOrders"
-              aria-hidden="true"
-            ></span>
-            <span>Orders</span>
-          </a>
-
-          <a
             href="{{ url_for('admin_products.list_products') }}"
             class="{{ 'active' if active_page == 'products' else '' }}"
           >

@@ -51,7 +51,7 @@ def product_catalogue():
                         filename=f"images/items/{product.slug}.webp",
                     )
                 ),
-                "available": product.is_in_stock,
+                "available": product.in_stock,
                 "is_featured": product.is_featured,
             }
         )

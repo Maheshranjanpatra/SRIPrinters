@@ -164,13 +164,6 @@ class Config:
     SHOP_ADDRESS = ""
     SHOP_MAP_URL = ""
 
-    # Telegram notifications
-    TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-    TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
-
-    TELEGRAM_ORDER_NOTIFICATIONS = env_bool("TELEGRAM_ORDER_NOTIFICATIONS", True)
-    NOTIFICATION_TIMEOUT = env_int("NOTIFICATION_TIMEOUT", 10)
-
     # Session and security
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SECURE = env_bool(
@@ -189,10 +182,6 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = env_int("WTF_CSRF_TIME_LIMIT", 3600)
 
-    # Order settings
-    ORDER_ID_PREFIX = os.getenv("ORDER_ID_PREFIX", "SRI")
-    INQUIRY_ID_PREFIX = os.getenv("INQUIRY_ID_PREFIX", "INQ")
-    PAYMENT_ID_PREFIX = os.getenv("PAYMENT_ID_PREFIX", "PAY")
     # Pagination
     ADMIN_ITEMS_PER_PAGE = env_int("ADMIN_ITEMS_PER_PAGE", 25)
     PUBLIC_ITEMS_PER_PAGE = env_int("PUBLIC_ITEMS_PER_PAGE", 20)

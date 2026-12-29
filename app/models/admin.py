@@ -65,10 +65,6 @@ class Admin(UserMixin, db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     try:
-        if user_id.startswith("customer:"):
-            from .customer import Customer
-            return db.session.get(Customer, int(user_id.split(":", 1)[1]))
-
         if user_id.startswith("admin:"):
             return db.session.get(Admin, int(user_id.split(":", 1)[1]))
 

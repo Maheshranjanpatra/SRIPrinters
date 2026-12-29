@@ -68,6 +68,11 @@ class Product(db.Model):
         nullable=False,
         default=True
     )
+    in_stock: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -81,19 +86,5 @@ class Product(db.Model):
     )
 
     category = relationship("Category", back_populates="products")
-    inventory_record = relationship(
-        "Inventory",
-        back_populates="product",
-        uselist=False,
-        cascade="all, delete-orphan"
-    )
-
-    @property
-    def is_in_stock(self):
-        return (
-            self.inventory_record is not None
-            and self.inventory_record.quantity > 0
-        )
-
     def __repr__(self):
         return f"<Product {self.name}>"

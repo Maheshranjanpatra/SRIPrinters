@@ -14,7 +14,6 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.business import WebsiteSetting
-from app.services.admin import audit_action
 
 from . import admin_required
 
@@ -221,33 +220,6 @@ def settings():
             save_setting(
                 "whatsapp_same_as_phone",
                 "true" if same_as_phone else "false",
-            )
-
-            # Preserve the existing maintenance-mode setting behaviour.
-            if (
-                "maintenance_mode" in request.form
-                or "maintenance_message" in request.form
-            ):
-                maintenance = (
-                    "true" if request.form.get("maintenance_mode") == "on" else "false"
-                )
-
-                save_setting("maintenance_mode", maintenance)
-
-                message = request.form.get(
-                    "maintenance_message",
-                    "",
-                ).strip()
-
-                if message:
-                    save_setting("maintenance_message", message)
-
-            audit_action(
-                "settings_updated",
-                "settings",
-                None,
-                "Shop information updated",
-                getattr(current_user, "id", None),
             )
 
             db.session.commit()

@@ -14,8 +14,6 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.models.business import BusinessService
-from app.models.service_order import ServiceOrder
-from app.services.admin import audit_action
 
 from . import admin_required
 
@@ -116,13 +114,6 @@ def save_service():
         service.is_active = request.form.get("is_active") == "on"
 
         db.session.flush()
-        audit_action(
-            "created" if is_new else "updated",
-            "business_service",
-            service.id,
-            f"Service: {service.name}",
-            getattr(current_user, "id", None),
-        )
         db.session.commit()
         flash(
             "Service created successfully."
@@ -153,13 +144,6 @@ def toggle_service(service_id):
     service.is_active = not service.is_active
     action = "activated" if service.is_active else "paused"
 
-    audit_action(
-        action,
-        "business_service",
-        service.id,
-        f"Service: {service.name}",
-        getattr(current_user, "id", None),
-    )
     db.session.commit()
     flash(
         "Service is now active." if service.is_active else "Service has been paused.",
@@ -178,20 +162,6 @@ def delete_service(service_id):
 
     try:
         service_name = service.name
-        service_orders = db.session.scalars(
-            select(ServiceOrder).where(ServiceOrder.service_id == service.id)
-        ).all()
-
-        for order in service_orders:
-            order.service_id = None
-
-        audit_action(
-            "deleted",
-            "business_service",
-            service.id,
-            f"Service: {service_name}",
-            getattr(current_user, "id", None),
-        )
         db.session.delete(service)
         db.session.commit()
         flash(

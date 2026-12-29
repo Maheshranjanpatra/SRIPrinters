@@ -5,16 +5,6 @@
 
 {% block content %}
 <script id="home-services-data" type="application/json">{{ homepage_services | tojson }}</script>
-{% if announcements %}
-<section class="container home-announcements" aria-label="Announcements">
-  {% for announcement in announcements %}
-  <article class="home-announcement">
-    {% if announcement.image_path %}<img src="{{ announcement.image_path }}" alt="{{ announcement.title }}">{% endif %}
-    <div><span class="eyebrow-label">{{ announcement.announcement_type|title }}</span><h2>{{ announcement.title }}</h2><p>{{ announcement.content }}</p>{% set announcement_url = announcement_links.get(announcement.id) %}{% if announcement_url %}<a href="{{ announcement_url }}" {% if announcement_url.startswith('https://') %}target="_blank" rel="noopener noreferrer"{% endif %}>Learn more</a>{% endif %}</div>
-  </article>
-  {% endfor %}
-</section>
-{% endif %}
 <section class="hero-section">
   <div class="container">
     <div class="phi-grid-minor-major">

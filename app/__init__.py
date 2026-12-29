@@ -32,9 +32,6 @@ def create_app(config=None):
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
-    for directory in (app.config["PRODUCT_IMAGES_FOLDER"],):
-        Path(directory).mkdir(parents=True, exist_ok=True)
-
     # Register every model with SQLAlchemy.
     from . import models
 
@@ -105,23 +102,6 @@ def create_app(config=None):
 
     @app.before_request
     def enforce_admin_session_idle_timeout():
-        if (
-            request.path.startswith("/admin")
-            or request.path.startswith("/static")
-            or request.path.startswith("/storage")
-        ):
-            pass
-        else:
-            from app.services.settings import get_website_setting
-
-            maintenance = get_website_setting("maintenance_mode", "false")
-            if str(maintenance).strip().lower() in {"1", "true", "yes", "on"}:
-                if not request.path.startswith("/admin"):
-                    message = get_website_setting(
-                        "maintenance_message", "The website is temporarily unavailable."
-                    )
-                    abort(503, description=message)
-
         if "admin_last_activity" not in session:
             return None
 

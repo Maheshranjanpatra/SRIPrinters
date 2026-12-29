@@ -8,10 +8,7 @@ from sqlalchemy import select
 from app.extensions import db
 from app.models.product import Product
 from app.models.category import Category
-from app.models.inventory import Inventory
 from . import admin_required
-from app.services.admin import audit_action
-from app.services.inventory import adjust_stock
 from app.utils.images import save_image, delete_image
 
 products_bp = Blueprint(
@@ -81,15 +78,11 @@ def save_product():
         category_id = int(request.form.get("category_id", "0"))
         price = parse_money(request.form.get("price", ""))
         original_price = parse_money(request.form.get("original_price")) if request.form.get("original_price") else None
-        stock = int(request.form.get("stock", "0"))
-        reorder_level = int(request.form.get("reorder_level", "5"))
+        in_stock = request.form.get("in_stock") == "on"
         sku = request.form.get("sku", "").strip() or None
 
         if not name or len(name) > 200:
             raise ValueError("Enter a valid product name.")
-        if stock < 0 or reorder_level < 0:
-            raise ValueError("Stock quantities cannot be negative.")
-
         category = db.session.get(Category, category_id)
         if category is None:
             raise ValueError("Select a valid category.")
@@ -105,6 +98,7 @@ def save_product():
                 sku=sku,
                 is_active=request.form.get("is_active") == "on",
                 is_featured=request.form.get("is_featured") == "on",
+                in_stock=in_stock,
             )
             db.session.add(product)
         else:
@@ -119,6 +113,7 @@ def save_product():
             product.sku = sku
             product.is_active = request.form.get("is_active") == "on"
             product.is_featured = request.form.get("is_featured") == "on"
+            product.in_stock = in_stock
 
         base_slug = slugify(name)
         slug = base_slug
@@ -134,42 +129,6 @@ def save_product():
             product.image_path = new_image_path
 
         db.session.flush()
-        inventory = product.inventory_record
-        if inventory is None:
-            inventory = Inventory(
-                product_id=product.id,
-                quantity=0,
-                reorder_level=reorder_level,
-            )
-            db.session.add(inventory)
-            db.session.flush()
-            if stock:
-                adjust_stock(
-                    product.id,
-                    stock,
-                    movement_type="adjustment",
-                    note="Initial stock recorded by administrator.",
-                    commit=False,
-                )
-        else:
-            quantity_change = stock - inventory.quantity
-            if quantity_change:
-                adjust_stock(
-                    product.id,
-                    quantity_change,
-                    movement_type="adjustment",
-                    note="Stock adjusted by administrator.",
-                    commit=False,
-                )
-            inventory.reorder_level = reorder_level
-
-        audit_action(
-            "updated" if product_id else "created",
-            "product",
-            product.id,
-            f"Product {product.name}",
-            getattr(current_user, "id", None),
-        )
         db.session.commit()
         if old_image_path and old_image_path != new_image_path:
             referenced = db.session.scalar(
@@ -218,7 +177,6 @@ def save_category():
                 slug = f"{base_slug}-{suffix}"
                 suffix += 1
         category.slug = slug
-        audit_action("category_saved", "category", category.id, name, getattr(current_user, "id", None))
         db.session.commit()
         flash("Category saved.", "success")
     except (ValueError, InvalidOperation) as exc:
@@ -239,7 +197,6 @@ def delete_product(product_id):
         flash("Product not found.", "error")
         return redirect(url_for("admin_products.list_products"))
     product.is_active = False
-    audit_action("archived", "product", product.id, f"Product {product.name}", getattr(current_user, "id", None))
     db.session.commit()
     flash("Product archived instead of permanently deleted.", "success")
     return redirect(url_for("admin_products.list_products"))
