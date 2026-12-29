@@ -1,12 +1,14 @@
-{% extends "base.html" %} {% block title %}Contact Us — {{ website_config.SHOP_NAME }}{% endblock
-%} {% block page_id %}contact{% endblock %} {% block content %}
+
+{% extends "base.html" %}
+{% block title %}Contact Us — {{ website_config.SHOP_NAME }}{% endblock %}
+{% block page_id %}contact{% endblock %}
+{% block content %}
 <div class="container">
   <header class="page-header reveal-up">
     <div class="eyebrow-label" id="contact-eyebrow"></div>
     <h1 class="page-title" id="contact-title"></h1>
     <p class="page-subtitle" id="contact-subtitle"></p>
   </header>
-
   <div class="phi-grid-major-minor">
     <form
       class="surface-card contact-form-card reveal-up"
@@ -18,44 +20,16 @@
         <span class="option-group-label">Inquiry Type</span>
         <div class="inquiry-grid" id="inquiry-type-grid"></div>
       </div>
-
-      <div class="form-field-group" id="service-enquiry-field" hidden>
-        <label class="form-field-label" for="service-enquiry-select">
-          Which service are you enquiring about?
-        </label>
-
-        <select
-          class="form-input"
-          id="service-enquiry-select"
-          name="service_slug"
-        >
-          <option value="">Select a service</option>
-
-          {% for service in contact_services %}
-          <option
-                value="{{ service.slug }}"
-                {{ 'selected' if service.slug == selected_service_slug else '' }}
-              >{{ service.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
       <div
         class="form-field-group"
         id="contact-name-field"
-        {%
-        if
-        contact_customer_name
-        %}hidden{%
-        endif
-        %}
+        {% if contact_customer_name %}hidden{% endif %}
       >
         <label
           class="form-field-label"
           for="contact-name-input"
           id="contact-name-label"
         ></label>
-
         <input
           type="text"
           class="form-input"
@@ -63,36 +37,44 @@
           name="customer_name"
           autocomplete="name"
           value="{{ contact_customer_name }}"
-          {%
-          if
-          not
-          contact_customer_name
-          %}required{%
-          endif
-          %}
+          {% if not contact_customer_name %}required{% endif %}
         />
       </div>
-
       {% if contact_customer_name %}
       <p class="contact-authenticated-note">
         Sending as <strong>{{ contact_customer_name }}</strong>
       </p>
       {% endif %}
-
+      <div class="form-field-group" id="service-enquiry-field" hidden>
+        <label class="form-field-label" for="service-enquiry-select">
+          Which service are you enquiring about?
+        </label>
+        <select
+          class="form-input"
+          id="service-enquiry-select"
+          name="service_slug"
+        >
+          <option value="">Select a service</option>
+          {% for service in contact_services %}
+          <option
+            value="{{ service.slug }}"
+            {% if service.slug == selected_service_slug %}selected{% endif %}
+          >{{ service.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
       <div class="form-field-group">
         <label
           class="form-field-label"
           for="contact-message-input"
           id="contact-message-label"
         ></label>
-
         <textarea
           class="form-textarea"
           id="contact-message-input"
           required
         ></textarea>
       </div>
-
       <button
         type="submit"
         class="whatsapp-launch-btn"
@@ -103,13 +85,11 @@
           <span id="contact-submit-label"></span>
           <span data-icon="arrowRight" aria-hidden="true"></span>
         </span>
-
         <span class="launch-dots" aria-hidden="true">
           <span class="launch-dot"></span>
           <span class="launch-dot"></span>
           <span class="launch-dot"></span>
         </span>
-
         <span
           class="flying-mailbox"
           id="flying-mailbox"
@@ -118,7 +98,6 @@
         ></span>
       </button>
     </form>
-
     <aside
       class="contact-info-sidebar reveal-up"
       style="transition-delay: 0.1s"
@@ -129,12 +108,9 @@
           data-icon="chat"
           aria-hidden="true"
         ></span>
-
         <h2 class="sidebar-heading" id="sidebar-heading"></h2>
       </div>
-
       <p class="sidebar-copy" id="sidebar-description"></p>
-
       <a
         href="#"
         target="_blank"
@@ -147,21 +123,17 @@
           data-icon="whatsapp"
           aria-hidden="true"
         ></span>
-
         <span class="sidebar-wa-text">
           <span class="sidebar-wa-title" id="sidebar-wa-title"></span>
           <span class="sidebar-wa-sub" id="sidebar-wa-number"></span>
         </span>
-
         <span
           class="contact-row-arrow"
           data-icon="arrowRight"
           aria-hidden="true"
         ></span>
       </a>
-
       <div class="sidebar-divider"></div>
-
       <p class="sidebar-response-note" id="sidebar-response-note"></p>
     </aside>
   </div>

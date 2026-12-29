@@ -1438,7 +1438,7 @@
 
   function initContactPage() {
     if (document.body.getAttribute("data-page") !== "contact") return;
-
+  
     const cCfg = CFG.contactPage;
     document.getElementById("contact-eyebrow").textContent = cCfg.eyebrow;
     document.getElementById("contact-title").textContent = cCfg.title;
@@ -1454,7 +1454,7 @@
       .setAttribute("placeholder", cCfg.messagePlaceholder);
     document.getElementById("contact-submit-label").textContent =
       cCfg.submitLabel;
-
+  
     document.getElementById("sidebar-heading").textContent =
       cCfg.sidebar.heading;
     document.getElementById("sidebar-description").textContent =
@@ -1463,130 +1463,135 @@
       cCfg.sidebar.directLabel;
     document.getElementById("sidebar-wa-number").textContent =
       CFG.contact.whatsappDisplay;
+  
     const responseNote = document.getElementById("sidebar-response-note");
     if (responseNote) responseNote.hidden = true;
-
+  
     const directWaLink = document.getElementById("sidebar-direct-wa");
     const whatsappNumber = String(CFG.contact.whatsappNumber || "").replace(
       /\D/g,
       "",
     );
+  
     if (directWaLink && /^\d{10,15}$/.test(whatsappNumber)) {
       directWaLink.setAttribute(
         "href",
-        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello ${CFG.brand.name}, I would like to get in touch.`)}`,
+        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+          `Hello ${CFG.brand.name}, I would like to get in touch.`,
+        )}`,
       );
     } else if (directWaLink) {
       directWaLink.removeAttribute("href");
       directWaLink.setAttribute("aria-disabled", "true");
     }
-
+  
+    const form = document.getElementById("contact-whatsapp-form");
+    const nameInput = document.getElementById("contact-name-input");
+    const msgInput = document.getElementById("contact-message-input");
+    const signedInName = (form.dataset.customerName || "").trim();
+  
     const serviceInquiryField = document.getElementById(
       "service-enquiry-field",
     );
     const serviceSelect = document.getElementById("service-enquiry-select");
-
+    const inquiryGrid = document.getElementById("inquiry-type-grid");
+  
     let selectedInquiry = serviceSelect?.value
       ? "Service Enquiry"
       : cCfg.inquiryTypes[0].id;
-
-    const inquiryGrid = document.getElementById("inquiry-type-grid");
-
-    inquiryGrid.innerHTML = cCfg.inquiryTypes
-      .map(
-        (t) => `
-      <button
-        type="button"
-        class="inquiry-type-btn ${t.id === selectedInquiry ? "is-active" : ""}"
-        data-inquiry="${t.id}"
-      >
-        <span data-icon="${t.icon}"></span>
-        <span>${t.label}</span>
-      </button>
-    `,
-      )
-      .join("");
-
+  
+    let generatedServicePrompt = "";
+  
     const updateServiceInquiryField = () => {
+      const isServiceInquiry = selectedInquiry === "Service Enquiry";
+  
       if (serviceInquiryField) {
-        serviceInquiryField.hidden = selectedInquiry !== "Service Enquiry";
+        serviceInquiryField.hidden = !isServiceInquiry;
+      }
+  
+      if (serviceSelect) {
+        serviceSelect.required = isServiceInquiry;
       }
     };
-
-    inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        inquiryGrid
-          .querySelectorAll(".inquiry-type-btn")
-          .forEach((button) => button.classList.remove("is-active"));
-
-        btn.classList.add("is-active");
-        selectedInquiry = btn.getAttribute("data-inquiry");
-        updateServiceInquiryField();
-      });
-    });
-
-    updateServiceInquiryField();
-    // const inquiryGrid = document.getElementById("inquiry-type-grid");
-
-    inquiryGrid.innerHTML = cCfg.inquiryTypes
-      .map(
-        (t, idx) => `
-        <button
-          type="button"
-          class="inquiry-type-btn ${idx === 0 ? "is-active" : ""}"
-          data-inquiry="${t.id}"
-        >
-          <span data-icon="${t.icon}"></span>
-          <span>${t.label}</span>
-        </button>
-      `,
-      )
-      .join("");
-
-    inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        inquiryGrid
-          .querySelectorAll(".inquiry-type-btn")
-          .forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        selectedInquiry = btn.getAttribute("data-inquiry");
-      });
-    });
-
-    const form = document.getElementById("contact-whatsapp-form");
-    const nameInput = document.getElementById("contact-name-input");
-    const signedInName = (form.dataset.customerName || "").trim();
-    const msgInput = document.getElementById("contact-message-input");
-    let generatedServicePrompt = "";
-
+  
     const updateServicePrompt = () => {
       if (selectedInquiry !== "Service Enquiry" || !serviceSelect?.value) {
         return;
       }
-
+  
       const serviceName =
         serviceSelect.selectedOptions[0]?.textContent.trim() || "";
-
+  
       const suggestedMessage = `I would like to enquire about ${serviceName}. Please share details about availability, required documents and charges.`;
-
+  
       if (!msgInput.value.trim() || msgInput.value === generatedServicePrompt) {
         msgInput.value = suggestedMessage;
         generatedServicePrompt = suggestedMessage;
       }
     };
-
+  
+    inquiryGrid.innerHTML = cCfg.inquiryTypes
+      .map(
+        (type) => `
+          <button
+            type="button"
+            class="inquiry-type-btn ${
+              type.id === selectedInquiry ? "is-active" : ""
+            }"
+            data-inquiry="${type.id}"
+          >
+            <span data-icon="${type.icon}"></span>
+            <span>${type.label}</span>
+          </button>
+        `,
+      )
+      .join("");
+  
+    inquiryGrid.querySelectorAll(".inquiry-type-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const previousInquiry = selectedInquiry;
+        selectedInquiry = button.dataset.inquiry;
+  
+        inquiryGrid
+          .querySelectorAll(".inquiry-type-btn")
+          .forEach((item) => item.classList.remove("is-active"));
+  
+        button.classList.add("is-active");
+  
+        updateServiceInquiryField();
+  
+        if (
+          previousInquiry === "Service Enquiry" &&
+          selectedInquiry !== "Service Enquiry" &&
+          generatedServicePrompt &&
+          msgInput.value === generatedServicePrompt
+        ) {
+          msgInput.value = "";
+          generatedServicePrompt = "";
+        }
+  
+        if (selectedInquiry === "Service Enquiry") {
+          updateServicePrompt();
+        }
+      });
+    });
+  
+    updateServiceInquiryField();
     updateServicePrompt();
+  
     serviceSelect?.addEventListener("change", updateServicePrompt);
+  
     const launchBtn = document.getElementById("whatsapp-launch-btn");
     const flyingMailbox = document.getElementById("flying-mailbox");
-
+  
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+  
       if (launchBtn.classList.contains("is-launching")) return;
-
+  
       const userName = signedInName || nameInput.value.trim();
       const userMsg = msgInput.value.trim();
-
+  
       if (selectedInquiry === "Service Enquiry" && !serviceSelect?.value) {
         window.showErrorToast(
           "Service required",
@@ -1594,17 +1599,17 @@
         );
         return;
       }
-
+  
       const serviceName =
         selectedInquiry === "Service Enquiry"
           ? serviceSelect.selectedOptions[0].textContent.trim()
           : "";
-
+  
       if (!userName || !userMsg) {
         window.showErrorToast("validation");
         return;
       }
-
+  
       if (!/^\d{10,15}$/.test(whatsappNumber)) {
         window.showErrorToast(
           "WhatsApp unavailable",
@@ -1612,9 +1617,9 @@
         );
         return;
       }
-
+  
       const whatsappWindow = window.open("about:blank", "_blank");
-
+  
       if (!whatsappWindow) {
         window.showErrorToast(
           "Popup blocked",
@@ -1622,36 +1627,44 @@
         );
         return;
       }
-
+  
       whatsappWindow.opener = null;
-
+  
       /* Phase 1: Soft ice-blue state + 3 bouncing dots wave */
       launchBtn.classList.add("is-launching", "is-dots");
-
+  
       /* Phase 2: Hand-off — standalone mailbox glides to center */
       setTimeout(() => {
         launchBtn.classList.remove("is-dots");
         flyingMailbox.classList.add("is-gliding");
-
+  
         /* Phase 3: Forward zoom out toward viewer + fade out */
         setTimeout(() => {
           flyingMailbox.classList.remove("is-gliding");
           flyingMailbox.classList.add("is-zooming");
-
-          /* Phase 4: Open pre-filled WhatsApp tab & reset form cleanly */
+  
+          /* Phase 4: Open pre-filled WhatsApp tab & reset form */
           setTimeout(() => {
-            const serviceLine = serviceName ? `Service: ${serviceName}\n` : "";
-
-            const formatted = `Hello ${CFG.brand.name},\nInquiry Type: ${selectedInquiry}\n${serviceLine}Name: ${userName}\nDetails: ${userMsg}`;
+            const formatted = [
+              `Hello ${CFG.brand.name},`,
+              `Inquiry Type: ${selectedInquiry}`,
+              ...(serviceName ? [`Selected Service: ${serviceName}`] : []),
+              `Name: ${userName}`,
+              `Details: ${userMsg}`,
+            ].join("\n");
+  
             const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formatted)}`;
             whatsappWindow.location.href = waUrl;
-
+  
             launchBtn.classList.remove("is-launching", "is-dots");
             flyingMailbox.classList.remove("is-gliding", "is-zooming");
+  
             if (!signedInName) {
               nameInput.value = "";
             }
+  
             msgInput.value = "";
+            generatedServicePrompt = "";
           }, 520);
         }, 360);
       }, 950);
