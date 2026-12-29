@@ -10,7 +10,8 @@ window.SITE_CONFIG = {
     eyebrow: "YOUR EVERYDAY CONVENIENCE HUB",
     tagline: window.PUBLIC_CONTACT_CONFIG.shopTagline ?? "",
     copyrightYear: String(new Date().getFullYear()),
-    copyrightNote: window.PUBLIC_CONTACT_CONFIG.footerText || "Made for the neighborhood.",
+    copyrightNote:
+      window.PUBLIC_CONTACT_CONFIG.footerText || "Made for the neighborhood.",
   },
 
   contact: {
@@ -34,11 +35,13 @@ window.SITE_CONFIG = {
     { label: "Helpful support", icon: "chat", tone: "mint" },
   ],
 
-
   hero: {
-    headlineTop: window.PUBLIC_CONTACT_CONFIG.heroTitle || "One place for all your",
+    headlineTop:
+      window.PUBLIC_CONTACT_CONFIG.heroTitle || "One place for all your",
     headlineHighlight: "",
-    subtitle: window.PUBLIC_CONTACT_CONFIG.heroSubtitle || "Fast document printing, curated stationery essentials, and guided online form assistance.",
+    subtitle:
+      window.PUBLIC_CONTACT_CONFIG.heroSubtitle ||
+      "Fast document printing, curated stationery essentials, and guided online form assistance.",
     primaryCta: { label: "Explore services", href: "/services/" },
     secondaryCta: { label: "Talk to us", href: "/contact/" },
     showcase: {
@@ -92,13 +95,6 @@ window.SITE_CONFIG = {
     eyebrow: "SHOP",
     title: "Everyday essentials.",
     searchPlaceholder: "Search for paper, pens, folders, or desk essentials...",
-    categories: [
-      { id: "all", label: "All Items" },
-      { id: "paper", label: "Paper" },
-      { id: "pens", label: "Pens & Pencils" },
-      { id: "files", label: "Files & Folders" },
-      { id: "desk", label: "Desk Essentials" },
-    ],
     sortOptions: [
       { id: "featured", label: "Sort: Featured" },
       { id: "price-asc", label: "Price: Low to High" },

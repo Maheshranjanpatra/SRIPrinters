@@ -1,6 +1,6 @@
 import uuid
 from io import BytesIO
-
+from flask import current_app
 from PIL import Image
 from vercel.blob import sync as blob
 
@@ -54,4 +54,7 @@ def save_image(file, directory=None, max_size_mb=4):
 def delete_image(directory, image_path):
     if not image_path:
         return
-    blob.delete_blob(image_path)
+    try:
+        blob.delete_blob(image_path)
+    except Exception:
+        current_app.logger.exception("Could not delete image %s", image_path)
