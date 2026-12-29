@@ -212,23 +212,37 @@
             novalidate
           >
             <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{ csrf_token() }}">
-            <div class="sri-auth-field">
-              <label class="sri-auth-label" for="usernameInput">Username or email</label>
-              <div class="sri-auth-input-wrap">
-                <span class="sri-auth-input-icon" data-icon="user"></span>
-                <input class="sri-auth-input" type="text" id="usernameInput" name="username" placeholder="Enter your username or email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            <div class="sri-auth-collapsible is-open" id="usernameSection" aria-hidden="false">
+              <div class="sri-auth-collapsible-inner">
+                <div class="sri-auth-collapsible-pad">
+                  <div class="sri-auth-field">
+                    <label class="sri-auth-label" for="usernameInput">Username or email</label>
+                    <div class="sri-auth-input-wrap" id="usernameWrap">
+                      <span class="sri-auth-input-icon" data-icon="user"></span>
+                      <input class="sri-auth-input" type="text" id="usernameInput" name="username" placeholder="Enter your username or email" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="usernameError">
+                    </div>
+                    <p class="sri-auth-field-error" id="usernameError" role="status"></p>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="sri-auth-field">
-              <label class="sri-auth-label" for="passwordInput">Password</label>
-              <div class="sri-auth-input-wrap">
-                <span class="sri-auth-input-icon" data-icon="lock"></span>
-                <input class="sri-auth-input sri-auth-input-password" type="password" id="passwordInput" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <div class="sri-auth-collapsible" id="passwordSection" aria-hidden="true" inert>
+              <div class="sri-auth-collapsible-inner">
+                <div class="sri-auth-collapsible-pad">
+                  <div class="sri-auth-field">
+                    <label class="sri-auth-label" for="passwordInput">Password</label>
+                    <div class="sri-auth-input-wrap" id="passwordWrap">
+                      <span class="sri-auth-input-icon" data-icon="lock"></span>
+                      <input class="sri-auth-input sri-auth-input-password" type="password" id="passwordInput" name="password" placeholder="Enter your password" autocomplete="current-password" tabindex="-1" disabled required aria-describedby="passwordError">
+                    </div>
+                    <p class="sri-auth-field-error" id="passwordError" role="status"></p>
+                  </div>
+                </div>
               </div>
             </div>
             <button class="sri-auth-submit" id="submitBtn" type="submit" aria-busy="false">
               <span class="sri-auth-submit-spinner" data-icon="spinner" aria-hidden="true"></span>
-              <span class="sri-auth-submit-label" id="submitLabelText">Sign in</span>
+              <span class="sri-auth-submit-label" id="submitLabelText">Continue</span>
             </button>
           </form>
 

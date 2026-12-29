@@ -8,9 +8,48 @@
     const submit = document.getElementById("submitBtn");
     const label = document.getElementById("submitLabelText");
     const csrfInput = document.getElementById("csrfTokenInput");
+    const usernameSection = document.getElementById("usernameSection");
+    const passwordSection = document.getElementById("passwordSection");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const usernameError = document.getElementById("usernameError");
+    let passwordStage = false;
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
+
+      if (!passwordStage) {
+        if (!usernameInput.value.trim()) {
+          usernameError.textContent = "Enter your username.";
+          usernameInput.setAttribute("aria-invalid", "true");
+          usernameInput.focus();
+          return;
+        }
+
+        usernameError.textContent = "";
+        usernameInput.removeAttribute("aria-invalid");
+        passwordStage = true;
+        usernameSection.classList.remove("is-open");
+        usernameSection.setAttribute("aria-hidden", "true");
+        usernameSection.setAttribute("inert", "");
+        usernameInput.disabled = true;
+        passwordSection.classList.add("is-open");
+        passwordSection.setAttribute("aria-hidden", "false");
+        passwordSection.removeAttribute("inert");
+        passwordInput.disabled = false;
+        passwordInput.tabIndex = 0;
+        label.textContent = "Sign in";
+        passwordInput.focus();
+        return;
+      }
+
+      if (!passwordInput.value) {
+        document.getElementById("passwordError").textContent = "Enter your password.";
+        passwordInput.setAttribute("aria-invalid", "true");
+        passwordInput.focus();
+        return;
+      }
+
       submit.disabled = true;
       submit.setAttribute("aria-busy", "true");
       label.textContent = "Signing in...";

@@ -139,6 +139,13 @@ class StageOneTestCase(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn(client.post(path).status_code, (404, 405))
 
+    def test_login_page_uses_password_stage_after_username(self):
+        client = self.app.test_client()
+        response = client.get("/admin/login")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="usernameSection"', response.data)
+        self.assertIn(b'id="passwordSection"', response.data)
+
 
 if __name__ == "__main__":
     unittest.main()
