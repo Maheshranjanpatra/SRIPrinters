@@ -210,118 +210,25 @@
             method="post"
             action="{{ url_for('auth.login') }}"
             novalidate
-            data-verify-url="{{ url_for('auth.verify_username') }}"
-            data-login-url="{{ url_for('auth.authenticate', next=request.args.get('next', '')) }}"
-            data-reset-url="{{ url_for('auth.reset_verification') }}"
           >
             <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{ csrf_token() }}">
-
-            <div class="sri-auth-collapsible is-open" id="usernameSection">
-              <div class="sri-auth-collapsible-inner">
-                <div class="sri-auth-collapsible-pad">
-                  <div class="sri-auth-field">
-                    <label class="sri-auth-label" for="usernameInput">Username or email</label>
-                    <div class="sri-auth-input-wrap" id="usernameWrap">
-                      <span class="sri-auth-input-icon" data-icon="user"></span>
-                      <input
-                        class="sri-auth-input"
-                        type="text"
-                        id="usernameInput"
-                        name="email"
-                        placeholder="Enter your username or email"
-                        autocomplete="username"
-                        autocapitalize="none"
-                        spellcheck="false"
-                        required
-                        aria-describedby="usernameError"
-                      >
-                    </div>
-                    <p class="sri-auth-field-error" id="usernameError" role="status"></p>
-                  </div>
-                </div>
+            <div class="sri-auth-field">
+              <label class="sri-auth-label" for="usernameInput">Username or email</label>
+              <div class="sri-auth-input-wrap">
+                <span class="sri-auth-input-icon" data-icon="user"></span>
+                <input class="sri-auth-input" type="text" id="usernameInput" name="username" placeholder="Enter your username or email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
               </div>
             </div>
-
-            <div class="sri-auth-collapsible" id="verifiedSection" aria-hidden="true" inert>
-              <div class="sri-auth-collapsible-inner">
-                <div class="sri-auth-collapsible-pad">
-                  <div class="sri-auth-verified-card">
-                    <div class="sri-auth-verified-info">
-                      <span class="sri-auth-verified-icon" data-icon="check"></span>
-                      <span class="sri-auth-verified-text">
-                        <span class="sri-auth-verified-label">Account verified</span>
-                        <span class="sri-auth-verified-account" id="verifiedAccountText"></span>
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      class="sri-auth-change-btn"
-                      id="changeUsernameBtn"
-                      tabindex="-1"
-                      disabled
-                    >
-                      <span data-icon="arrowLeft"></span>
-                      <span>Change</span>
-                    </button>
-                  </div>
-                </div>
+            <div class="sri-auth-field">
+              <label class="sri-auth-label" for="passwordInput">Password</label>
+              <div class="sri-auth-input-wrap">
+                <span class="sri-auth-input-icon" data-icon="lock"></span>
+                <input class="sri-auth-input sri-auth-input-password" type="password" id="passwordInput" name="password" placeholder="Enter your password" autocomplete="current-password" required>
               </div>
             </div>
-
-            <div class="sri-auth-collapsible" id="passwordSection" aria-hidden="true" inert>
-              <div class="sri-auth-collapsible-inner">
-                <div class="sri-auth-collapsible-pad">
-                  <div class="sri-auth-field">
-                    <label class="sri-auth-label" for="passwordInput">Password</label>
-                    <div class="sri-auth-input-wrap" id="passwordWrap">
-                      <span class="sri-auth-input-icon" data-icon="lock"></span>
-                      <input
-                        class="sri-auth-input sri-auth-input-password"
-                        type="password"
-                        id="passwordInput"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        tabindex="-1"
-                        disabled
-                        required
-                        aria-describedby="passwordError"
-                      >
-                      <button
-                        type="button"
-                        class="sri-auth-toggle-password"
-                        id="togglePasswordBtn"
-                        aria-label="Show password"
-                        aria-pressed="false"
-                        aria-controls="passwordInput"
-                        tabindex="-1"
-                        disabled
-                      >
-                        <span id="togglePasswordIcon" data-icon="eye"></span>
-                      </button>
-                    </div>
-                    <p class="sri-auth-field-error" id="passwordError" role="status"></p>
-                  </div>
-
-                  <label class="sri-auth-remember">
-                    <input type="checkbox" id="rememberInput" name="remember">
-                    <span>Keep me signed in</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
             <button class="sri-auth-submit" id="submitBtn" type="submit" aria-busy="false">
               <span class="sri-auth-submit-spinner" data-icon="spinner" aria-hidden="true"></span>
-              <span class="sri-auth-submit-labels">
-                <span class="sri-auth-submit-label" id="submitLabelPrimary">
-                  <span id="submitLabelText">Continue</span>
-                  <span class="sri-auth-submit-arrow" data-icon="arrowRight"></span>
-                </span>
-                <span class="sri-auth-submit-label is-hidden" id="submitLabelSecondary" aria-hidden="true">
-                  <span id="submitLabelSecondaryText">Sign in</span>
-                </span>
-              </span>
+              <span class="sri-auth-submit-label" id="submitLabelText">Sign in</span>
             </button>
           </form>
 

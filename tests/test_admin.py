@@ -1,3 +1,4 @@
+import time
 import unittest
 from decimal import Decimal
 
@@ -76,6 +77,67 @@ class StageOneTestCase(unittest.TestCase):
                 .get_json()["products"][0]["available"],
                 True,
             )
+
+    def login(self, client, password="test-password"):
+        return client.post(
+            "/admin/login",
+            json={
+                "username": "admin@example.com",
+                "password": password,
+            },
+        )
+
+    def test_logout_really_signs_out(self):
+        client = self.app.test_client()
+        login = self.login(client)
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(client.get("/admin/").status_code, 302)
+        logout = client.post("/admin/logout")
+        self.assertEqual(logout.status_code, 302)
+        self.assertEqual(client.get("/admin/").status_code, 302)
+
+    def test_idle_timeout_signs_out_admin(self):
+        client = self.app.test_client()
+        self.assertEqual(self.login(client).status_code, 200)
+        with client.session_transaction() as session:
+            session["admin_last_activity"] = time.time() - 3601
+
+        response = client.get("/admin/")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.location.endswith("/admin/login"))
+
+    def test_five_failed_logins_are_blocked(self):
+        client = self.app.test_client()
+        response = None
+        for _ in range(5):
+            response = client.post(
+                "/admin/login",
+                json={"username": "admin@example.com", "password": "wrong"},
+            )
+        self.assertEqual(response.status_code, 429)
+
+        blocked = client.post(
+            "/admin/login",
+            json={"username": "admin@example.com", "password": "test-password"},
+        )
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_next_is_ignored_and_legacy_login_routes_are_removed(self):
+        client = self.app.test_client()
+        response = client.post(
+            "/admin/login?next=/stationery/",
+            json={"username": "admin@example.com", "password": "test-password"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["redirect_url"].endswith("/admin/"))
+
+        for path in (
+            "/admin/login/verify-username",
+            "/admin/login/authenticate",
+            "/admin/login/reset-verification",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(client.post(path).status_code, (404, 405))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,6 @@
 import hmac
-import secrets
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlparse
 
 from flask import (
     Blueprint,
@@ -17,7 +15,7 @@ from flask import (
 )
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import delete, func, select
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.security import check_password_hash
 
 from app.extensions import db
 from app.models.admin import Admin
@@ -90,240 +88,101 @@ def _clear_failed_logins(ip_address):
     db.session.commit()
 
 
-@auth_bp.post("/login/verify-username")
-def verify_username():
+def _failed_login(ip_address):
+    _record_login_attempt(ip_address)
+    if _login_rate_status(ip_address):
+        return jsonify({
+            "ok": False,
+            "error": "Too many login attempts.",
+            "retry_after": int(current_app.config["ADMIN_LOGIN_BLOCK_SECONDS"]),
+        }), 429
+    return jsonify({"ok": False, "error": "Invalid username or password."}), 401
+
+
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        if _is_active_admin():
+            return redirect(url_for("admin_dashboard.dashboard"))
+        return render_template("admin/login.html")
+
     if _is_active_admin():
-        return jsonify({"ok": False, "error": "You are already signed in."}), 409
+        return jsonify({"ok": True, "redirect_url": url_for("admin_dashboard.dashboard")}), 200
 
     ip_address = request.remote_addr or "unknown"
-
     if _login_rate_status(ip_address):
-        retry_after = int(current_app.config["ADMIN_LOGIN_BLOCK_SECONDS"])
-        return jsonify(
-            {
-                "ok": False,
-                "error": "Too many verification attempts. Please wait before trying again.",
-                "retry_after": retry_after,
-            }
-        ), 429
+        return jsonify({
+            "ok": False,
+            "error": "Too many login attempts.",
+            "retry_after": int(current_app.config["ADMIN_LOGIN_BLOCK_SECONDS"]),
+        }), 429
 
-    data = request.get_json(silent=True) or {}
-    submitted_username = str(data.get("username") or "").strip().lower()
-    configured_username = (
-        str(current_app.config.get("ADMIN_USERNAME") or "").strip().lower()
+    data = request.get_json(silent=True) or request.form
+    username = str(data.get("username") or data.get("email") or "").strip().lower()
+    password = str(data.get("password") or "")
+    configured_username = str(current_app.config.get("ADMIN_USERNAME") or "").strip().lower()
+    password_hash = str(current_app.config.get("ADMIN_PASSWORD_HASH") or "").strip()
+
+    if not username or not password:
+        return jsonify({"ok": False, "error": "Enter your username and password."}), 400
+
+    username_valid = bool(configured_username) and hmac.compare_digest(
+        username, configured_username
     )
+    password_valid = False
+    if username_valid and password_hash:
+        try:
+            password_valid = check_password_hash(password_hash, password)
+        except ValueError:
+            current_app.logger.error("ADMIN_PASSWORD_HASH is not a valid password hash.")
 
-    username_valid = (
-        bool(submitted_username)
-        and bool(configured_username)
-        and hmac.compare_digest(submitted_username, configured_username)
-    )
-
+    admin = None
     if username_valid:
         admin = db.session.scalar(
             select(Admin).where(func.lower(Admin.email) == configured_username)
         )
 
-        if admin is not None and not admin.is_active:
-            username_valid = False
-
-    if not username_valid:
-        session.pop("admin_login_pending_username", None)
-        session.pop("admin_login_pending_at", None)
-        _record_login_attempt(ip_address)
-
-        return jsonify(
-            {
-                "ok": False,
-                "error": "This administrator account could not be verified.",
-            }
-        ), 401
-
-    session["admin_login_pending_username"] = configured_username
-    session["admin_login_pending_at"] = time.time()
-    _record_login_attempt(ip_address)
-
-    return jsonify(
-        {
-            "ok": True,
-            "account": current_app.config.get("ADMIN_DISPLAY_NAME", "Administrator"),
-        }
-    ), 200
-
-
-@auth_bp.post("/login/authenticate")
-def authenticate():
-    if _is_active_admin():
-        return jsonify(
-            {
-                "ok": True,
-                "redirect_url": url_for("admin_dashboard.dashboard"),
-            }
-        ), 200
-
-    ip_address = request.remote_addr or "unknown"
-
-    if _login_rate_status(ip_address):
-        retry_after = int(current_app.config["ADMIN_LOGIN_BLOCK_SECONDS"])
-        return jsonify(
-            {
-                "ok": False,
-                "error": "Too many login attempts. Please wait before trying again.",
-                "retry_after": retry_after,
-            }
-        ), 429
-
-    pending_username = (
-        str(session.get("admin_login_pending_username") or "").strip().lower()
-    )
-
-    pending_at = session.get("admin_login_pending_at")
-
-    configured_username = (
-        str(current_app.config.get("ADMIN_USERNAME") or "").strip().lower()
-    )
-
-    verification_timeout = int(current_app.config["ADMIN_LOGIN_VERIFICATION_SECONDS"])
-
-    if (
-        not pending_username
-        or not configured_username
-        or not hmac.compare_digest(pending_username, configured_username)
-        or not isinstance(pending_at, (int, float))
-        or time.time() - pending_at > verification_timeout
-    ):
-        session.pop("admin_login_pending_username", None)
-        session.pop("admin_login_pending_at", None)
-
-        return jsonify(
-            {
-                "ok": False,
-                "code": "verification_expired",
-                "error": "Your username verification has expired. Please verify again.",
-            }
-        ), 410
-
-    data = request.get_json(silent=True) or {}
-    password = data.get("password", "")
-
-    if not isinstance(password, str) or not password:
-        return jsonify(
-            {
-                "ok": False,
-                "error": "Please enter your password.",
-            }
-        ), 400
-
-    password_hash = str(current_app.config.get("ADMIN_PASSWORD_HASH") or "").strip()
-
-    password_plain = str(current_app.config.get("ADMIN_PASSWORD") or "")
-
-    password_valid = False
-
-    try:
-        if password_hash:
-            password_valid = check_password_hash(password_hash, password)
-        elif password_plain:
-            password_valid = hmac.compare_digest(password, password_plain)
-    except ValueError:
-        current_app.logger.error("ADMIN_PASSWORD_HASH is not a valid password hash.")
-
-    admin = db.session.scalar(
-        select(Admin).where(func.lower(Admin.email) == configured_username)
-    )
-
-    if not password_valid or (admin is not None and not admin.is_active):
-        _record_login_attempt(ip_address)
-
-        return jsonify(
-            {
-                "ok": False,
-                "error": "Invalid username or password.",
-            }
-        ), 401
+    if not username_valid or not password_valid:
+        return _failed_login(ip_address)
 
     if admin is None:
         admin = Admin(
             name=current_app.config.get("ADMIN_DISPLAY_NAME", "Administrator"),
             email=configured_username,
             role="super_admin",
+            password_hash=password_hash,
             is_active=True,
         )
-        admin.password_hash = generate_password_hash(
-            password_plain or secrets.token_urlsafe(32)
-        )
         db.session.add(admin)
-        db.session.commit()
-
-    remember = bool(data.get("remember"))
+        db.session.flush()
+    elif not admin.is_active:
+        return _failed_login(ip_address)
 
     session.clear()
-    login_user(admin, remember=remember, fresh=True)
-
+    login_user(admin, fresh=True)
     session.permanent = True
     session["admin_last_activity"] = time.time()
-
     _clear_failed_logins(ip_address)
 
     admin.last_login = datetime.now(timezone.utc)
     db.session.commit()
-
-    next_url = request.args.get("next", "")
-    parsed_url = urlparse(next_url)
-
-    if (
-        not parsed_url.netloc
-        and next_url.startswith("/")
-        and not next_url.startswith("//")
-    ):
-        redirect_url = next_url
-    else:
-        redirect_url = url_for("admin_dashboard.dashboard")
-
-    return jsonify(
-        {
-            "ok": True,
-            "redirect_url": redirect_url,
-        }
-    ), 200
-
-
-@auth_bp.post("/login/reset-verification")
-def reset_verification():
-    session.pop("admin_login_pending_username", None)
-    session.pop("admin_login_pending_at", None)
-
-    return jsonify({"ok": True}), 200
-
-
-@auth_bp.get("/login")
-def login():
-    if _is_active_admin():
-        return redirect(url_for("admin_dashboard.dashboard"))
-
-    return render_template("admin/login.html")
+    return jsonify({
+        "ok": True,
+        "redirect_url": url_for("admin_dashboard.dashboard"),
+    }), 200
 
 
 @auth_bp.get("/session-status")
 def session_status():
-    authenticated = (
-        current_user.is_authenticated
-        and getattr(current_user, "is_admin", False)
-        and getattr(current_user, "is_active", False)
-    )
-
+    authenticated = _is_active_admin()
     return jsonify({"authenticated": bool(authenticated)})
 
 
 @auth_bp.post("/logout")
 @login_required
 def logout():
-    if not getattr(current_user, "is_admin", False):
-        return redirect(url_for("main.home"))
-
-    logout_user()
     session.clear()
+    logout_user()
     session["admin_logged_out"] = True
-
     flash("You have been logged out.", "success")
     return redirect(url_for("main.home"))

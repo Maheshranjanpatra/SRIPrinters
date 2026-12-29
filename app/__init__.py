@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from flask import Flask, abort, redirect, request, send_file, session, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 
@@ -16,6 +17,9 @@ def create_app(config=None):
 
     if config:
         app.config.update(config)
+
+    if app.config.get("VERCEL"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     if not app.config.get("TESTING") and not app.config.get("DEBUG"):
         if not app.config.get("ADMIN_PASSWORD_HASH"):

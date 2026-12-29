@@ -52,10 +52,7 @@ Generate a password hash with:
 python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('your password'))"
 ```
 
-The application checks for `ADMIN_PASSWORD_HASH` in production mode. A legacy
-`ADMIN_PASSWORD` plaintext fallback remains available for transition purposes,
-but deployments should prefer the hash-only configuration and remove the
-plaintext value once the environment is updated.
+The application requires `ADMIN_PASSWORD_HASH` in production mode.
 
 ## Database setup
 
